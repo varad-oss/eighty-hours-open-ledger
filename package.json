@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "pnpm -r --if-present test && node --test scripts/test/",
+    "test": "pnpm -r --if-present test && node --test \"scripts/test/*.test.mjs\"",
     "typecheck": "tsc --noEmit --checkJs",
     "check-sites": "node scripts/check-all.mjs",
     "e2e": "pnpm --filter @ohl/e2e e2e"

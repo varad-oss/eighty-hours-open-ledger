@@ -1,4 +1,4 @@
-// Run `node --test <dir>` for a workspace package, but succeed when it has no tests yet.
+// Run every test file under a folder with `node --test`, for a workspace package, but succeed when it has no tests yet.
 //
 // Usage (from a package folder):
 //   node ../../scripts/run-node-tests.mjs test
@@ -43,7 +43,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!(await hasTests(dir))) {
     console.log(`no tests yet in ${dir}/`);
   } else {
-    const child = spawn(process.execPath, ["--test", `${dir}/`], { stdio: "inherit" });
+    // A pattern, not a folder: Node 22 and 24 read a bare folder as a module to run.
+    const child = spawn(process.execPath, ["--test", `${dir}/**/*.test.{js,mjs,cjs}`], { stdio: "inherit" });
     process.exitCode = await new Promise((resolve) => child.on("close", (code) => resolve(code ?? 1)));
   }
 }

@@ -520,7 +520,12 @@ test("an upstream network error is 502 upstream_unreachable", async () => {
 test("an upstream timeout is 504 upstream_timeout (the default is 60 seconds)", async () => {
   const hang = (url, init) =>
     new Promise((resolve, reject) => {
-      init.signal.addEventListener("abort", () => reject(init.signal.reason));
+      // An open connection keeps Node running; the signal's own timer does not.
+      const open = setTimeout(() => {}, 5000);
+      init.signal.addEventListener("abort", () => {
+        clearTimeout(open);
+        reject(init.signal.reason);
+      });
     });
   const { env, deps, upstream } = rig({ respond: hang, extra: { timeoutMs: 25 } });
   const { res, text } = await run(chatRequest(), { env, deps });
