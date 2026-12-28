@@ -1,0 +1,10 @@
+{
+  "v": "attest-keys.v1",
+  "signer": "tri-river-food",
+  "name": "Tri-River Food Network (fictional)",
+  "publicJwk": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "Ke9NaP9YOONTHHubiyXeaQvpBb1qTaE6qIlvAGFFNvE"
+  }
+}

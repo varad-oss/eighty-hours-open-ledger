@@ -1,0 +1,14 @@
+{
+  "name": "@ohl/site-pca-vouchers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Juniper Primary Care Association (fictional): a static, voucher-only origin that publishes signed issuer-binding vouchers and one public key. No agent network. Demo data only.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@ohl/ledger": "workspace:*"
+  }
+}

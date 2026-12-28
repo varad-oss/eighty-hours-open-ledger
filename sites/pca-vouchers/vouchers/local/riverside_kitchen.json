@@ -1,0 +1,13 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "binding",
+    "signer": "primary-care-association",
+    "issuer_origin": "http://127.0.0.1:8082",
+    "issuer_network": "riverside_kitchen",
+    "ein": "99-1000002",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "uuGQALaSYJKJ155VqqKO3yiYOMMGW2pQKjVNogUStLc3s1RTAKIYTF9kSYqB5mDiMXrRW-hFM5PLtTRECPjkAw"
+}

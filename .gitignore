@@ -1,0 +1,21 @@
+vendor/
+.superpowers/
+.env
+.env.local
+node_modules/
+.DS_Store
+*.log
+test-results/
+playwright-report/
+
+# Spike evidence logs are committed (no secrets)
+!docs/spikes/*.log
+.dev-keys/
+
+# Built by scripts/deploy.mjs
+dist/
+# Hosting keys: never committed
+.hosted-keys/
+
+# Written by the browser tests
+docs/screenshots/

@@ -1,0 +1,18 @@
+{
+  "freeRoute": {
+    "url": "https://ohl-wallet-proxy.example.workers.dev/v1/chat/completions",
+    "requestsFromBrowser": 1,
+    "browserSentAuthorization": false,
+    "proxyAddedItsOwnCredential": true,
+    "model": "alibaba/qwen3.8-flash"
+  },
+  "ownKeyRoute": [
+    {
+      "method": "POST",
+      "url": "https://api.otari.ai/api/v1/chat/completions",
+      "authorization": "<redacted credential>",
+      "model": "alibaba/qwen3.8-flash"
+    }
+  ],
+  "freeRouteRequestsAfterTheKeyWasSaved": 0
+}

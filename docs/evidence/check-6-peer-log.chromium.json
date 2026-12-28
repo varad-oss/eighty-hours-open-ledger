@@ -1,0 +1,235 @@
+{
+  "peerServersReceived": [
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/trust/anchors.local.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/rules/medicaid-ce.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/forms/community-engagement-report.html",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper-state",
+      "method": "POST",
+      "path": "/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "state_records_lookup",
+          "arguments": {
+            "case_ref": "<redacted>"
+          }
+        }
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/issue",
+      "origin": "http://localhost:8080",
+      "body": {
+        "roster_id": "maria-alvarez-ng",
+        "code": "<code>",
+        "period": {
+          "start": "2026-10-01",
+          "end": "2026-10-31"
+        },
+        "subject_commitment": "9c2a49621a29dd473f1d3ea3f112c17fbc84a68b2d40b63d0ee318e998a5e74e"
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/riverside/issue",
+      "origin": "http://localhost:8080",
+      "body": {
+        "roster_id": "maria-alvarez-rk",
+        "code": "<code>",
+        "period": {
+          "start": "2026-10-01",
+          "end": "2026-10-31"
+        },
+        "subject_commitment": "56880ca209e6245019249d6ac4686eed57fd399531372c70bd7964ad77ee6468"
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper-state",
+      "method": "POST",
+      "path": "/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "submit_verification",
+          "arguments": {
+            "form_hash": "af7ccecad49f181c2273c4f75d3b0f321f8837c6e2b9f1e46e69322171ff6af8",
+            "attestation_hashes": [
+              "1d965b3732b9db6d4200ff6fd018650be5b3f6abbaa79d9df86c37c3d4f65ddd",
+              "fcba0fe26834b14aacee5619bd18f42dc48ba01f3b9f85c98ff7de9dd884839e"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "site": "juniper-state",
+      "method": "GET",
+      "path": "/.well-known/juniper-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate_pantry.network.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/links.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "neuro-san-web",
+            "title": "neuro-san-web MCP client",
+            "version": "0.1.0"
+          }
+        },
+        "id": 1
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {}
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {},
+        "id": 2
+      }
+    }
+  ]
+}

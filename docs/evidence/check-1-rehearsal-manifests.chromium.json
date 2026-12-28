@@ -1,0 +1,136 @@
+{
+  "note": "REHEARSAL: the built files and headers, answered inside the test. These addresses do not exist and nothing is hosted yet.",
+  "sites": [
+    {
+      "site": "hours-wallet",
+      "origin": "https://hours-wallet.ohl-rehearsal.test",
+      "manifest": {
+        "url": "https://hours-wallet.ohl-rehearsal.test/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "hours_wallet",
+          "url": "https://hours-wallet.ohl-rehearsal.test/hours_wallet.network.json",
+          "agents": [
+            "navigator",
+            "notice_reader",
+            "evidence_finder",
+            "rules_explainer"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "juniper-coverage",
+      "origin": "https://juniper-coverage.ohl-rehearsal.test",
+      "manifest": {
+        "url": "https://juniper-coverage.ohl-rehearsal.test/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "juniper_coverage",
+          "url": "https://juniper-coverage.ohl-rehearsal.test/juniper_coverage.network.json",
+          "agents": [
+            "coverage_desk",
+            "rules_guide"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "tri-river-food",
+      "origin": "https://tri-river-food.ohl-rehearsal.test",
+      "manifest": {
+        "url": "https://tri-river-food.ohl-rehearsal.test/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "tri_river_food",
+          "url": "https://tri-river-food.ohl-rehearsal.test/tri_river_food.network.json",
+          "agents": [
+            "network_desk"
+          ]
+        },
+        {
+          "name": "northgate_pantry",
+          "url": "https://tri-river-food.ohl-rehearsal.test/northgate_pantry.network.json",
+          "agents": [
+            "volunteer_desk",
+            "hours_clerk"
+          ]
+        },
+        {
+          "name": "riverside_kitchen",
+          "url": "https://tri-river-food.ohl-rehearsal.test/riverside_kitchen.network.json",
+          "agents": [
+            "volunteer_desk",
+            "hours_clerk"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "riverbend-health",
+      "origin": "https://riverbend-health.ohl-rehearsal.test",
+      "manifest": {
+        "url": "https://riverbend-health.ohl-rehearsal.test/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "riverbend_health",
+          "url": "https://riverbend-health.ohl-rehearsal.test/riverbend_health.network.json",
+          "agents": [
+            "front_desk",
+            "exemption_clerk"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "helping-hands-hub",
+      "origin": "https://helping-hands-hub.ohl-rehearsal.test",
+      "manifest": {
+        "url": "https://helping-hands-hub.ohl-rehearsal.test/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "helping_hands_hub",
+          "url": "https://helping-hands-hub.ohl-rehearsal.test/helping_hands_hub.network.json",
+          "agents": [
+            "hub_desk",
+            "hours_clerk"
+          ]
+        },
+        {
+          "name": "helping_hands_broken",
+          "url": "https://helping-hands-hub.ohl-rehearsal.test/helping_hands_broken.network.json",
+          "agents": [
+            "hub_desk"
+          ]
+        },
+        {
+          "name": "helping_hands_loop",
+          "url": "https://helping-hands-hub.ohl-rehearsal.test/helping_hands_loop.network.json",
+          "agents": [
+            "partner_desk"
+          ]
+        }
+      ]
+    }
+  ]
+}

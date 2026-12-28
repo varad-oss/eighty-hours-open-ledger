@@ -1,0 +1,38 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tri_river_food",
+      "front_man": "network_desk",
+      "aliases": [
+        "tri_river_food",
+        "network_desk"
+      ],
+      "url": "tri_river_food"
+    },
+    {
+      "network": "northgate_pantry",
+      "front_man": "volunteer_desk",
+      "aliases": [
+        "northgate_pantry",
+        "volunteer_desk",
+        "northgate"
+      ],
+      "url": "northgate_pantry"
+    },
+    {
+      "network": "riverside_kitchen",
+      "front_man": "volunteer_desk",
+      "aliases": [
+        "riverside_kitchen",
+        "volunteer_desk",
+        "riverside"
+      ],
+      "url": "riverside_kitchen"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

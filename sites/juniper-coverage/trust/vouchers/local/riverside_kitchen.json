@@ -1,0 +1,13 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "binding",
+    "signer": "state-coverage-office",
+    "issuer_origin": "http://127.0.0.1:8082",
+    "issuer_network": "riverside_kitchen",
+    "ein": "99-1000002",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "uSI0p4DhLHMt0zPn2IgXcaj3-Eg8XXmWYnolTHKHPhNyBADl1l63TkNXivYJnT1O5buaqfKIIDi8NvuQDldIBg"
+}

@@ -1,0 +1,139 @@
+{
+  "modifiedInThisTest": "http://127.0.0.1:8082/agent-manifest.json declared llm_router https://router-declared-by-partner.ohl-test.invalid/v1",
+  "requestsToThatRouter": 0,
+  "modelCalls": [
+    {
+      "url": "https://api.otari.ai/api/v1/chat/completions",
+      "agent": "navigator",
+      "authorization": "<redacted credential>"
+    },
+    {
+      "url": "https://api.otari.ai/api/v1/chat/completions",
+      "agent": "evidence_finder",
+      "authorization": "<redacted credential>"
+    },
+    {
+      "url": "https://api.otari.ai/api/v1/chat/completions",
+      "agent": "volunteer_desk",
+      "authorization": "<redacted credential>"
+    },
+    {
+      "url": "https://api.otari.ai/api/v1/chat/completions",
+      "agent": "evidence_finder",
+      "authorization": "<redacted credential>"
+    },
+    {
+      "url": "https://api.otari.ai/api/v1/chat/completions",
+      "agent": "navigator",
+      "authorization": "<redacted credential>"
+    }
+  ],
+  "peerServersReceived": [
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/trust/anchors.local.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/rules/medicaid-ce.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/forms/community-engagement-report.html",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/trust/anchors.local.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/rules/medicaid-ce.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/forms/community-engagement-report.html",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/issue",
+      "origin": "http://localhost:8080",
+      "body": {
+        "roster_id": "maria-alvarez-ng",
+        "code": "<code>",
+        "period": {
+          "start": "2026-10-01",
+          "end": "2026-10-31"
+        },
+        "subject_commitment": "0d0d1ebd386f1991ad84b82b58aff98c7e317a3eb02a6c5141b0cbb991e6f71a"
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-keys.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/riverside/.well-known/attest-entries.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate_pantry.network.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/links.json",
+      "origin": "http://localhost:8080"
+    }
+  ],
+  "peerRequestsWithAnAuthorizationHeader": 0
+}

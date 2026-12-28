@@ -1,0 +1,10 @@
+{
+  "v": "attest-keys.v1",
+  "signer": "state-coverage-office",
+  "name": "Juniper Coverage Office provider registry (fictional)",
+  "publicJwk": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "yYljk-4qC_WDgGwKdqMsBwxLEEXzICgGYFxjhdR1aZU"
+  }
+}

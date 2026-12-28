@@ -1,0 +1,7 @@
+{
+  "banner": "The free assistant has reached its monthly limit. Add your own AI key in the settings below to keep going. Everything else on this page works without it.",
+  "freeServerSentToAModel": 0,
+  "hoursCountedWithoutAModel": 84,
+  "receiptShownWithoutAModel": true,
+  "chatWorksWithOwnKey": true
+}

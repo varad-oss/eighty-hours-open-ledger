@@ -1,0 +1,11 @@
+{
+  "_note": "FICTIONAL exempt-organization snapshot for tests and demos. Every organization and EIN here is invented; the 99-xxxxxxx range is used so none can be mistaken for a real EIN. This is not IRS data. Tests pass the `orgs` member to verifyBinding as `bmf`.",
+  "orgs": {
+    "99-0000001": { "name": "Northgate Community Pantry (fictional)", "status": "active" },
+    "99-0000002": { "name": "Riverside Neighbors Pantry (fictional)", "status": "active" },
+    "99-0000003": { "name": "Tri-River Food Network (fictional)", "status": "active" },
+    "99-0000004": { "name": "Riverbend Care Clinic (fictional)", "status": "active" },
+    "99-0000005": { "name": "Lapsed Helpers Society (fictional)", "status": "revoked" },
+    "99-0000006": { "name": "Dormant Outreach Circle (fictional)", "status": "inactive" }
+  }
+}

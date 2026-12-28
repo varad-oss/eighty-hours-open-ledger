@@ -1,0 +1,499 @@
+Open Ledger wallet runtime patch 0006-review-fixes
+Partners give answers only; consent by full origin, with no card for a call that will not be made; a member's key never
+goes to the free server or over plain http; a form refused before anything ran can be sent again; an action may name
+what it works on; hidden and direction-changing characters are shown. See patches/wallet/README.md.
+
+diff --git a/action-transport.js b/action-transport.js
+index 18ac132..4e0666e 100644
+--- a/action-transport.js
++++ b/action-transport.js
+@@ -1,5 +1,6 @@
+ // Changed by agentic-web. See README.md in this folder for what changed.
+ // Changed by Open Ledger (patches/wallet/0001): the confirmation dialog names where the data goes.
++import { visible } from "./visible.js";
+ import { ActionRegistry, cloneData, validateData } from "./actions.js";
+ import { registerFormActions, watchHostForms } from "./form-actions.js";
+ import { loadDiscoveredActions } from "./discovered-actions.js";
+@@ -39,11 +40,12 @@ export function reviewActions(items, title = "Review actions") {
+   return new Promise(resolve => {
+     const dialog = document.createElement("dialog");
+     dialog.style.cssText = "max-width:640px;width:85%;max-height:85vh;overflow:auto;border:1px solid #888;border-radius:12px;padding:24px;font:16px system-ui";
+-    const heading = document.createElement("h2"); heading.textContent = title;
++    const heading = document.createElement("h2"); heading.textContent = visible(title);
+     // Start at the top of the dialog, on an element that Enter cannot activate.
+     heading.tabIndex = -1; heading.autofocus = true;
+     const details = document.createElement("pre"); details.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
+-    details.textContent = items.map(i => `${i.action} — ${i.origin} (${i.effect})\n${i.destination ? `To: ${i.destination}\n` : ""}${i.description || ""}\n${JSON.stringify(i.arguments, null, 2)}`).join("\n\n");
++    // Open Ledger 0006: hidden and direction-changing characters are named.
++    details.textContent = visible(items.map(i => `${i.action} — ${i.origin} (${i.effect})\n${i.destination ? `To: ${i.destination}\n` : ""}${i.description || ""}\n${JSON.stringify(i.arguments, null, 2)}`).join("\n\n"));
+     const yes = document.createElement("button"); yes.textContent = "Confirm actions";
+     const no = document.createElement("button"); no.textContent = "Cancel";
+     // close() returns focus to where the visitor was, such as the chat input.
+diff --git a/actions.js b/actions.js
+index 779c5fb..587f599 100644
+--- a/actions.js
++++ b/actions.js
+@@ -72,6 +72,8 @@ export class ActionRegistry {
+     // arguments counts. A partner's catalog arrives as data: its claim is dropped and its own origin is shown.
+     const local = execute === definition.execute;
+     const destination = local && (typeof definition.destination === "string" || typeof definition.destination === "function") ? definition.destination : undefined;
++    // Open Ledger 0006: what the action works on, so that a repeat is recognized only while that is the same.
++    const stateKey = local && typeof definition.stateKey === "function" ? definition.stateKey : undefined;
+     const { name, description, inputSchema, outputSchema, effect = "write", availability = "local-only", callerOrigins = [], timeoutMs = 180000 } = cloneData(definition);
+     if (!/^[A-Za-z][\w-]{0,79}$/.test(name || "") || !description || typeof execute !== "function") throw new Error("Action requires name, description and execute function.");
+     if (!["read", "write", "irreversible"].includes(effect) || !["local-only", "bridge", "top-level"].includes(availability)) throw new Error("Invalid action policy.");
+@@ -82,7 +84,7 @@ export class ActionRegistry {
+     if (outputSchema) checkSchema(outputSchema);
+     const ref = `${scope.base.replace(/\/$/, "")}/${encodeURIComponent(scope.network)}#${name}`;
+     if (this.entries.has(ref)) throw new Error(`Duplicate action: ${name}`);
+-    const entry = { ref, name, description, inputSchema, outputSchema, effect, availability, callerOrigins, timeoutMs, ...scope, execute, destination, local };
++    const entry = { ref, name, description, inputSchema, outputSchema, effect, availability, callerOrigins, timeoutMs, ...scope, execute, destination, stateKey, local };
+     this.entries.set(ref, entry);
+     return ref;
+   }
+@@ -133,6 +135,11 @@ export class ActionRegistry {
+     });
+   }
+   // Where an action sends its data, for the confirmation. Nothing is run if this cannot be worked out.
++  async stateKeyOf(entry) {
++    if (!entry.stateKey) return "";
++    try { return String(await entry.stateKey()); } catch { return ""; }
++  }
++
+   async destinationOf(entry, args) {
+     if (!entry.local) return new URL(entry.base).origin;
+     let value = entry.destination;
+diff --git a/engine.js b/engine.js
+index 0c8e85c..6ec76ff 100644
+--- a/engine.js
++++ b/engine.js
+@@ -7,7 +7,7 @@
+ 
+ import { parseHocon } from "./hocon.js";
+ import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatMessageType } from "./kernel.js";
+-import { LlmClient } from "./llm.js";
++import { LlmClient, sameHost } from "./llm.js";
+ import { ToolSandbox } from "./sandbox.js";
+ import { TraceBus } from "./trace.js";
+ import { fetchManifest, fetchText, resolveUrl, RemoteRegistry, timedFetch, DEFAULT_FETCH_TIMEOUT_MS } from "./remote.js";
+@@ -83,10 +83,6 @@ export async function isPublishedMockRouter(router, fetchImpl = fetch, options =
+   }
+ }
+ 
+-function sameOrigin(left, right) {
+-  try { return new URL(left).origin === new URL(right).origin; } catch { return false; }
+-}
+-
+ // Open Ledger 0004. A page may offer a router that needs no key, and only its OWN manifest can say so: it marks
+ // llm_router.keyless as exactly true, with a base_url, and not as a mock. A partner's manifest is never passed here.
+ //
+@@ -107,7 +103,8 @@ export function selectTopRouter(manifest, routerOverride, byokKey, modelOverride
+     if (!hasRealKey && (!requested || sameRouter(requested, declared.base_url))) {
+       return { baseUrl: declared.base_url, mock: false, upgradedToByok: false, keyless: true };
+     }
+-    if (hasRealKey && (!requested || sameOrigin(requested, declared.base_url))) {
++    // Open Ledger 0006: by host, so no scheme, port, case or trailing dot brings the member's key to the free server.
++    if (hasRealKey && (!requested || sameHost(requested, declared.base_url))) {
+       if (!declared.byok_router) {
+         throw new Error("A real API key is configured, but this site publishes no AI provider route.");
+       }
+@@ -342,7 +339,8 @@ export class Engine {
+       mock = selected.mock;
+       keyless = selected.keyless === true;
+     }
+-    const llm = new LlmClient({ baseUrl: routerBase, apiKey: keyless ? "" : this.byokKey, trace: this.trace, mock, keyless });
++    const own = this.top?.manifest?.llm_router;
++    const llm = new LlmClient({ baseUrl: routerBase, apiKey: keyless ? "" : this.byokKey, trace: this.trace, mock, keyless, freeRouter: own?.keyless === true ? own.base_url : "" });
+     return { network, bundleUrl, integrity, llm, hoconUrl, validation };
+   }
+ 
+@@ -421,7 +419,9 @@ export class Engine {
+   }
+ 
+   async resolveLink(reference, network, base, parentSpan) {
+-    let target = network.getLink(reference) || this._storedLink(base, network.name, reference);
++    const published = network.getLink(reference);
++    const stored = published ? "" : this._storedLink(base, network.name, reference);
++    let target = published || stored;
+     let needsValidation = false;
+     if (!target) {
+       if (typeof this.onLinkRequired !== "function") {
+@@ -449,9 +449,12 @@ export class Engine {
+         throw new Error(`Stored link '${reference}' is not a valid http(s) URL.`);
+       }
+     }
+-    this.runtimeAllowedPeers.add(new URL(normalized).origin);
++    // Open Ledger 0006: only the member (who typed it) or this page's own files may widen the list of sites that may
++    // be contacted. A partner's network or links file cannot.
++    const mine = needsValidation || !!stored || base === this.top?.base;
++    if (mine) this.runtimeAllowedPeers.add(new URL(normalized).origin);
+     network.setLink(reference, normalized);
+-    await this._persistLink(base, network.name, reference, normalized);
++    if (mine) await this._persistLink(base, network.name, reference, normalized);
+     this.trace.note("link", {
+       origin: hostOf(base), network: network.name, reference, target: normalized,
+     });
+@@ -484,6 +487,7 @@ export class Engine {
+       resolveMcp: (ref, parentSpan) => self.resolveMcp(ref, parentSpan, slyData, manifest),
+       resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan),
+       requestConsent: (info) => self.requestConsent(info),
++      checkPeer: (ref, callChain) => self.checkPeer(ref, callChain || chain, manifest),
+       confirmWebsiteActions: (items) => self.confirmActions(items),
+       notify: (kind, message) => self.notify(kind, message),
+       // LangChain.js AgentRunner intrinsic (neuro-san-web owns the loop)
+@@ -522,12 +526,19 @@ export class Engine {
+   }
+ 
+   // fetch-and-run-locally: turn a peer URL into a runnable Session.
+-  async resolveRemote(ref, chain, parentSpan, sourceManifest) {
++  // Open Ledger 0006: what would refuse this call, checked without contacting anyone, so that the member is never
++  // asked about a call that will not be made. It throws the same errors resolveRemote would.
++  checkPeer(ref, chain, sourceManifest) {
+     const target = new URL(ref, `${this.top.base}/`);
+     const origin = new URL("./", target).href.replace(/\/$/, "");
+     this._assertAllowedPeer(origin, sourceManifest); // per-hop publish-time policy gate
+     const lastSeg = target.pathname.split("/").filter(Boolean).pop();
+     this.registry.checkCycle(chain, origin, lastSeg);
++    return { origin, lastSeg };
++  }
++
++  async resolveRemote(ref, chain, parentSpan, sourceManifest) {
++    const { origin, lastSeg } = this.checkPeer(ref, chain, sourceManifest);
+ 
+     const cached = this.registry.get(origin, lastSeg);
+     if (cached) return cached;
+@@ -552,8 +563,9 @@ export class Engine {
+         hocon: resolveUrl(base, entry.hocon),
+         toolBundle: manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null,
+       };
++      // Open Ledger 0006: a partner gives answers only. Its site actions are never looked for or run, so no bridge
++      // frame or window is opened and nothing about them can hold up the answer.
+       const { network, bundleUrl, integrity, llm } = await this._compile(base, manifest, entry);
+-      await registerRemoteActions(this.actions, { base, network: network.name }, manifest);
+       this.trace.end(fetchSpan, { network: network.name, fetchedUrls, peerOrigin: hostOf(origin), brand: manifest.brand });
+       session = new Session(this, { network, base, bundleUrl, integrity, manifest, llm, fetchedUrls, brand: manifest.brand });
+       this.registry.set(origin, lastSeg, session);
+@@ -597,7 +609,9 @@ export class Engine {
+     if (this.actionSubmissions.has(key)) return this.actionSubmissions.get(key);
+     const plan = this.actions.prepare(component, values);
+     const invocationId = randomUuid();
+-    const promise = this.actions.execute(plan, (items) => this.confirmActions(items), invocationId, { notify: (kind, message) => this.notify(kind, message) });
++    // Open Ledger 0006: nothing runs before the yes, so an error before it leaves the form free to be sent again.
++    let agreed = false;
++    const promise = this.actions.execute(plan, async (items) => (agreed = await this.confirmActions(items)), invocationId, { notify: (kind, message) => this.notify(kind, message) });
+     this.actionSubmissions.set(key, promise);
+     try {
+       const receipts = await promise;
+@@ -608,7 +622,8 @@ export class Engine {
+       }
+       return receipts;
+     } catch (error) {
+-      // Keep the failed submission consumed: a side effect might already exist.
++      // Keep the failed submission consumed once it was agreed to: a side effect might already exist.
++      if (!agreed) this.actionSubmissions.delete(key);
+       throw error;
+     }
+   }
+diff --git a/llm.js b/llm.js
+index 200c530..e2b475f 100644
+--- a/llm.js
++++ b/llm.js
+@@ -82,10 +82,32 @@ export function keylessProblem(status, body, retryAfter, host) {
+   }
+ }
+ 
++// Changed by Open Ledger (patches/wallet/0006): where a member's own key may be sent.
++function hostName(url) {
++  try { return new URL(url, globalThis.location?.href).hostname.toLowerCase().replace(/\.+$/, ""); } catch { return ""; }
++}
++
++export function sameHost(left, right) {
++  const host = hostName(left);
++  return host !== "" && host === hostName(right);
++}
++
++/** @returns {string} Why a real key must not be sent to this address, or "" when it may. */
++export function keyRefusal(url, freeRouter = "") {
++  let parsed;
++  try { parsed = new URL(url, globalThis.location?.href); } catch { return "Your key was not sent: the provider address is not a web address."; }
++  if (freeRouter && sameHost(url, freeRouter)) return "Your key was not sent: that address is the free assistant's server. Choose your own provider's address.";
++  const host = hostName(url);
++  const thisComputer = host === "localhost" || host.endsWith(".localhost") || host === "[::1]" || /^127\.\d+\.\d+\.\d+$/.test(host);
++  if (parsed.protocol === "http:" && !thisComputer) return "Your key was not sent: plain http would show it to the network. Use an https address.";
++  return "";
++}
++
+ export class LlmClient {
+   // keyless: the page's own manifest marks this router as free to call with no key (engine.js, selectTopRouter).
+   // A keyless client never sends a key, even when it is handed one.
+-  constructor({ baseUrl, apiKey, trace, mock, keyless }) {
++  constructor({ baseUrl, apiKey, trace, mock, keyless, freeRouter }) {
++    this.freeRouter = freeRouter || "";
+     this.baseUrl = (baseUrl || "").replace(/\/$/, "");
+     this.keyless = keyless === true && !mock;
+     this.apiKey = this.keyless ? "" : (apiKey || "");
+@@ -105,6 +127,10 @@ export class LlmClient {
+     if (!this.mock && !this.keyless && (!this.apiKey || this.apiKey === "demo")) {
+       throw new Error(`An AI provider key is required for ${hostOf(this.baseUrl) || "the configured provider"}. Open ⚙ AI model settings, paste your key, then select Save and start. Your key stays in this browser and is sent only to the configured provider.`);
+     }
++    if (!this.mock && !this.keyless && this.apiKey && this.apiKey !== "demo") {
++      const refusal = keyRefusal(this.baseUrl, this.freeRouter);
++      if (refusal) throw new Error(refusal);
++    }
+     assertModelForRouter(model, this.mock, hostOf(this.baseUrl));
+     const span = this.trace?.start("model_call", {
+       parent: parentSpan,
+diff --git a/runner.js b/runner.js
+index b098f45..4cc77d5 100644
+--- a/runner.js
++++ b/runner.js
+@@ -36,6 +36,11 @@ function hostOfUrl(url) {
+   try { return new URL(url).host; } catch { return url; }
+ }
+ 
++// Open Ledger 0006: consent is asked for, shown and remembered by the whole origin, so https and http are two places.
++function originOfUrl(url) {
++  try { return new URL(url).origin; } catch { return url; }
++}
++
+ // Open Ledger 0001. Only an exact "allow" is a yes. A missing hook, a missing answer or any other word is a no.
+ function consentGranted(decision) {
+   return decision === "allow";
+@@ -49,6 +54,15 @@ function callKey(kind, ref, args) {
+   return `${kind}\n${ref}\n${JSON.stringify(sorted(args ?? {}))}`;
+ }
+ 
++// Open Ledger 0006: questions for the member about other sites are put one at a time, so that a second call sees what
++// the first one's answer was and raises no card of its own.
++function oneAtATime(composition, run) {
++  if (!composition) return run();
++  const mine = (composition.gate || Promise.resolve()).then(run);
++  composition.gate = mine.then(() => undefined, () => undefined);
++  return mine;
++}
++
+ async function onceThisQuestion(ctx, key, run) {
+   const log = ctx.composition ? (ctx.composition.calls ||= new Map()) : null;
+   if (!log) return run();
+@@ -95,16 +109,22 @@ export function remoteIsInChain(ref, baseOrigin, chain = []) {
+   }
+ }
+ 
+-export function consumeRemoteBudget(composition, targetKey, now = Date.now()) {
++// Open Ledger 0006: the same test as consumeRemoteBudget, which takes nothing from the budget.
++export function remoteBudgetProblem(composition, targetKey, now = Date.now()) {
+   if (!composition) return null;
+   if (now >= composition.deadline) return "the composition deadline was reached";
+   if (composition.remoteCalls >= composition.maxRemoteCalls) {
+     return `the per-query limit of ${composition.maxRemoteCalls} third-party calls was reached`;
+   }
+-  const prior = composition.peerCalls.get(targetKey) || 0;
+-  if (prior >= composition.maxCallsPerPeer) return "that network was already consulted for this query";
++  if ((composition.peerCalls.get(targetKey) || 0) >= composition.maxCallsPerPeer) return "that network was already consulted for this query";
++  return null;
++}
++
++export function consumeRemoteBudget(composition, targetKey, now = Date.now()) {
++  const problem = remoteBudgetProblem(composition, targetKey, now);
++  if (problem || !composition) return problem;
+   composition.remoteCalls += 1;
+-  composition.peerCalls.set(targetKey, prior + 1);
++  composition.peerCalls.set(targetKey, (composition.peerCalls.get(targetKey) || 0) + 1);
+   return null;
+ }
+ 
+@@ -408,7 +428,10 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+     };
+     // A read may be repeated. A write is made at most once per question, so a model that repeats it neither
+     // asks the member again nor sends it again.
+-    return registered.effect === "read" ? run() : onceThisQuestion(ctx, callKey("website", entry.ref, args), run);
++    if (registered.effect === "read") return run();
++    // Open Ledger 0006: an action may name what it works on, so that after that changes it is not answered from before.
++    const state = await ctx.actions.stateKeyOf(registered);
++    return onceThisQuestion(ctx, `${callKey("website", entry.ref, args)}\n${state}`, run);
+   }
+ 
+   if (entry.kind === "agent") {
+@@ -446,16 +469,22 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+     const host = hostOfUrl(entry.client.url);
+     const run = async () => {
+       const requestText = argsToText(args);
+-      const decision = await ctx.requestConsent?.({
+-        kind: "mcp", phase: "call", peerLabel: "Destination service", peerOrigin: host,
+-        url: entry.client.url, tool: entry.mcpName, argsText: JSON.stringify(args ?? {}), noRemember: true,
+-        requestText,
+-        est: { totalTokens: Math.round((requestText.length + 80) / 4), costText: ctx.mock ? "$0.00 (mock)" : null },
+-      });
+-      if (!consentGranted(decision)) {
++      // Open Ledger 0006: a no to this tool holds for the rest of the question.
++      const asked = `mcp::${entry.client.url}::${entry.mcpName}`;
++      const refused = await oneAtATime(ctx.composition, async () => {
++        if (ctx.composition?.declined?.has(asked)) return `The user already declined ${entry.mcpName} at ${host} for this question. Nothing was sent. Do not ask again; continue without it.`;
++        const decision = await ctx.requestConsent?.({
++          kind: "mcp", phase: "call", peerLabel: "Destination service", peerOrigin: originOfUrl(entry.client.url),
++          url: entry.client.url, tool: entry.mcpName, argsText: JSON.stringify(args ?? {}), noRemember: true,
++          requestText,
++          est: { totalTokens: Math.round((requestText.length + 80) / 4), costText: ctx.mock ? "$0.00 (mock)" : null },
++        });
++        if (consentGranted(decision)) return null;
++        if (ctx.composition) (ctx.composition.declined ||= new Set()).add(asked);
+         ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, phase: "call", decision: "declined" });
+         return `The user declined to send this request to ${host}. Nothing was sent. Continue without it.`;
+-      }
++      });
++      if (refused !== null) return refused;
+       try {
+         return await entry.client.callTool(entry.mcpName, args, parentSpan);
+       } catch (error) {
+@@ -477,40 +506,59 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+   if (entry.kind === "remote") {
+     const requestText = argsToText(args);
+     const host = hostOfUrl(entry.url);
+-    if (requiresThirdPartyApproval(entry.url, ctx.baseOrigin)) {
+-      // The third-party peer has not been fetched yet, so consent genuinely
+-      // precedes contact. A network published by this same site stays local.
+-      const est = {
+-        totalTokens: Math.round((requestText.length + 300) / 4) * 2,
+-        costText: ctx.mock ? "$0.00 (mock)" : null,
+-      };
+-      const decision = await ctx.requestConsent?.({
+-        kind: "network", peerLabel: entry.label || host, peerOrigin: host, url: entry.url, requestText, est,
+-      });
+-      if (!consentGranted(decision)) {
+-        ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, decision: "declined" });
+-        return `The user declined to contact ${host}. Nothing was sent. Proceed without it and note that to the user.`;
+-      }
+-    }
++    const label = entry.label || host;
+     const parsed = parseExternalAgent(entry.url, ctx.baseOrigin);
+-    const budgetReason = consumeRemoteBudget(ctx.composition, `${parsed.origin}::${parsed.agentName}`);
+-    if (budgetReason) {
++    const target = `${parsed.origin}::${parsed.agentName}`;
++    const inChain = `Skipped ${label}: that network is already in this request's call chain. Continue with available results and do not retry it.`;
++    const skip = (reason) => {
+       ctx.trace.note("composition_limit", {
+         parent: parentSpan, origin: ctx.displayOrigin, target: entry.url,
+-        reason: budgetReason, remoteCalls: ctx.composition?.remoteCalls,
++        reason, remoteCalls: ctx.composition?.remoteCalls,
+       });
+       // A limit is shown to the member, not left for the model to mention. Asking the same network twice is not one.
+-      if (!/already consulted/.test(budgetReason)) notify(ctx, "limit", `Skipped ${entry.label || host}: ${budgetReason}.`);
+-      return `Skipped ${entry.label || host}: ${budgetReason}. Continue with available results and do not retry it.`;
+-    }
++      if (!/already consulted/.test(reason)) notify(ctx, "limit", `Skipped ${label}: ${reason}.`);
++      return `Skipped ${label}: ${reason}. Continue with available results and do not retry it.`;
++    };
++    // Open Ledger 0006: everything that would stop this call is looked at before the member is asked about it, and a
++    // no holds for the rest of the question.
++    const refused = await oneAtATime(ctx.composition, async () => {
++      if (ctx.composition?.declined?.has(target)) {
++        return `The user already declined to contact ${host} for this question. Nothing was sent. Do not ask again; proceed without it.`;
++      }
++      try {
++        ctx.checkPeer?.(entry.url, chain);
++      } catch (err) {
++        if (err?.code === "COMPOSITION_CYCLE" || err?.code === "COMPOSITION_DEPTH") return inChain;
++        throw err;
++      }
++      const over = remoteBudgetProblem(ctx.composition, target);
++      if (over) return skip(over);
++      if (requiresThirdPartyApproval(entry.url, ctx.baseOrigin)) {
++        // The third-party peer has not been fetched yet, so consent genuinely
++        // precedes contact. A network published by this same site stays local.
++        const est = {
++          totalTokens: Math.round((requestText.length + 300) / 4) * 2,
++          costText: ctx.mock ? "$0.00 (mock)" : null,
++        };
++        const decision = await ctx.requestConsent?.({
++          kind: "network", peerLabel: label, peerOrigin: originOfUrl(entry.url), url: entry.url, requestText, est,
++        });
++        if (!consentGranted(decision)) {
++          if (ctx.composition) (ctx.composition.declined ||= new Set()).add(target);
++          ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, decision: "declined" });
++          return `The user declined to contact ${host}. Nothing was sent. Proceed without it and note that to the user.`;
++        }
++      }
++      const late = consumeRemoteBudget(ctx.composition, target);
++      return late ? skip(late) : null;
++    });
++    if (refused !== null) return refused;
+     // Approved — only now fetch-and-run the peer network.
+     let session;
+     try {
+       session = await ctx.resolveRemote(entry.url, chain, parentSpan);
+     } catch (err) {
+-      if (err?.code === "COMPOSITION_CYCLE" || err?.code === "COMPOSITION_DEPTH") {
+-        return `Skipped ${entry.label || host}: that network is already in this request's call chain. Continue with available results and do not retry it.`;
+-      }
++      if (err?.code === "COMPOSITION_CYCLE" || err?.code === "COMPOSITION_DEPTH") return inChain;
+       throw err;
+     }
+     const downstreamSly = filterSlyData(ctx.slyData, allowedDownstreamSly(ctx.network.getAgentSpec(ctx.frontMan)) || []);
+diff --git a/ui.js b/ui.js
+index 539a602..b19b899 100644
+--- a/ui.js
++++ b/ui.js
+@@ -7,6 +7,8 @@
+ // (--ns-primary, --ns-bg, --ns-font, etc.) set on the host page; this module
+ // imposes layout, not brand.
+ 
++import { keyRefusal } from "./llm.js";
++import { visible } from "./visible.js";
+ import { ChatMessageType } from "./kernel.js";
+ import {
+   canUseByokCookie,
+@@ -930,15 +932,21 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     const cost = info.est?.costText ? ` (~${info.est.costText})` : "";
+     const el = document.createElement("div");
+     el.className = "ns-msg bot ns-consent";
++    // Open Ledger 0006: hidden and direction-changing characters are named. Open Ledger 0006: the real destination is
++    // shown whatever the label says.
++    const shown = (text) => escapeHtml(visible(text));
++    let destination = info.peerOrigin;
++    try { destination = new URL(info.url || info.peerOrigin).origin; } catch { /* shown as it was given */ }
+     el.innerHTML =
+       (info.kind === "mcp"
+-        ? `<div class="ns-consent-title">🔧 ${info.phase === "call" ? "Send a tool call to" : "Ask which tools are offered by"} <b>${escapeHtml(info.peerOrigin)}</b>?</div>`
+-        : `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>`) +
++        ? `<div class="ns-consent-title">🔧 ${info.phase === "call" ? "Send a tool call to" : "Ask which tools are offered by"} <b>${shown(info.peerOrigin)}</b>?</div>`
++        : `<div class="ns-consent-title">🔗 Contact <b>${shown(info.peerLabel)}</b> on your behalf?</div>`) +
++      `<div class="ns-consent-sub">Destination: <b>${shown(destination)}</b></div>` +
+       // Open Ledger 0001: the full address, the tool and the exact arguments, so the member sees what is sent.
+-      `<div class="ns-consent-sub">${escapeHtml(info.url || info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+-      (info.tool ? `<div class="ns-consent-req">Tool: <b>${escapeHtml(info.tool)}</b></div>` : "") +
+-      (info.argsText ? `<div class="ns-consent-req">Arguments: ${escapeHtml(info.argsText)}</div>`
+-        : info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText)}”</div>` : "") +
++      `<div class="ns-consent-sub">${shown(info.url || info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
++      (info.tool ? `<div class="ns-consent-req">Tool: <b>${shown(info.tool)}</b></div>` : "") +
++      (info.argsText ? `<div class="ns-consent-req">Arguments: ${shown(info.argsText)}</div>`
++        : info.requestText ? `<div class="ns-consent-req">“${shown(info.requestText)}”</div>` : "") +
+       `<div class="ns-consent-actions">` +
+         `<button data-d="allow">Allow</button>` +
+         (info.noRemember ? "" : `<button data-d="always">Always allow</button>`) +
+@@ -1186,6 +1194,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   };
+   const fetchAvailableModels = async (router, key) => {
+     if (!router || isMockRouter(router)) return null;
++    // Open Ledger 0006: the list of models is asked for with the key, so the same rule holds as for the chat.
++    if (key && keyRefusal(router, keylessUrl || "")) return null;
+     try {
+       const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
+         cache: "no-store",
+diff --git a/visible.js b/visible.js
+new file mode 100644
+index 0000000..8aad560
+--- /dev/null
++++ b/visible.js
+@@ -0,0 +1,12 @@
++// Changed by Open Ledger (patches/wallet/0006): a new file.
++// Characters that reorder or hide text (U+202E and the like) are shown as [U+202E], so a card, a dialog or a list says
++// what is really there. Joiners that some scripts and emoji need are left alone.
++const HIDDEN = /[\u061C\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
++
++/**
++ * @param {unknown} text - Text from a partner, a model or a file.
++ * @returns {string} The text with every hidden or direction-changing character named in place.
++ */
++export function visible(text) {
++  return String(text ?? "").replace(HIDDEN, (c) => `[U+${(c.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")}]`);
++}

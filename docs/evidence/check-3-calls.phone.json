@@ -1,0 +1,55 @@
+{
+  "agentTurns": [
+    {
+      "agent": "navigator",
+      "asked": {
+        "tool": {
+          "name": "rules_explainer",
+          "arguments": {
+            "request": "What can you tell this member?"
+          }
+        }
+      }
+    },
+    {
+      "agent": "rules_explainer",
+      "asked": {
+        "content": "The page checks each statement with code, on this device."
+      }
+    },
+    {
+      "agent": "navigator",
+      "asked": {
+        "tool": {
+          "name": "website_fetch_state_records",
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "agent": "navigator",
+      "asked": {
+        "content": "I asked the state what it already has."
+      }
+    }
+  ],
+  "stateServerReceived": [
+    {
+      "site": "juniper-state",
+      "method": "POST",
+      "path": "/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "state_records_lookup",
+          "arguments": {
+            "case_ref": "JNP-2026-0041873"
+          }
+        }
+      }
+    }
+  ]
+}

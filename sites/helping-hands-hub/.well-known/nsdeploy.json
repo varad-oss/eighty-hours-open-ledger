@@ -1,0 +1,34 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "helping_hands_hub",
+      "front_man": "hub_desk",
+      "aliases": [
+        "helping_hands_hub",
+        "hub_desk"
+      ],
+      "url": "helping_hands_hub"
+    },
+    {
+      "network": "helping_hands_broken",
+      "front_man": "hub_desk",
+      "aliases": [
+        "helping_hands_broken"
+      ],
+      "url": "helping_hands_broken"
+    },
+    {
+      "network": "helping_hands_loop",
+      "front_man": "partner_desk",
+      "aliases": [
+        "helping_hands_loop"
+      ],
+      "url": "helping_hands_loop"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

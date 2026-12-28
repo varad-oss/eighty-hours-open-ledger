@@ -1,0 +1,23 @@
+{
+ "chromium": {
+  "timeoutFn": "function",
+  "anyFn": "function",
+  "hang": "TimeoutError after 1504 ms",
+  "combined": "AbortError (user abort won)",
+  "version": "159.0.8154.6"
+ },
+ "firefox": {
+  "timeoutFn": "function",
+  "anyFn": "function",
+  "hang": "TimeoutError after 1501 ms",
+  "combined": "AbortError (user abort won)",
+  "version": "159.0"
+ },
+ "webkit": {
+  "timeoutFn": "function",
+  "anyFn": "function",
+  "hang": "AbortError after 1503 ms",
+  "combined": "AbortError (user abort won)",
+  "version": "27.2"
+ }
+}

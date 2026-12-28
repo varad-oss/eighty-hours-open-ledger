@@ -1,0 +1,13 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "binding",
+    "signer": "state-coverage-office",
+    "issuer_origin": "https://riverbend-health.pages.dev",
+    "issuer_network": "riverbend_health",
+    "ein": "99-1000003",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "-B4w0pM9sRzmu30ikZ6xqVLuh_ziGQb_uiwZl3Haly-xAhH6LJpnJrZm2AAPmcErNG7Z8TYj6c5vXsT0i3gwCg"
+}

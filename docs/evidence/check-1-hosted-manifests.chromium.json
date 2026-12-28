@@ -1,0 +1,135 @@
+{
+  "sites": [
+    {
+      "site": "hours-wallet",
+      "origin": "https://ohl-hours-wallet.pages.dev",
+      "manifest": {
+        "url": "https://ohl-hours-wallet.pages.dev/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "hours_wallet",
+          "url": "https://ohl-hours-wallet.pages.dev/hours_wallet.network.json",
+          "agents": [
+            "navigator",
+            "notice_reader",
+            "evidence_finder",
+            "rules_explainer"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "juniper-coverage",
+      "origin": "https://ohl-juniper-coverage.pages.dev",
+      "manifest": {
+        "url": "https://ohl-juniper-coverage.pages.dev/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "juniper_coverage",
+          "url": "https://ohl-juniper-coverage.pages.dev/juniper_coverage.network.json",
+          "agents": [
+            "coverage_desk",
+            "rules_guide"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "tri-river-food",
+      "origin": "https://ohl-tri-river-food.pages.dev",
+      "manifest": {
+        "url": "https://ohl-tri-river-food.pages.dev/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "tri_river_food",
+          "url": "https://ohl-tri-river-food.pages.dev/tri_river_food.network.json",
+          "agents": [
+            "network_desk"
+          ]
+        },
+        {
+          "name": "northgate_pantry",
+          "url": "https://ohl-tri-river-food.pages.dev/northgate_pantry.network.json",
+          "agents": [
+            "volunteer_desk",
+            "hours_clerk"
+          ]
+        },
+        {
+          "name": "riverside_kitchen",
+          "url": "https://ohl-tri-river-food.pages.dev/riverside_kitchen.network.json",
+          "agents": [
+            "volunteer_desk",
+            "hours_clerk"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "riverbend-health",
+      "origin": "https://ohl-riverbend-health.pages.dev",
+      "manifest": {
+        "url": "https://ohl-riverbend-health.pages.dev/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "riverbend_health",
+          "url": "https://ohl-riverbend-health.pages.dev/riverbend_health.network.json",
+          "agents": [
+            "front_desk",
+            "exemption_clerk"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "helping-hands-hub",
+      "origin": "https://ohl-helping-hands-hub.pages.dev",
+      "manifest": {
+        "url": "https://ohl-helping-hands-hub.pages.dev/agent-manifest.json",
+        "status": 200,
+        "cors": "*",
+        "hsts": "max-age=31536000; includeSubDomains"
+      },
+      "networks": [
+        {
+          "name": "helping_hands_hub",
+          "url": "https://ohl-helping-hands-hub.pages.dev/helping_hands_hub.network.json",
+          "agents": [
+            "hub_desk",
+            "hours_clerk"
+          ]
+        },
+        {
+          "name": "helping_hands_broken",
+          "url": "https://ohl-helping-hands-hub.pages.dev/helping_hands_broken.network.json",
+          "agents": [
+            "hub_desk"
+          ]
+        },
+        {
+          "name": "helping_hands_loop",
+          "url": "https://ohl-helping-hands-hub.pages.dev/helping_hands_loop.network.json",
+          "agents": [
+            "partner_desk"
+          ]
+        }
+      ]
+    }
+  ]
+}

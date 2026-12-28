@@ -1,0 +1,14 @@
+{
+  "name": "@ohl/juniper-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Juniper state Worker (fictional, simulated): looks up seeded state records and answers a verification submission with a signed receipt. It stores nothing but a receipt counter.",
+  "scripts": {
+    "test": "node ../../scripts/run-node-tests.mjs test"
+  },
+  "dependencies": {
+    "@ohl/ledger": "workspace:*"
+  }
+}

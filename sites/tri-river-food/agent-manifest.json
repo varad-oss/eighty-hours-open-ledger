@@ -1,0 +1,131 @@
+{
+  "brand": "Tri-River Food Network Assistant",
+  "networks": [
+    {
+      "name": "tri_river_food",
+      "front_man": "network_desk",
+      "hocon": "./tri_river_food.network.json",
+      "description": "Ask about the Tri-River Food Network, its member sites, volunteer shifts and how volunteer hours get confirmed.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What do Northgate Community Pantry and Riverside Community Kitchen do?",
+        "Which volunteer shifts does Northgate have on Saturdays?",
+        "What should I know before my first shift at Riverside?",
+        "How do I get my volunteer hours confirmed?",
+        "How many hours did I volunteer last month?"
+      ]
+    },
+    {
+      "name": "northgate_pantry",
+      "front_man": "volunteer_desk",
+      "hocon": "./northgate_pantry.network.json",
+      "description": "Ask about Northgate Community Pantry, its volunteer shifts and rules, and how volunteer hours get confirmed.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What kinds of volunteer shifts does Northgate Community Pantry have?",
+        "How do I get my volunteer hours confirmed at Northgate?",
+        "What does the code from my coordinator do?",
+        "What other sites are in the Tri-River Food Network?",
+        "How many hours did I volunteer at Northgate last month?"
+      ]
+    },
+    {
+      "name": "riverside_kitchen",
+      "front_man": "volunteer_desk",
+      "hocon": "./riverside_kitchen.network.json",
+      "description": "Ask about Riverside Community Kitchen, its volunteer shifts and rules, and how volunteer hours get confirmed.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What kinds of volunteer shifts does Riverside Community Kitchen have?",
+        "How do I get my volunteer hours confirmed at Riverside?",
+        "What does the code from my coordinator do?",
+        "What other sites are in the Tri-River Food Network?",
+        "How many hours did I volunteer at Riverside last month?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://ohl-wallet-proxy.example.workers.dev/v1",
+    "mock": false,
+    "keyless": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8082"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "The pantry networks call the Tri-River network on this same origin, so that origin is the only peer. Before hosting, replace http://127.0.0.1:8082 with the https origin here, in the two pantry networks' tools and link_labels, and rebuild."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tri_river_food",
+    "front_man": "network_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5f5b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tri_river_food",
+        "front_man": "network_desk",
+        "aliases": [
+          "tri_river_food",
+          "network_desk"
+        ],
+        "url": "tri_river_food"
+      },
+      {
+        "network": "northgate_pantry",
+        "front_man": "volunteer_desk",
+        "aliases": [
+          "northgate_pantry",
+          "volunteer_desk",
+          "northgate"
+        ],
+        "url": "northgate_pantry"
+      },
+      {
+        "network": "riverside_kitchen",
+        "front_man": "volunteer_desk",
+        "aliases": [
+          "riverside_kitchen",
+          "volunteer_desk",
+          "riverside"
+        ],
+        "url": "riverside_kitchen"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_pantry_info"
+    ]
+  }
+}

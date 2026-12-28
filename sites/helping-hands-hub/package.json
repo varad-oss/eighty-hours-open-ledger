@@ -1,0 +1,16 @@
+{
+  "name": "@ohl/site-helping-hands-hub",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Helping Hands Hub (test counterfeit, fictional): a labelled test fixture in the demo world. A well-formed issuer that no registry or association vouches for, with a log far above any vouched capacity, plus a valid network carrying a prompt-injection attempt, a network that fails validation on purpose and a network that names the wallet back. It exists to be rejected by the verifier and the runtime. Demo data only.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@noble/ed25519": "2.3.0",
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*"
+  }
+}

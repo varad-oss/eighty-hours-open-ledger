@@ -1,0 +1,78 @@
+{
+  "brand": "Riverbend Community Health Assistant",
+  "networks": [
+    {
+      "name": "riverbend_health",
+      "front_man": "front_desk",
+      "hocon": "./riverbend_health.network.json",
+      "description": "Ask about Riverbend Community Health, its front desk and how a patient can get an exemption category confirmed, without sharing a diagnosis.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does Riverbend Community Health do?",
+        "Which exemption categories can the clinic confirm?",
+        "What does an exemption confirmation contain?",
+        "Will the clinic share my diagnosis with the state?",
+        "How do I get my exemption confirmed through Hours Wallet?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://ohl-wallet-proxy.example.workers.dev/v1",
+    "mock": false,
+    "keyless": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. The clinic's network calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "riverbend_health",
+    "front_man": "front_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d5a87"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "riverbend_health",
+        "front_man": "front_desk",
+        "aliases": [
+          "riverbend_health",
+          "front_desk",
+          "riverbend"
+        ],
+        "url": "riverbend_health"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_clinic_info"
+    ]
+  }
+}

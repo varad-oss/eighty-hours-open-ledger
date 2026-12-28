@@ -1,0 +1,11 @@
+{
+  "name": "@ohl/wallet-proxy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Wallet default-inference proxy: answers OpenAI-compatible chat requests with a Cloudflare Workers AI model (no key), behind an origin check, a rate limit, a daily neuron budget per connection, a shared daily limit and a monthly token cap.",
+  "scripts": {
+    "test": "node ../../scripts/run-node-tests.mjs test"
+  }
+}

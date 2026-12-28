@@ -1,0 +1,132 @@
+{
+ "firstRun": {
+  "modelCalls": 5,
+  "toolsOfferedToModel": [
+   "website_read_notice",
+   "website_fetch_attestation",
+   "website_state_lookup",
+   "website_add_note",
+   "website_submit_verification",
+   "render_cruse"
+  ],
+  "systemPromptChars": 2153,
+  "toolDefinitionChars": 2144,
+  "confirmationItems": [
+   {
+    "action": "submit_verification",
+    "description": "Send the form hash and attestation hashes to the state origin. Cannot be undone.",
+    "origin": "https://wallet.spike.test",
+    "effect": "irreversible",
+    "arguments": {
+     "form_hash": "ab12",
+     "attestation_hashes": [
+      "h1",
+      "h2"
+     ]
+    }
+   }
+  ],
+  "toolResultShapes": [
+   {
+    "action": "https://wallet.spike.test/hours_wallet#read_notice",
+    "requestId": "2d493ef7-0ae6-47f9-a1de-28a1ea6d8fe0:0",
+    "status": "succeeded",
+    "result": {
+     "program": "SNAP",
+     "deadline": "2026-12-01"
+    }
+   },
+   {
+    "action": "https://wallet.spike.test/hours_wallet#fetch_attestation",
+    "requestId": "052cff71-76b3-4f6b-8c84-c3eeadc0fd49:0",
+    "status": "succeeded",
+    "result": {
+     "verdict": "verified",
+     "issuer": "northgate",
+     "hours": 42,
+     "log": "#17"
+    }
+   },
+   {
+    "action": "https://wallet.spike.test/hours_wallet#fetch_attestation",
+    "requestId": "2076a1bb-7f28-413d-be2a-b9f58ed4a227:0",
+    "status": "succeeded",
+    "result": {
+     "verdict": "verified",
+     "issuer": "riverbend",
+     "hours": 18,
+     "log": "#17"
+    }
+   },
+   {
+    "action": "https://wallet.spike.test/hours_wallet#submit_verification",
+    "requestId": "a46c640e-458d-4a24-8156-762ad8883f12:0",
+    "status": "succeeded",
+    "result": {
+     "receipt": "r-1",
+     "signed": true
+    }
+   }
+  ],
+  "leakChecks": {
+   "jwsInModelContext": false,
+   "slyValuesInModelContext": false,
+   "slyKeysInModelContext": false,
+   "confirmationShownToModel": false
+  },
+  "websiteContextParagraphInSystemPrompt": true,
+  "engineHistoryAfterTurn": [
+   "user",
+   "assistant"
+  ]
+ },
+ "scriptedRuns": {
+  "complete": 10,
+  "of": 10
+ },
+ "declined": {
+  "effects": [
+   "read_notice",
+   "fetch_attestation:northgate",
+   "fetch_attestation:riverbend"
+  ],
+  "receiptSeenByModel": {
+   "action": "https://wallet.spike.test/hours_wallet#submit_verification",
+   "status": "cancelled",
+   "message": "Customer declined; nothing was submitted."
+  },
+  "confirmations": 1
+ },
+ "writeUnconfirmed": {
+  "effects": [
+   "add_note"
+  ],
+  "confirmationsRequested": 0,
+  "receiptSeenByModel": {
+   "action": "https://wallet.spike.test/hours_wallet#add_note",
+   "requestId": "d82780fa-7ad4-4669-b1fa-5b5d4e985b2e:0",
+   "status": "succeeded",
+   "result": {
+    "ok": true
+   }
+  }
+ },
+ "defaultConfirmDeclines": {
+  "toolOffered": true,
+  "effects": [],
+  "receiptSeenByModel": {
+   "action": "https://wallet.spike.test/hours_wallet#submit_verification",
+   "status": "cancelled",
+   "message": "Customer declined; nothing was submitted."
+  }
+ },
+ "parallelCallsInOneTurn": {
+  "executionOrder": [
+   "submit_verification",
+   "fetch_attestation:northgate"
+  ],
+  "note": "website tools are parallelSafe:false (runner.js:207) so siblings run sequentially in the model's order; a write emitted before its read executes first (no data dependency is enforced). T18 instructions must say: read in one turn, submit in a later turn."
+ }
+}
+
+SCRIPTED chain: deterministic wiring check passed (10/10 identical repeats; carries no model-rate information). Real model (alibaba/qwen3.8-flash via Otari): UNVERIFIED (no key in this environment).

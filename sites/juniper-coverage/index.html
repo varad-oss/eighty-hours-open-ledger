@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juniper Coverage Office (fictional)</title>
+  <meta name="description" content="The Juniper Coverage Office is a fictional state office. It publishes its Medicaid community engagement rules and form, and a page where a caseworker checks a statement in their own browser.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="fiction-banner" role="note"><strong>Fictional state, demo data.</strong> The State of Juniper and the Juniper Coverage Office are invented for a demonstration. The rules, forms, organizations and numbers on this site are made up and do not belong to any real agency. Nothing here is legal advice.</p>
+<header class="site-header">
+  <a class="brand" href="./">Juniper Coverage Office</a>
+  <nav aria-label="Main">
+    <a href="#rules">The rules</a>
+    <a href="#form">The form</a>
+    <a href="#verify">Caseworker verification</a>
+    <a href="#trust">Who we trust</a>
+    <a href="#assistant">Ask the assistant (optional)</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="top-h">
+    <p class="eyebrow">A state coverage office</p>
+    <h1 id="top-h">Juniper Coverage Office</h1>
+    <p class="lead">The office publishes the community engagement rules for Medicaid, the form a member brings, and a page where a caseworker can check the statements on that form in a few seconds.</p>
+    <p class="promise">The rules are published, and your own device runs them.</p>
+  </section>
+
+  <section id="rules" aria-labelledby="rules-h">
+    <h2 id="rules-h">Medicaid community engagement rules</h2>
+    <p>The rules are a published file: <a href="rules/medicaid-ce.json">rules/medicaid-ce.json</a>, version <strong>2026-11-19</strong>. Its fingerprint is in the site's manifest, so anyone can tell whether it has changed. A member's own device, through the Hours Wallet app, reads the file and applies it to the member's own records. This office does not run the rules for anyone.</p>
+    <dl class="facts">
+      <dt>Requirement</dt><dd>80 hours a month of the activities below, or one exemption category, or the income alternative.</dd>
+      <dt>Income alternative</dt><dd>Earning at least $580 a month, which is $7.25 an hour for 80 hours.</dd>
+      <dt>Evidence</dt><dd>A member's own statement is allowed through 2027-12-31. From 2028-01-01, documents are required.</dd>
+    </dl>
+    <div class="table-wrap">
+      <table>
+        <caption>Activities that count toward the hours</caption>
+        <thead><tr><th scope="col">Activity</th><th scope="col">What counts</th></tr></thead>
+        <tbody>
+          <tr data-activity="work"><th scope="row">Work</th><td>Paid work, self-employment or gig work.</td></tr>
+          <tr data-activity="community_service"><th scope="row">Community service</th><td>Unpaid service for a recognized organization. The organization gives you a signed statement of the hours.</td></tr>
+          <tr data-activity="work_program"><th scope="row">A work program</th><td>Time in a work program.</td></tr>
+          <tr data-activity="education_half_time"><th scope="row">School at least half time</th><td>School at least half time.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Exemption categories</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr data-category="medically_frail"><th scope="row">Medically frail</th><td>A clinician has assessed that you are medically frail. A clinic confirms only the category.</td></tr>
+          <tr data-category="caregiver_of_young_child"><th scope="row">Caregiver of a young child</th><td>You care for a young child, as shown by records the state or the child's providers hold.</td></tr>
+          <tr data-category="pregnant_or_postpartum"><th scope="row">Pregnant or postpartum</th><td>You are pregnant or recently gave birth.</td></tr>
+          <tr data-category="in_treatment_program"><th scope="row">In a treatment program</th><td>You are enrolled in a treatment program.</td></tr>
+          <tr data-category="other_statutory"><th scope="row">Another statutory category</th><td>A category the law names that is not listed above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">SNAP rules are a placeholder: <a href="rules/snap-abawd.json">rules/snap-abawd.json</a> is a stub and no SNAP evaluation is offered yet.</p>
+  </section>
+
+  <section id="form" aria-labelledby="form-h">
+    <h2 id="form-h">The state's form</h2>
+    <p>The <a href="forms/community-engagement-report.html">Community Engagement Report</a> is the state's own form. Hours Wallet fills it in on the member's device and adds one QR code for each organization's statement. This office never receives the filled form.</p>
+  </section>
+
+  <section id="verify" aria-labelledby="verify-h">
+    <h2 id="verify-h">Caseworker verification</h2>
+    <p>The <a href="verify.html">verify page</a> opens from the QR code and checks the statement in the caseworker's own browser. We also <a href="stress.html">attacked these checks with a search program</a> and say what it found.</p>
+    <ol class="steps">
+      <li>The member's form carries one QR code for each organization's statement. Scan one.</li>
+      <li>The QR code opens the verify page. The statement travels in the part of the link after the # sign, which a browser never sends to any website.</li>
+      <li>The page checks the statement in your own browser, against Juniper's list of trusted organizations, and shows each of the eight checks.</li>
+      <li>Type the case reference printed on the form. The statement holds only a scrambled form of it, so this shows it was made for that reference. The organization did not check the reference against the volunteer.</li>
+      <li>A confirmed result means a recognized organization signed the statement and it is current in its published log. The page checks one scan and keeps nothing. It is evidence for you to weigh, not a decision about eligibility.</li>
+    </ol>
+    <h3>The eight checks, each named on the page</h3>
+    <ol class="checks-list">
+        <li><code>signature</code>: Issuer signature</li>
+        <li><code>binding</code>: Organization registration</li>
+        <li><code>log_inclusion</code>: Public log</li>
+        <li><code>capacity_issuer</code>: Issuer capacity</li>
+        <li><code>capacity_umbrella</code>: Network capacity</li>
+        <li><code>period</code>: Dates</li>
+        <li><code>replay</code>: Reuse (not checked on one scan)</li>
+        <li><code>plausibility</code>: Hours within the monthly limit (this statement only)</li>
+    </ol>
+    <div class="two-up">
+      <div class="card yes">
+        <h4>The verify page asks for</h4>
+        <ul>
+        <li>Juniper's list of trusted organizations, from this website.</li>
+        <li>The public key and published log of organizations on that list, from those organizations' own websites.</li>
+        </ul>
+      </div>
+      <div class="card no">
+        <h4>The verify page never sends</h4>
+        <ul>
+        <li>the statement or anything from the link after the # sign</li>
+        <li>the case reference you type</li>
+        <li>cookies, analytics or any stored data</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="trust" aria-labelledby="trust-h">
+    <h2 id="trust-h">Who the office trusts</h2>
+    <p>An organization counts only when its registration number is in Juniper's exempt-organization list and at least two independent trusted signers have vouched for its website. A website cannot vouch for itself. The list is published as <a href="trust/anchors.hosted.json">trust/anchors.hosted.json</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Trusted signers</caption>
+        <thead><tr><th scope="col">Signer</th><th scope="col">What it vouches for</th></tr></thead>
+        <tbody>
+          <tr data-signer="state-coverage-office"><th scope="row">Juniper Coverage Office provider registry (fictional)</th><td>The state's own registry of nonprofit and provider organizations.</td></tr>
+          <tr data-signer="primary-care-association"><th scope="row">Juniper Primary Care Association (fictional)</th><td>A network of community health centers; vouches for clinics.</td></tr>
+          <tr data-signer="tri-river-food"><th scope="row">Tri-River Food Network (fictional)</th><td>A regional food bank; states how many volunteer hours its member sites can host.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Recognized organizations</caption>
+        <thead><tr><th scope="col">Organization</th><th scope="col">Registration number</th><th scope="col">What it confirms</th></tr></thead>
+        <tbody>
+          <tr data-network="northgate_pantry"><th scope="row">Northgate Community Pantry (fictional)</th><td>99-1000001</td><td>A food pantry that confirms volunteer hours.</td></tr>
+          <tr data-network="riverside_kitchen"><th scope="row">Riverside Community Kitchen (fictional)</th><td>99-1000002</td><td>A community kitchen that confirms volunteer hours.</td></tr>
+          <tr data-network="riverbend_health"><th scope="row">Riverbend Care Clinic (fictional)</th><td>99-1000003</td><td>A clinic that confirms one exemption category.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">What this office's website cannot do</h2>
+    <ul class="limits">
+        <li>This website and its assistant cannot look up, decide or change anyone's eligibility, case, coverage or exemption, and cannot accept documents.</li>
+        <li>The rules are applied on the member's own device by Hours Wallet. This site publishes the rules and the form; it does not run them for anyone.</li>
+        <li>A caseworker's check cannot tell that a statement was shown before, that its hours are false but within the vouched capacity, or whose case reference was given. It does not decide a case.</li>
+        <li>The state's records lookup is a separate service that Hours Wallet calls with a case reference. This website and its assistant never see a case.</li>
+    </ul>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask the Juniper assistant</h2>
+    <p>Ask about the published rules, the form and how a caseworker checks a statement. It cannot look up, decide or change anyone's eligibility, case or exemption, and it never needs your case number or any personal detail.</p>
+    <p class="assistant-note">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead, so do not type personal details into it. It has no actions that change anything on this site.</p>
+    <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p>
+</footer>
+</body>
+</html>

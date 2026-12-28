@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "tri_river_food": {},
+    "northgate_pantry": {},
+    "riverside_kitchen": {}
+  }
+}

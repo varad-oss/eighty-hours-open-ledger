@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juniper Primary Care Association (fictional): signed vouchers</title>
+  <meta name="description" content="A fictional health-center association that publishes signed vouchers for the clinics and pantries it vouches for. A static voucher-only origin with no agent network.">
+  <style>
+    :root { color-scheme: light dark; --bg: #fbfaf6; --fg: #1d2a2a; --muted: #4a5b5b; --rule: #c9d3cf; --accent: #14594f; --note-bg: #eef3ef; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #14201f; --fg: #e8efec; --muted: #a9bbb6; --rule: #35484a; --accent: #7fd1c0; --note-bg: #1b2c2b; } }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.55 Georgia, "Times New Roman", serif; }
+    main { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .25rem; }
+    h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+    p, li { margin: .5rem 0; }
+    a { color: var(--accent); text-underline-offset: .15em; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    code { font: .95em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+    .banner { background: var(--note-bg); border-left: 4px solid var(--accent); padding: .75rem 1rem; margin: 1rem 0 1.5rem; }
+    .lede { color: var(--muted); margin-top: 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Juniper Primary Care Association</h1>
+  <p class="lede">Signed vouchers for the clinics and pantries we vouch for.</p>
+
+  <p class="banner"><strong>Fictional organization, demo data.</strong> The Juniper Primary Care Association is invented for the "Eighty Hours: Open Ledger" demonstration. Its signing key is a throwaway demo key, and every organization and EIN named here is made up.</p>
+
+  <h2>What this origin is</h2>
+  <p>This origin is a static, voucher-only site. It publishes one public key and a set of signed statements, each saying "this web origin, and the network it names, belongs to the organization with this EIN". It runs no code and answers no questions.</p>
+
+  <h2>Why there is no agent network</h2>
+  <p>There is no agent network here on purpose. A voucher is only worth something if it cannot be talked into saying anything else. A signature made once, offline, over fixed text and then served as a plain file cannot be argued with, prompted or changed by a visitor, and a verifier can check it without contacting this site's operators. An assistant or a form that signs on request would add exactly the thing a trust anchor must not have. So this origin has no agent manifest, no assistant and no signing service.</p>
+
+  <h2>What is published</h2>
+  <ul>
+    <li><a href="/.well-known/attest-keys.json"><code>/.well-known/attest-keys.json</code></a>: the signer's public key.</li>
+    <li><a href="/vouchers/index.json"><code>/vouchers/index.json</code></a>: the list of vouchers, each a signed file under <code>/vouchers/</code>.</li>
+  </ul>
+  <p>A relying party, such as a state coverage office, pins the key itself, never this site's say-so, and checks each voucher's signature, dates, origin, network and EIN. A voucher from this association is one of at least two a verifier requires, so it never decides alone. It carries no information about any person.</p>
+</main>
+</body>
+</html>

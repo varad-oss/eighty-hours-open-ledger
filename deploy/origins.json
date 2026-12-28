@@ -1,0 +1,15 @@
+{
+  "_note": "Where the demo is hosted. Change addresses here, never in the sites, then run `node scripts/deploy.mjs build --keys-dir .hosted-keys`. Sites are Cloudflare Pages origins; workers are the two services with their own origin. Hosting your own copy: replace every address with one you own.",
+  "sites": {
+    "hours-wallet": "https://ohl-hours-wallet.pages.dev",
+    "juniper-coverage": "https://ohl-juniper-coverage.pages.dev",
+    "tri-river-food": "https://ohl-tri-river-food.pages.dev",
+    "riverbend-health": "https://ohl-riverbend-health.pages.dev",
+    "pca-vouchers": "https://ohl-pca-vouchers.pages.dev",
+    "helping-hands-hub": "https://ohl-helping-hands-hub.pages.dev"
+  },
+  "workers": {
+    "wallet-proxy": "https://ohl-wallet-proxy.eighty-hours.workers.dev",
+    "juniper-state": "https://ohl-juniper.eighty-hours.workers.dev"
+  }
+}

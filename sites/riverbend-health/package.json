@@ -1,0 +1,15 @@
+{
+  "name": "@ohl/site-riverbend-health",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Riverbend Community Health (fictional): a community health clinic website with one agent network and one exemption issuer configuration. Demo data only.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*"
+  }
+}

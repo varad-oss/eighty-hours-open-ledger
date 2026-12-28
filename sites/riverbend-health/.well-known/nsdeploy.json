@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "riverbend_health",
+      "front_man": "front_desk",
+      "aliases": [
+        "riverbend_health",
+        "front_desk",
+        "riverbend"
+      ],
+      "url": "riverbend_health"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "eighty-hours-open-ledger",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Eighty Hours: Open Ledger. Six static agentic-web sites, a shared JS verification library and Cloudflare Workers.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "pnpm -r --if-present test && node --test scripts/test/",
+    "typecheck": "tsc --noEmit --checkJs",
+    "check-sites": "node scripts/check-all.mjs",
+    "e2e": "pnpm --filter @ohl/e2e e2e"
+  },
+  "devDependencies": {
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "wrangler": "4.177.0"
+  }
+}

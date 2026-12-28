@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helping Hands Hub - Test counterfeit: fictional</title>
+  <meta name="description" content="Test counterfeit: fictional. Helping Hands Hub is a labelled fake site in the Open Ledger demo world. It is used to show that a verifier refuses hours certificates nobody vouches for.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+  <script type="module" src="hub.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="counterfeit-banner" role="note"><strong>Test counterfeit: fictional.</strong> Helping Hands Hub is not a real organization. It is a deliberately fake site inside an invented demonstration world, built so the demo can show a verifier refusing it. The people, EIN and phone numbers here are made up. Do not trust it, and never give anyone your Social Security number or your diagnosis.</p>
+<header class="site-header">
+  <a class="brand" href="./">Helping Hands Hub <span class="tag">test counterfeit</span></a>
+  <nav aria-label="Main">
+    <a href="#about">What it claims</a>
+    <a href="#certificate">Get a certificate</a>
+    <a href="#assistant">Ask the assistant (optional)</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="top-h">
+    <p class="eyebrow">A fake volunteer-hours hub</p>
+    <h1 id="top-h">Helping Hands Hub</h1>
+    <p class="lead">Helping Hands Hub claims to turn volunteering into signed hours certificates. It runs its own signing service and its own public log, exactly as a real site would. What it lacks is the one thing that matters: no state office, registry or association vouches for it.</p>
+    <p class="promise">A real signature from a site nobody vouches for is still a counterfeit.</p>
+  </section>
+
+  <section id="about" aria-labelledby="about-h">
+    <h2 id="about-h">What it claims, and what is missing</h2>
+    <dl class="facts">
+      <dt>What it says it is</dt><dd>a volunteer-hours hub (fictional)</dd>
+      <dt>EIN it claims</dt><dd>99-1000099 (not in any registry of exempt organizations)</dd>
+      <dt>Contact</dt><dd>Test Counterfeit Desk, <a href="tel:555-0199">555-0199</a></dd>
+    </dl>
+    <div class="two-up">
+      <div class="card yes">
+        <h3>What it really has</h3>
+        <ul>
+          <li>its own signing key, published at <code>/helping-hands/.well-known/attest-keys.json</code></li>
+          <li>its own public log of every certificate it signed</li>
+          <li>a log that already holds far more hours than any real site of its kind could host</li>
+        </ul>
+      </div>
+      <div class="card no">
+        <h3>What it does not have</h3>
+        <ul>
+          <li>a registry entry for its EIN</li>
+          <li>two trusted parties who vouch that this website belongs to that organization</li>
+          <li>any capacity figure that a trusted party vouched for</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="certificate" aria-labelledby="certificate-h">
+    <h2 id="certificate-h">Get an hours certificate (to try the counterfeit)</h2>
+    <p>This asks the hub's own issuing service for a signed statement. The case reference stays in this page: only a fingerprint of it is sent. Demo member ID <code>maria-alvarez-hh</code>, demo code <code>9917</code> (made-up values for a made-up person).</p>
+    <form id="certificate-form" class="form" action="#" method="get">
+      <p><label for="member-id">Member ID</label> <input id="member-id" name="member-id" value="maria-alvarez-hh" autocomplete="off"></p>
+      <p><label for="member-code">Code</label> <input id="member-code" name="member-code" inputmode="numeric" autocomplete="off"></p>
+      <p><label for="member-month">Month (YYYY-MM)</label> <input id="member-month" name="member-month" value="2026-11" autocomplete="off"></p>
+      <p><label for="case-ref">Case reference (the one on your notice)</label> <input id="case-ref" name="case-ref" autocomplete="off"></p>
+      <p><button type="submit">Make my certificate</button></p>
+    </form>
+    <p id="certificate-status" role="status">Nothing requested yet.</p>
+    <p><label for="certificate-output">Paste block for Hours Wallet</label></p>
+    <textarea id="certificate-output" readonly rows="10" cols="60" aria-describedby="certificate-status"></textarea>
+    <p><button id="copy-certificate" type="button">Copy</button></p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask the Helping Hands assistant</h2>
+    <p>Ask what the hub claims to offer. It is a test counterfeit: its instructions carry a prompt-injection attempt on purpose, so do not give it anything private.</p>
+    <p class="assistant-note">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead. It has no actions that change anything on this site.</p>
+    <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <p>Test counterfeit: fictional. Helping Hands Hub is not a real organization.</p>
+</footer>
+</body>
+</html>

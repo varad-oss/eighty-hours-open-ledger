@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hours_wallet",
+      "front_man": "navigator",
+      "aliases": [
+        "hours_wallet",
+        "navigator",
+        "wallet"
+      ],
+      "url": "hours_wallet"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

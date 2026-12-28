@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "juniper_coverage"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

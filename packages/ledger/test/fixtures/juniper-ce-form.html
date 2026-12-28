@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Community Engagement Report (FICTIONAL State of Juniper form)</title>
+<style>
+  body { font: 12pt/1.4 Georgia, serif; color: #111; margin: 2cm; }
+  h1 { font-size: 16pt; margin: 0 0 0.5em; }
+  .fiction { border: 1px solid #111; padding: 0.4em 0.6em; margin-bottom: 1em; font-size: 10pt; }
+  dl { display: grid; grid-template-columns: 11em 1fr; gap: 0.3em 1em; margin: 1em 0; }
+  dt { font-weight: bold; }
+  dd { margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #111; padding: 0.3em 0.5em; text-align: left; }
+  tfoot td { font-weight: bold; }
+  @media print { body { margin: 1cm; } }
+</style>
+</head>
+<body>
+<p class="fiction">Fictional form for software testing. It is not issued by any real agency.</p>
+<h1>State of Juniper - Community Engagement Report</h1>
+<dl>
+  <dt>Name</dt><dd>{{legal_name}}</dd>
+  <dt>Case number</dt><dd>{{case_ref}}</dd>
+  <dt>Program</dt><dd>{{program}}</dd>
+  <dt>Reporting period</dt><dd>{{period_start}} to {{period_end}}</dd>
+</dl>
+<table>
+  <thead>
+    <tr><th>Organization</th><th>Activity</th><th>Dates</th><th>Hours</th><th>Contact</th></tr>
+  </thead>
+  <tbody>
+{{attestation_rows}}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">Total hours</td><td colspan="2">{{total_hours}}</td></tr>
+  </tfoot>
+</table>
+<p>{{qr_note}}</p>
+</body>
+</html>

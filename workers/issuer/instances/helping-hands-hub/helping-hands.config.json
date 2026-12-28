@@ -1,0 +1,72 @@
+{
+  "origin": "https://helping-hands-hub.pages.dev",
+  "network": "helping_hands_hub",
+  "ein": "99-1000099",
+  "logId": "ohl-helping-hands",
+  "basePath": "/helping-hands",
+  "roster": {
+    "maria-alvarez-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 96,
+        "2026-11": 88
+      }
+    },
+    "ash-brennan-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 160,
+        "2026-11": 160
+      }
+    },
+    "kit-delacroix-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 160,
+        "2026-11": 160
+      }
+    },
+    "noor-haddad-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 160,
+        "2026-11": 160
+      }
+    },
+    "pip-oyelaran-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 160,
+        "2026-11": 160
+      }
+    },
+    "remy-castellan-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 160,
+        "2026-11": 160
+      }
+    },
+    "tobias-wren-hh": {
+      "activity_type": "community_outreach",
+      "hours_by_period": {
+        "2026-10": 160,
+        "2026-11": 160
+      }
+    }
+  },
+  "capacityByPeriod": {
+    "2026-10": 120,
+    "2026-11": 120
+  },
+  "pointOfContact": {
+    "name": "Test Counterfeit Desk",
+    "phone": "555-0199"
+  },
+  "allowedOrigins": [
+    "https://hours-wallet.pages.dev",
+    "https://helping-hands-hub.pages.dev"
+  ],
+  "vouchers": [],
+  "debug": false
+}

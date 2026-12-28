@@ -1,0 +1,15 @@
+{
+  "name": "@ohl/site-tri-river-food",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Tri-River Food Network (fictional): a regional food bank website with two pantry pages, three agent networks and two issuer configurations. Demo data only.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*"
+  }
+}

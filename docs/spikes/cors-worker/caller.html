@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SPIKE (throwaway): cross-origin MCP caller</title>
+<!-- THROWAWAY day-one spike. Uses the REAL skill runtime McpClient (runtime/mcp.js) so the exact header set is exercised. -->
+<pre id="out">running...</pre>
+<script type="module">
+import { McpClient } from "/runtime/mcp.js";
+const base = new URLSearchParams(location.search).get("worker");
+const result = { origin: location.origin, worker: base };
+async function run(label, variant) {
+  const url = `${base}?variant=${variant}`;
+  const client = new McpClient({ url });
+  try {
+    const tools = await client.listTools();
+    const text = await client.callTool("fetch_attestation", { code: "4821" });
+    return { ok: true, variant, tools: tools.map((t) => t.name), callResult: JSON.parse(text), sessionIdSeenByClient: client.sessionId };
+  } catch (e) { return { ok: false, variant, error: `${e.name}: ${e.message}`, sessionIdSeenByClient: client.sessionId }; }
+}
+result.happy = await run("happy", "ok");
+result.noExposeHeader = await run("no-expose", "no-expose");
+result.noAllowSessionHeader = await run("no-allow-session", "no-allow-session");
+result.wildcardExplicitHeaders = await run("wc1", "wildcard-explicit");
+result.wildcardStarHeaders = await run("wc2", "wildcard-star");
+// McpClient has no timeout: a tool that never answers leaves callTool pending forever.
+{
+  const client = new McpClient({ url: `${base}?variant=ok` });
+  await client.listTools();
+  const outcome = await Promise.race([
+    client.callTool("hang", {}).then(() => "settled", () => "rejected"),
+    new Promise((r) => setTimeout(() => r("still pending after 4000 ms"), 4000)),
+  ]);
+  result.hangingCall = outcome;
+}
+globalThis.__corsResult = result;
+document.getElementById("out").textContent = JSON.stringify(result, null, 2);
+</script>

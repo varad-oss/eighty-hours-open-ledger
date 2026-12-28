@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "helping_hands_hub": {},
+    "helping_hands_broken": {},
+    "helping_hands_loop": {}
+  }
+}

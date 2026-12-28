@@ -1,0 +1,65 @@
+diff --git a/engine.js b/engine.js
+index e6d3d7b..e5c370e 100644
+--- a/engine.js
++++ b/engine.js
+@@ -1,5 +1,5 @@
+ // Changed by agentic-web. See README.md in this folder for what changed.
+-// Changed by Open Ledger (patches/wallet/0001-0004, 0008): see patches/wallet/README.md.
++// Changed by Open Ledger (patches/wallet/0001-0004, 0008, 0009): see patches/wallet/README.md.
+ // engine.js — top-level orchestration: load a published network from an origin,
+ // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
+ // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
+@@ -202,6 +202,7 @@ export class Engine {
+     this.actionPresentations = new Map();
+     this.actionSubmissions = new Map();
+     this.onActionConfirm = async () => false;
++    this.chatSlyData = null; // Open Ledger 0009, page hook: () => object, the sly_data of one chat turn; none means none
+     this.keylessLLM = false;
+   }
+ 
+diff --git a/llm.js b/llm.js
+index e2b475f..a739868 100644
+--- a/llm.js
++++ b/llm.js
+@@ -1,6 +1,6 @@
+ // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
+ // Changed by agentic-web. See README.md in this folder for what changed.
+-// Changed by Open Ledger (patches/wallet/0004): a keyless client, which never sends a key.
++// Changed by Open Ledger (patches/wallet/0004, 0009): a keyless client, which never sends a key.
+ 
+ import { assertModelForRouter, normalizeModelName } from "./model.js";
+ import { ProviderError } from "./provider-error.js";
+@@ -64,6 +64,9 @@ export function keylessProblem(status, body, retryAfter, host) {
+   switch (code) {
+     case "default_inference_capped":
+       return `The free assistant has reached its monthly limit. ${own}`;
++    // Open Ledger 0009: the proxy's daily limit for one connection (one IP address).
++    case "client_daily_capped":
++      return `The free assistant has reached today's limit for your connection. It starts again at midnight UTC. ${own}`;
+     case "rate_limited": {
+       const seconds = Number.parseInt(retryAfter, 10);
+       return `Too many requests to the free assistant. ${Number.isFinite(seconds) && seconds > 0 ? `Try again in ${seconds} seconds.` : "Wait a minute and try again."}`;
+diff --git a/ui.js b/ui.js
+index 9847401..55fd0b9 100644
+--- a/ui.js
++++ b/ui.js
+@@ -1,6 +1,6 @@
+ // ui.js — the themeable chat + execution-trace inspector.
+ // Changed by agentic-web. See README.md in this folder for what changed.
+-// Changed by Open Ledger (patches/wallet/0001, 0004, 0007): consent card, notices, free assistant, no sly_data.
++// Changed by Open Ledger (patches/wallet/0001, 0004, 0007, 0009): consent card, notices, free assistant, the page's sly_data.
+ //
+ // Renders three surfaces from the trace bus: a chat pane, a live network/origin
+ // graph, and a chronological execution log. Businesses restyle via CSS variables
+@@ -639,8 +639,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     input.value = "";
+     addBubble(msgs, "user", text);
+     currentBot = null;
+-    // Changed by Open Ledger (patches/wallet/0007): the chat sends no sly_data. Nothing on this page needs any.
+-    const stream = engine.streamTurn(text, { interaction });
++    // Changed by Open Ledger (patches/wallet/0007, 0009): the chat puts nothing of its own in sly_data. The page may
++    // give the private facts of this turn (engine.chatSlyData); the network's allow block says which reach a partner.
++    const stream = engine.streamTurn(text, { interaction, slyData: engine.chatSlyData?.() });
+     activeTurnStream = stream;
+     setTurnInputState(true);
+     try {

@@ -1,0 +1,417 @@
+Open Ledger wallet runtime patch 0002-fetch-timeout
+Every request to a partner, a link or an MCP server stops at a limit, and an unknown outcome is never retried.
+See patches/wallet/README.md.
+
+diff --git a/engine.js b/engine.js
+index c7ba5c7..df5922c 100644
+--- a/engine.js
++++ b/engine.js
+@@ -10,7 +10,7 @@ import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatM
+ import { LlmClient } from "./llm.js";
+ import { ToolSandbox } from "./sandbox.js";
+ import { TraceBus } from "./trace.js";
+-import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js";
++import { fetchManifest, fetchText, resolveUrl, RemoteRegistry, timedFetch, DEFAULT_FETCH_TIMEOUT_MS } from "./remote.js";
+ import { runAgent } from "./runner.js";
+ import { McpClient } from "./mcp.js";
+ import { fallbackModel, normalizeModelName } from "./model.js";
+@@ -21,6 +21,17 @@ import { ActionRegistry, actionBindings, cloneData } from "./actions.js";
+ import { loadActionModule, registerRemoteActions } from "./action-transport.js";
+ import { randomUuid } from "./web-crypto.js";
+ 
++// Open Ledger 0002. The longest a page may let any one request wait, whatever its manifest says.
++export const MAX_FETCH_TIMEOUT_MS = 30_000;
++
++// The limit for one request: the manifest's own value (at most the maximum), else the page's option, else 8 s.
++// A value that is not a whole number of at least 1 is ignored.
++export function resolveFetchTimeout(manifestValue, optionValue) {
++  const usable = (v) => Number.isInteger(v) && v >= 1;
++  const base = usable(optionValue) ? Math.min(optionValue, MAX_FETCH_TIMEOUT_MS) : DEFAULT_FETCH_TIMEOUT_MS;
++  return usable(manifestValue) ? Math.min(manifestValue, MAX_FETCH_TIMEOUT_MS) : base;
++}
++
+ function normOrigin(url) {
+   try { return new URL(url).origin; } catch { return String(url || ""); }
+ }
+@@ -39,12 +50,11 @@ function sameRouter(left, right) {
+   }
+ }
+ 
+-export async function isPublishedMockRouter(router, fetchImpl = fetch) {
++export async function isPublishedMockRouter(router, fetchImpl = fetch, options = {}) {
+   try {
+     const url = new URL(router);
+-    const response = await fetchImpl(`${url.origin}/agent-manifest.json`, { cache: "no-store" });
+-    if (!response.ok) return false;
+-    const manifest = await response.json();
++    const manifest = await timedFetch(`${url.origin}/agent-manifest.json`, { cache: "no-store" }, { ms: options.ms, fetchImpl, read: async (response) => (response.ok ? response.json() : null) });
++    if (!manifest) return false;
+     const declared = manifest?.llm_router || {};
+     return declared.mock === true && sameRouter(router, declared.base_url);
+   } catch {
+@@ -95,7 +105,9 @@ export function selectPeerRouter(callerRouter) {
+ }
+ 
+ export class Engine {
+-  constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride } = {}) {
++  constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride, fetchTimeoutMs } = {}) {
++    this.fetchTimeoutOption = fetchTimeoutMs;
++    this.limits = { fetchTimeoutMs: resolveFetchTimeout(undefined, fetchTimeoutMs) };
+     this.originUrl = (originUrl || (typeof location !== "undefined" ? location.origin : "")).replace(/\/$/, "");
+     this.trace = trace || new TraceBus();
+     this.sandboxWorkerUrl = sandboxWorkerUrl || "/runtime/sandbox-worker.js";
+@@ -157,6 +169,11 @@ export class Engine {
+     return pending;
+   }
+ 
++  // How every request of this engine waits: the limit, and a notice naming the host when it is reached.
++  netOptions() {
++    return { ms: this.limits.fetchTimeoutMs, onTimeout: (error) => this.notify("timeout", error.message) };
++  }
++
+   // Load the prebuilt LangChain.js AgentRunner bundle and use it as the loop.
+   async enableLangChain() {
+     const mod = await import("./generated/agent-runner.bundle.js");
+@@ -168,15 +185,16 @@ export class Engine {
+   async loadTop() {
+     const span = this.trace.start("compile", { origin: hostOf(this.originUrl), what: "top network" });
+     try {
+-      const { manifest, base } = await fetchManifest(this.originUrl);
++      const { manifest, base } = await fetchManifest(this.originUrl, this.netOptions());
+       const entry = manifest.networks[0];
++      this.limits = { ...this.limits, fetchTimeoutMs: resolveFetchTimeout(manifest.limits?.fetch_timeout_ms, this.fetchTimeoutOption) };
+       // Set manifest early so resolveRemote/resolveMcp policy checks have it.
+       this.top = { manifest, base };
+       const hasConfiguredModel = !!String(this.modelOverride || "").trim();
+       const hasRealKey = !!(this.byokKey && this.byokKey !== "demo");
+       if ((hasConfiguredModel || hasRealKey) && this.routerOverride
+           && !sameRouter(this.routerOverride, manifest.llm_router?.base_url)
+-          && await isPublishedMockRouter(this.routerOverride)) {
++          && await isPublishedMockRouter(this.routerOverride, fetch, { ms: this.limits.fetchTimeoutMs })) {
+         const oldRouter = this.routerOverride;
+         this.routerOverride = manifest.llm_router?.byok_router || "";
+         this.trace.note("router_correction", {
+@@ -209,9 +227,9 @@ export class Engine {
+ 
+   async _compile(base, manifest, entry, { isTop = false } = {}) {
+     const hoconUrl = resolveUrl(base, entry.hocon);
+-    const text = await fetchText(hoconUrl);
++    const text = await fetchText(hoconUrl, this.netOptions());
+     const config = parseHocon(text);
+-    const publishedLinks = await this._loadPublishedLinks(base, entry.name || entry.hocon);
++    const publishedLinks = await this._loadPublishedLinks(base, entry.name || entry.hocon, { isTop });
+     config.links = { ...(config.links || {}), ...publishedLinks };
+     const network = new AgentNetwork(config, entry.name || entry.hocon);
+     // Validation gate: a network with structural errors must never run. (Warnings
+@@ -255,13 +273,15 @@ export class Engine {
+     }
+   }
+ 
+-  async _loadPublishedLinks(base, networkName) {
++  async _loadPublishedLinks(base, networkName, { isTop = false } = {}) {
+     try {
+-      const resp = await fetch(resolveUrl(base, "/links.json"), { cache: "no-store" });
+-      if (!resp.ok) return {};
+-      const doc = await resp.json();
++      const doc = await timedFetch(resolveUrl(base, "/links.json"), { cache: "no-store" }, {
++        ...this.netOptions(), read: async (resp) => (resp.ok ? resp.json() : null),
++      });
+       return doc?.networks?.[networkName] || {};
+-    } catch {
++    } catch (error) {
++      // A partner that does not answer is reported (it was already noticed). This page's own links are optional.
++      if (error?.code === "FETCH_TIMEOUT" && !isTop) throw error;
+       return {};
+     }
+   }
+@@ -279,11 +299,11 @@ export class Engine {
+     try { localStorage.setItem(this._linkKey(base, networkName, reference), target); } catch {}
+     if (this.top?.manifest?.deployment?.mode === "static") return;
+     try {
+-      await fetch(resolveUrl(base, "/_nsdeploy/links"), {
++      await timedFetch(resolveUrl(base, "/_nsdeploy/links"), {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+         body: JSON.stringify({ network: networkName, reference, target }),
+-      });
++      }, { ms: this.limits.fetchTimeoutMs });
+     } catch {
+       // Static hosts have no mutable endpoint; browser-local persistence remains.
+     }
+@@ -298,7 +318,7 @@ export class Engine {
+     }
+     const requested = parsed.pathname.endsWith("/") ? "" : parsed.pathname.split("/").filter(Boolean).pop() || "";
+     const origin = (requested ? new URL("./", parsed).href : `${parsed.origin}${parsed.pathname}`).replace(/\/$/, "");
+-    const { manifest } = await fetchManifest(origin);
++    const { manifest } = await fetchManifest(origin, this.netOptions());
+     const networks = manifest.networks || [];
+     const norm = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+     let entry = requested ? networks.find((item) => item.name === requested) : null;
+@@ -387,6 +407,7 @@ export class Engine {
+       // Static bundles use the dependency-free manual loop for browser://mock.
+       externalRunner: llm.baseUrl === "browser://mock" ? null : self.agentRunner,
+       routerBaseUrl: llm.baseUrl,
++      fetchTimeoutMs: self.limits.fetchTimeoutMs,
+       mock: llm.mock,
+       apiKey: self.byokKey,
+       // A partner network runs on the visitor's model, or on this site's front-agent model
+@@ -434,7 +455,7 @@ export class Engine {
+     });
+     let session;
+     try {
+-      const { manifest, base } = await fetchManifest(origin);
++      const { manifest, base } = await fetchManifest(origin, this.netOptions());
+       // Fail closed: only run the exact published network that was requested —
+       // never silently fall back to a different (e.g. networks[0]) network.
+       const entry = manifest.networks.find((n) => n.name === lastSeg);
+@@ -467,7 +488,7 @@ export class Engine {
+     let client = this._mcpClients.get(url);
+     if (!client) {
+       const headers = (slyData && slyData.http_headers && slyData.http_headers[url]) || {};
+-      client = new McpClient({ url, trace: this.trace, headers });
++      client = new McpClient({ url, trace: this.trace, headers, timeoutMs: this.limits.fetchTimeoutMs, onTimeout: (error) => this.notify("timeout", error.message) });
+       this._mcpClients.set(url, client);
+     }
+     return client;
+diff --git a/mcp.js b/mcp.js
+index 7375088..042200e 100644
+--- a/mcp.js
++++ b/mcp.js
+@@ -7,11 +7,18 @@
+ // the hosted server (or a proxy) must allow the browser origin. Per-server auth
+ // headers can be supplied via sly_data.http_headers[serverUrl].
+ 
++import { timedFetch } from "./remote.js";
++
++// Changed by Open Ledger (patches/wallet/0002): every request stops at a limit (timeoutMs, default 8 s). A
++// tools/call that fails after it was sent is marked error.unknownOutcome: the server may have done the work.
++
+ const PROTOCOL_VERSION = "2025-06-18";
+ 
+ export class McpClient {
+-  constructor({ url, trace, headers, onProgress } = {}) {
++  constructor({ url, trace, headers, onProgress, timeoutMs, onTimeout } = {}) {
+     this.url = url;
++    this.timeoutMs = timeoutMs;
++    this.onTimeout = onTimeout;
+     this.trace = trace;
+     this.headers = headers || {};
+     this.onProgress = onProgress;
+@@ -24,6 +31,7 @@ export class McpClient {
+     const span = this.trace?.start("mcp_call", {
+       parent: parentSpan, peerOrigin: hostOf(this.url), url: this.url, method, args: params,
+     });
++    let completed = false; // true once the server's answer was read in full
+     try {
+       const body = { jsonrpc: "2.0", method, params: params || {} };
+       if (!notification) body.id = ++this.rpcId;
+@@ -35,34 +43,45 @@ export class McpClient {
+       };
+       if (this.sessionId) headers["Mcp-Session-Id"] = this.sessionId;
+ 
+-      const resp = await fetch(this.url, { method: "POST", headers, body: JSON.stringify(body) });
+-      const sid = resp.headers.get("Mcp-Session-Id");
+-      if (sid) this.sessionId = sid;
+-      if (notification) { this.trace?.end(span, { status: "ok", notification: true }); return null; }
+-
+-      if (!resp.ok) {
+-        const text = await resp.text();
+-        throw new Error(`MCP HTTP ${resp.status}: ${text.slice(0, 200)}`);
+-      }
+-      const json = await readJsonRpcResponse(resp, body.id, (notice) => {
+-        const params = notice.params || {};
+-        const message = params.message || params.data?.message || (typeof params.data === "string" ? params.data : "");
+-        const progress = params.progress ?? params.data ?? params;
+-        this.trace?.note("tool_progress", {
+-          parent: span,
+-          peerOrigin: hostOf(this.url),
+-          toolKind: "MCP",
+-          method: notice.method,
+-          progress,
+-          message,
+-        });
+-        this.onProgress?.({ method: notice.method, progress, message, params });
++      const json = await timedFetch(this.url, { method: "POST", headers, body: JSON.stringify(body) }, {
++        ms: this.timeoutMs,
++        onTimeout: this.onTimeout,
++        read: async (resp) => {
++          const sid = resp.headers.get("Mcp-Session-Id");
++          if (sid) this.sessionId = sid;
++          if (notification) { completed = true; return null; }
++          if (!resp.ok) {
++            const text = await resp.text();
++            completed = resp.status < 500; // a 5xx may have come after the work was done
++            throw new Error(`MCP HTTP ${resp.status}: ${text.slice(0, 200)}`);
++          }
++          const parsed = await readJsonRpcResponse(resp, body.id, (notice) => {
++            const params = notice.params || {};
++            const message = params.message || params.data?.message || (typeof params.data === "string" ? params.data : "");
++            const progress = params.progress ?? params.data ?? params;
++            this.trace?.note("tool_progress", {
++              parent: span,
++              peerOrigin: hostOf(this.url),
++              toolKind: "MCP",
++              method: notice.method,
++              progress,
++              message,
++            });
++            this.onProgress?.({ method: notice.method, progress, message, params });
++          });
++          completed = true;
++          return parsed;
++        },
+       });
++      if (notification) { this.trace?.end(span, { status: "ok", notification: true }); return null; }
+       if (json.error) throw new Error(`MCP error ${json.error.code}: ${json.error.message}`);
+       this.trace?.end(span, { status: "ok" });
+       return json.result;
+     } catch (err) {
+       this.trace?.fail(span, err);
++      if (method === "tools/call" && !completed) {
++        try { err.unknownOutcome = true; } catch { /* not an object */ }
++      }
+       throw err;
+     }
+   }
+@@ -77,6 +96,8 @@ export class McpClient {
+       }, { parentSpan });
+       await this._rpc("notifications/initialized", {}, { parentSpan, notification: true });
+     })();
++    // A failed start (a timeout, say) is not remembered: the next turn tries again.
++    this.initialized.catch(() => { this.initialized = null; });
+     return this.initialized;
+   }
+ 
+diff --git a/remote.js b/remote.js
+index e22f6f1..79d0b49 100644
+--- a/remote.js
++++ b/remote.js
+@@ -3,19 +3,90 @@
+ // locally. This is the "fetch-and-run-locally" cross-origin composition model:
+ // there is no agent server — the caller's browser runs the peer's published files.
+ 
+-export async function fetchManifest(originUrl) {
++// Changed by Open Ledger (patches/wallet/0002): every request here stops at a limit.
++export const DEFAULT_FETCH_TIMEOUT_MS = 8000;
++
++// "<host> did not respond within N s". Told apart from every other failure by its code, never by an error name:
++// WebKit reports a timeout as an AbortError.
++export class FetchTimeoutError extends Error {
++  constructor(host, ms) {
++    super(`${host} did not respond within ${Number((ms / 1000).toFixed(2))} s`);
++    this.name = "FetchTimeoutError";
++    this.code = "FETCH_TIMEOUT";
++    this.host = host;
++    this.timeoutMs = ms;
++  }
++}
++
++function hostOf(url) {
++  try { return new URL(url).host; } catch { return String(url); }
++}
++
++// fetch with a limit that covers the answer AND the reading of its body (options.read). It combines with the
++// caller's signal. A caller's abort is passed on as the caller made it and is never reported as a timeout.
++// The limit also holds when a fetch ignores its signal, because the wait itself is raced against the timer.
++//   options.ms         the limit, default 8 s
++//   options.read       async (response) => value, run inside the limit
++//   options.onTimeout  (error) => void, called once when the limit is reached
++//   options.fetchImpl  the fetch to use, default the global one
++export async function timedFetch(url, init = {}, options = {}) {
++  const ms = Number.isFinite(options.ms) && options.ms > 0 ? options.ms : DEFAULT_FETCH_TIMEOUT_MS;
++  const caller = init.signal;
++  if (caller?.aborted) throw caller.reason ?? new DOMException("The operation was aborted.", "AbortError");
++  const controller = new AbortController();
++  const timeout = new FetchTimeoutError(hostOf(url), ms);
++  let timedOut = false;
++  let timer;
++  let onCallerAbort;
++  const limit = new Promise((_, reject) => {
++    timer = setTimeout(() => {
++      timedOut = true;
++      reject(timeout);
++      try { options.onTimeout?.(timeout); } catch { /* a notice must never hide the timeout */ }
++      controller.abort(timeout);
++    }, ms);
++  });
++  const callerAbort = new Promise((_, reject) => {
++    if (!caller) return;
++    onCallerAbort = () => {
++      const reason = caller.reason ?? new DOMException("The operation was aborted.", "AbortError");
++      reject(reason);
++      controller.abort(reason);
++    };
++    caller.addEventListener("abort", onCallerAbort, { once: true });
++  });
++  limit.catch(() => {});
++  callerAbort.catch(() => {});
++  const work = (async () => {
++    const resp = await (options.fetchImpl || fetch)(url, { ...init, signal: controller.signal });
++    return options.read ? options.read(resp) : resp;
++  })();
++  work.catch(() => {});
++  try {
++    return await Promise.race([work, limit, callerAbort]);
++  } catch (error) {
++    throw timedOut ? timeout : error;
++  } finally {
++    clearTimeout(timer);
++    if (onCallerAbort) caller.removeEventListener("abort", onCallerAbort);
++  }
++}
++
++export async function fetchManifest(originUrl, options = {}) {
+   const base = originUrl.replace(/\/$/, "");
+   const url = `${base}/agent-manifest.json`;
+-  const resp = await fetch(url);
+-  if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
+-  const manifest = await resp.json();
++  const manifest = await timedFetch(url, {}, { ...options, read: async (resp) => {
++    if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
++    return resp.json();
++  } });
+   return { manifest, base, url };
+ }
+ 
+-export async function fetchText(url) {
+-  const resp = await fetch(url);
+-  if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
+-  return resp.text();
++export async function fetchText(url, options = {}) {
++  return timedFetch(url, {}, { ...options, read: async (resp) => {
++    if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
++    return resp.text();
++  } });
+ }
+ 
+ // Resolve a relative path against an origin base.
+diff --git a/runner.js b/runner.js
+index 7adbb57..a64ae25 100644
+--- a/runner.js
++++ b/runner.js
+@@ -15,6 +15,7 @@ import { actionContext, proposalRefs } from "./actions.js";
+ import { parseAgentResponse, agentPresentationContext, normalizePresentation, consolidateIntakePresentations } from "./cruse.js";
+ import { applyPendingSteering, runInterruptibleModelCall } from "./turn-control.js";
+ import { assertModelForRouter, effectiveModel } from "./model.js";
++import { timedFetch } from "./remote.js";
+ 
+ let invocationSequence = 0;
+ 
+@@ -675,10 +676,13 @@ async function dispatchRest(ctx, entry, args, parentSpan) {
+     method, url, headers: token ? { Authorization: "Bearer <redacted>" } : {},
+   });
+   try {
+-    const resp = await fetch(url, { method, headers });
+-    const text = await resp.text();
+-    if (!resp.ok) throw new Error(`REST ${resp.status}`);
+-    trace.end(span, { status: "ok", httpStatus: resp.status, preview: text.slice(0, 200) });
++    const { status, ok, text } = await timedFetch(url, { method, headers }, {
++      ms: ctx.fetchTimeoutMs,
++      onTimeout: (error) => notify(ctx, "timeout", error.message),
++      read: async (resp) => ({ status: resp.status, ok: resp.ok, text: await resp.text() }),
++    });
++    if (!ok) throw new Error(`REST ${status}`);
++    trace.end(span, { status: "ok", httpStatus: status, preview: text.slice(0, 200) });
+     return text;
+   } catch (err) {
+     trace.fail(span, err);

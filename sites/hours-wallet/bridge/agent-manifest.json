@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "hours_wallet"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

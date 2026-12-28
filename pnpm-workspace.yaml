@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+  - "workers/*"
+  - "sites/*"
+  - "e2e"
+allowBuilds:
+  esbuild: false
+  workerd: false

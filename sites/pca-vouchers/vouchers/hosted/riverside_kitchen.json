@@ -1,0 +1,13 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "binding",
+    "signer": "primary-care-association",
+    "issuer_origin": "https://tri-river-food.pages.dev",
+    "issuer_network": "riverside_kitchen",
+    "ein": "99-1000002",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "H3YpvWhmARLE00dpIe3NA9p1ah7U7iqIRmRnDjE9f6Pt-Xayk9_TN_zROe_tOCse1xutrSs2n--DhqEuEmekCQ"
+}

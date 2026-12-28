@@ -1,0 +1,13 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "binding",
+    "signer": "state-coverage-office",
+    "issuer_origin": "https://tri-river-food.pages.dev",
+    "issuer_network": "northgate_pantry",
+    "ein": "99-1000001",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "e8FyW8dxIG8otnx-XvSvTlu7BB8DR2rG0Kwak64OywDbUwdYjwILggidZYTb-MRyh0GE3dbbrAr7fG1YSBBDCA"
+}

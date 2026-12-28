@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023", "DOM"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "scripts/**/*.mjs",
+    "packages/*/src/**/*.js",
+    "packages/*/src/**/*.mjs",
+    "packages/*/test/**/*.js",
+    "workers/*/src/**/*.js",
+    "sites/*/ledger/**/*.js"
+  ],
+  "exclude": ["**/node_modules", "sites/*/runtime"]
+}

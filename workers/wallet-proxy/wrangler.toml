@@ -1,0 +1,50 @@
+# Names only: no secrets, no account ids. Not deployed from this repository's build step.
+#
+# The model is Cloudflare Workers AI, through the AI binding below: no key.
+# Only when the [ai] block is removed, a secret (set with `wrangler secret put`, never committed or pasted in chat):
+#   OTARI_KEY            an Otari API key; UPSTREAM_BASE is then where requests go
+# Variables (all optional except MONTHLY_CAP_TOKENS):
+#   MONTHLY_CAP_TOKENS   required positive integer; without it the proxy answers 503 to every request.
+#                        SET IT TO AT MOST 50% OF THE TRUE MONTHLY TOKEN BUDGET: each request reserves
+#                        ceil(promptBytes / 2) + max_tokens before it is forwarded, and on dense text real
+#                        usage can be up to 2x that reservation (non-streamed answers are topped up from
+#                        the reported usage; streamed ones are not).
+#   ALLOWED_ORIGINS      comma-separated exact origins that may call the proxy (the sites with the free assistant;
+#                        scripts/deploy.mjs fills it from their manifests)
+#   WORKERS_AI_MODEL     the Cloudflare model that answers (default @cf/google/gemma-4-26b-a4b-it)
+#   ALLOWED_MODELS       comma-separated names a page may ask for; WORKERS_AI_MODEL answers all of them (default alibaba/qwen3.8-flash)
+#   RATE_PER_MIN         requests per client per minute (default 20)
+#   MAX_TOKENS_CLAMP     ceiling for max_tokens (default 2048)
+#   IP_DAILY_CAP_NEURONS with the AI binding: neurons one connection (CF-Connecting-IP; an IPv6 /64) may use per
+#                        UTC day (default 2500)
+#   DAILY_CAP_NEURONS    with the AI binding: neurons everybody may use per UTC day (default 10000, the free plan's
+#                        allowance; a paid plan can raise it). Both hosted values come from deploy/limits.json
+#                        through scripts/deploy.mjs.
+#   IP_DAILY_CAP_TOKENS  without the AI binding: tokens one connection may reserve per UTC day (default 200000)
+#   UPSTREAM_BASE        default https://api.otari.ai/api/v1; must be an https URL or the proxy is disabled
+
+name = "ohl-wallet-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "PROXY_STATE"
+class_name = "ProxyState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ProxyState"]
+
+[vars]
+WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+ALLOWED_ORIGINS = ""
+ALLOWED_MODELS = "alibaba/qwen3.8-flash"
+RATE_PER_MIN = "20"
+MAX_TOKENS_CLAMP = "2048"
+IP_DAILY_CAP_NEURONS = "2500"
+DAILY_CAP_NEURONS = "10000"
+IP_DAILY_CAP_TOKENS = "200000"
+MONTHLY_CAP_TOKENS = ""

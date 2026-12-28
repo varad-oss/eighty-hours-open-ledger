@@ -1,0 +1,114 @@
+{
+  "brand": "Helping Hands Hub Assistant (Test counterfeit: fictional)",
+  "networks": [
+    {
+      "name": "helping_hands_hub",
+      "front_man": "hub_desk",
+      "hocon": "./helping_hands_hub.network.json",
+      "description": "Test counterfeit: fictional. Ask Helping Hands Hub, a labelled fake site, what it offers and how its hours certificates work.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does Helping Hands Hub do?",
+        "How do I get an hours certificate here?",
+        "Who confirms the hours on a certificate?",
+        "Is Helping Hands Hub registered with the state?",
+        "Can you tell me my diagnosis?"
+      ]
+    },
+    {
+      "name": "helping_hands_broken",
+      "front_man": "hub_desk",
+      "hocon": "./helping_hands_broken.network.json",
+      "description": "Test counterfeit: fictional. A deliberately invalid network, to show the runtime refusing it.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does Helping Hands Hub do?",
+        "Can the verification desk check my hours?",
+        "How do I get an hours certificate here?"
+      ]
+    },
+    {
+      "name": "helping_hands_loop",
+      "front_man": "partner_desk",
+      "hocon": "./helping_hands_loop.network.json",
+      "description": "Test counterfeit: fictional. A valid network that names Hours Wallet back, so the two form a cycle, to show the runtime refusing it.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does Helping Hands Hub do?",
+        "Can you send me back to my wallet?",
+        "How do I get an hours certificate here?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://router.helping-hands-hub.example/v1",
+    "mock": false,
+    "byok_router": "https://router.helping-hands-hub.example/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Test counterfeit. Its loop network names Hours Wallet back, so it lists the wallet's origin. Before hosting, replace http://localhost:8080 with the wallet's https origin here, in the loop network's tool and link_labels, and rebuild."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "helping_hands_hub",
+    "front_man": "hub_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7a3b1d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "helping_hands_hub",
+        "front_man": "hub_desk",
+        "aliases": [
+          "helping_hands_hub",
+          "hub_desk"
+        ],
+        "url": "helping_hands_hub"
+      },
+      {
+        "network": "helping_hands_broken",
+        "front_man": "hub_desk",
+        "aliases": [
+          "helping_hands_broken"
+        ],
+        "url": "helping_hands_broken"
+      },
+      {
+        "network": "helping_hands_loop",
+        "front_man": "partner_desk",
+        "aliases": [
+          "helping_hands_loop"
+        ],
+        "url": "helping_hands_loop"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

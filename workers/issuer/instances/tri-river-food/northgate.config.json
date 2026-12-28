@@ -1,0 +1,41 @@
+{
+  "origin": "https://tri-river-food.pages.dev",
+  "network": "northgate_pantry",
+  "ein": "99-1000001",
+  "logId": "ohl-northgate",
+  "basePath": "/northgate",
+  "roster": {
+    "maria-alvarez-ng": {
+      "activity_type": "community_service",
+      "hours_by_period": {
+        "2026-10": 52,
+        "2026-11": 40
+      }
+    },
+    "jordan-lee-ng": {
+      "activity_type": "community_service",
+      "hours_by_period": {
+        "2026-10": 30
+      }
+    },
+    "sam-okafor-ng": {
+      "activity_type": "community_service",
+      "hours_by_period": {
+        "2026-10": 10
+      }
+    }
+  },
+  "capacityByPeriod": {
+    "2026-10": 400,
+    "2026-11": 400
+  },
+  "pointOfContact": {
+    "name": "Dana Whitcomb",
+    "phone": "555-0142"
+  },
+  "allowedOrigins": [
+    "https://hours-wallet.pages.dev"
+  ],
+  "vouchers": [],
+  "debug": false
+}

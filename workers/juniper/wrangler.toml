@@ -1,0 +1,27 @@
+# Names only: no secrets, no account ids. Not deployed from this repository's build step.
+#
+# Real configuration and secrets live in the deploy environment, never in this file:
+#   Secret (`wrangler secret put`):
+#     JUNIPER_PRIVATE_JWK  the receipt-signing Ed25519 private key as a JWK JSON string
+#   Variable (set per environment at deploy time):
+#     JUNIPER_CONFIG       JSON: origin, allowedOrigins, publicJwk, seeded (fictional case records)
+# The placeholder below is not JSON on purpose: a worker deployed without real config answers 500
+# and logs "juniper: JUNIPER_CONFIG missing or not a JSON object" instead of running half-configured.
+#
+# The State of Juniper is fictional and this worker is a simulation: every record it serves is
+# seeded and labelled "simulated". It stores nothing but a receipt counter.
+
+name = "ohl-juniper"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "JUNIPER_STATE"
+class_name = "JuniperState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["JuniperState"]
+
+[vars]
+JUNIPER_CONFIG = "REPLACE_AT_DEPLOY_TIME_NOT_JSON"

@@ -1,0 +1,26 @@
+{
+  "note": "A script stands in for the model; the refusals are the runtime's. 'limit' limits repeat calls for one question, not money or model tokens.",
+  "shown": {
+    "invalid": [
+      "The runtime refused, as it should.",
+      "The runtime's own words (in English):",
+      "Error from tool 'helping_hands_broken': Network 'helping_hands_broken' (127.0.0.1:8085) failed validation: Agent 'hub_desk' references missing tool 'verification_desk'."
+    ],
+    "cycle": [
+      "The runtime refused, as it should.",
+      "The runtime's own words (in English):",
+      "Skipped Hours Wallet: that network is already in this request's call chain. Continue with available results and do not retry it.",
+      "Skipped http://localhost:8080/hours_wallet: already visited in this request"
+    ],
+    "limit": [
+      "The runtime refused, as it should.",
+      "The runtime's own words (in English):",
+      "Skipped helping_hands_hub: that network was already consulted for this query. Continue with available results and do not retry it."
+    ],
+    "denied": [
+      "The runtime refused, as it should.",
+      "The runtime's own words (in English):",
+      "Error from tool 'helping_hands_hub': Policy: 127.0.0.1:8085 is not in hours_wallet's allowed_peers; refusing to contact it."
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "capacity",
+    "signer": "tri-river-food",
+    "issuer_origin": "http://127.0.0.1:8082",
+    "issuer_network": "northgate_pantry",
+    "ein": "99-1000001",
+    "capacity_by_period": {
+      "2026-10": 400,
+      "2026-11": 400
+    },
+    "umbrella_origin": "http://127.0.0.1:8082",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "49yrsIg_szI92-w9HFB53RIwTxSSlN4UhKcJYg1h7fAJ2we6howiX7csR2Y5Wrj_ft3ISlCAwKB3OvudWtoYAA"
+}

@@ -1,0 +1,406 @@
+Open Ledger wallet runtime patch 0001-write-confirmation
+Every action that is not a read asks first, through every gate, and says where it goes.
+See patches/wallet/README.md.
+
+diff --git a/action-transport.js b/action-transport.js
+index b94c17a..18ac132 100644
+--- a/action-transport.js
++++ b/action-transport.js
+@@ -1,4 +1,5 @@
+ // Changed by agentic-web. See README.md in this folder for what changed.
++// Changed by Open Ledger (patches/wallet/0001): the confirmation dialog names where the data goes.
+ import { ActionRegistry, cloneData, validateData } from "./actions.js";
+ import { registerFormActions, watchHostForms } from "./form-actions.js";
+ import { loadDiscoveredActions } from "./discovered-actions.js";
+@@ -42,7 +43,7 @@ export function reviewActions(items, title = "Review actions") {
+     // Start at the top of the dialog, on an element that Enter cannot activate.
+     heading.tabIndex = -1; heading.autofocus = true;
+     const details = document.createElement("pre"); details.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
+-    details.textContent = items.map(i => `${i.action} — ${i.origin} (${i.effect})\n${i.description || ""}\n${JSON.stringify(i.arguments, null, 2)}`).join("\n\n");
++    details.textContent = items.map(i => `${i.action} — ${i.origin} (${i.effect})\n${i.destination ? `To: ${i.destination}\n` : ""}${i.description || ""}\n${JSON.stringify(i.arguments, null, 2)}`).join("\n\n");
+     const yes = document.createElement("button"); yes.textContent = "Confirm actions";
+     const no = document.createElement("button"); no.textContent = "Cancel";
+     // close() returns focus to where the visitor was, such as the chat input.
+diff --git a/actions.js b/actions.js
+index 7240201..779c5fb 100644
+--- a/actions.js
++++ b/actions.js
+@@ -1,4 +1,5 @@
+ // Site-owned executable capabilities. Agent output is data, never executable code.
++// Changed by Open Ledger (patches/wallet/0001): every action that is not a read asks first, and says where it goes.
+ export const plain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+ const badKeys = new Set(["__proto__", "prototype", "constructor"]);
+ export function cloneData(value) {
+@@ -67,6 +68,10 @@ export function actionContext(catalog) {
+ export class ActionRegistry {
+   constructor() { this.entries = new Map(); this.sequence = 0; this.discoveryIssues = []; }
+   register(scope, definition, execute = definition.execute) {
++    // Only this page's own code may say where an action sends data, and only a string or a function of the
++    // arguments counts. A partner's catalog arrives as data: its claim is dropped and its own origin is shown.
++    const local = execute === definition.execute;
++    const destination = local && (typeof definition.destination === "string" || typeof definition.destination === "function") ? definition.destination : undefined;
+     const { name, description, inputSchema, outputSchema, effect = "write", availability = "local-only", callerOrigins = [], timeoutMs = 180000 } = cloneData(definition);
+     if (!/^[A-Za-z][\w-]{0,79}$/.test(name || "") || !description || typeof execute !== "function") throw new Error("Action requires name, description and execute function.");
+     if (!["read", "write", "irreversible"].includes(effect) || !["local-only", "bridge", "top-level"].includes(availability)) throw new Error("Invalid action policy.");
+@@ -77,12 +82,12 @@ export class ActionRegistry {
+     if (outputSchema) checkSchema(outputSchema);
+     const ref = `${scope.base.replace(/\/$/, "")}/${encodeURIComponent(scope.network)}#${name}`;
+     if (this.entries.has(ref)) throw new Error(`Duplicate action: ${name}`);
+-    const entry = { ref, name, description, inputSchema, outputSchema, effect, availability, callerOrigins, timeoutMs, ...scope, execute };
++    const entry = { ref, name, description, inputSchema, outputSchema, effect, availability, callerOrigins, timeoutMs, ...scope, execute, destination, local };
+     this.entries.set(ref, entry);
+     return ref;
+   }
+   catalog(scope) {
+-    return [...this.entries.values()].filter(e => e.base === scope.base && e.network === scope.network).map(({ ref, name, description, inputSchema, effect, availability }) => cloneData({ ref, name, description, inputSchema, effect, availability }));
++    return [...this.entries.values()].filter(e => e.base === scope.base && e.network === scope.network).map(({ ref, name, description, inputSchema, effect, availability, destination }) => cloneData({ ref, name, description, inputSchema, effect, availability, destination: typeof destination === "string" ? destination : undefined }));
+   }
+   validatePresentation(result, allowed) {
+     const issues = [];
+@@ -127,9 +132,26 @@ export class ActionRegistry {
+       return { entry, args };
+     });
+   }
+-  async execute(plan, confirm, invocationId) {
+-    // Confirm the immutable complete payload before any action begins.
+-    if (!await confirm(plan.map(({ entry, args }) => ({ action: entry.name, description: entry.description, origin: new URL(entry.base).origin, effect: entry.effect, arguments: cloneData(args) })))) return null;
++  // Where an action sends its data, for the confirmation. Nothing is run if this cannot be worked out.
++  async destinationOf(entry, args) {
++    if (!entry.local) return new URL(entry.base).origin;
++    let value = entry.destination;
++    if (typeof value === "function") {
++      try { value = await value(cloneData(args)); }
++      catch { throw new Error(`Cannot work out the destination of ${entry.name}; it was not run.`); }
++    }
++    if (value === undefined) return undefined;
++    if (typeof value !== "string" || !value.trim() || value.length > 300 || /[\u0000-\u001f\u007f]/.test(value)) throw new Error(`Invalid destination for ${entry.name}; it was not run.`);
++    return value;
++  }
++  // hooks.notify(kind, message) tells the page about an outcome the model cannot be trusted to relay.
++  async execute(plan, confirm, invocationId, hooks = {}) {
++    // Confirm the immutable complete payload before any action begins. Only an answer of exactly true is a yes.
++    const items = [];
++    for (const { entry, args } of plan) {
++      items.push({ action: entry.name, description: entry.description, origin: new URL(entry.base).origin, effect: entry.effect, arguments: cloneData(args), destination: await this.destinationOf(entry, args) });
++    }
++    if (typeof confirm !== "function" || await confirm(items) !== true) return null;
+     const receipts = [];
+     for (let i = 0; i < plan.length; i++) {
+       const { entry, args } = plan[i];
+@@ -139,7 +161,7 @@ export class ActionRegistry {
+       try {
+         const result = cloneData(await Promise.race([
+           Promise.resolve().then(() => entry.execute(cloneData(args), { requestId, signal: controller.signal })),
+-          new Promise((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new Error("Action timed out; outcome unknown. Check the site before retrying.")); }, entry.timeoutMs); }),
++          new Promise((_, reject) => { timer = setTimeout(() => { controller.abort(); const message = `Unknown outcome: ${entry.name} did not finish within ${entry.timeoutMs / 1000} s and may or may not have gone through. Do not retry it; check the site first.`; hooks.notify?.("unknown_outcome", message); reject(new Error(message)); }, entry.timeoutMs); }),
+         ]));
+         if (entry.outputSchema) validateData(entry.outputSchema, result, "result");
+         receipts.push({ action: entry.ref, requestId, status: "succeeded", result });
+diff --git a/engine.js b/engine.js
+index f0a224b..c7ba5c7 100644
+--- a/engine.js
++++ b/engine.js
+@@ -1,4 +1,5 @@
+ // Changed by agentic-web. See README.md in this folder for what changed.
++// Changed by Open Ledger (patches/wallet/0001-0004): see patches/wallet/README.md.
+ // engine.js — top-level orchestration: load a published network from an origin,
+ // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
+ // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
+@@ -108,7 +109,8 @@ export class Engine {
+     this.history = []; // top-level conversation turns ([{role,content}]) across runs
+     this.consent = new Map(); // peerOrigin -> "always" (remembered approvals)
+     this.consentTail = Promise.resolve(); // serialize modal decisions for parallel tools
+-    this.onConsent = null; // UI hook: async (info) => "allow"|"always"|"decline"
++    this.onConsent = null; // UI hook: async (info) => "allow"|"always"|"decline"; none means decline
++    this.onNotice = null; // UI hook: ({kind, message}) => void, for timeouts, limits and unknown outcomes
+     this.onLinkRequired = null; // UI hook: async ({reference,...}) => peer URL|null
+     this.runtimeAllowedPeers = new Set(); // user-entered, validated link origins
+     this.streamSequence = 0;
+@@ -125,15 +127,30 @@ export class Engine {
+     this.actionSubmissions.clear();
+   }
+ 
+-  // Ask the user to approve contacting another hosted network. Remembers
+-  // "always" per origin; defaults to allow when no UI hook is attached (headless).
++  // Tell the page about something it must show, whatever the model says afterwards: a timeout, a limit,
++  // an action whose outcome is unknown. Never throws.
++  notify(kind, message) {
++    this.trace.note("notice", { kind, message });
++    try { this.onNotice?.({ kind, message }); } catch { /* a notice must never stop a turn */ }
++  }
++
++  // Ask the member first, for every action that is not a read. No hook, or any answer other than exactly
++  // true, is a no.
++  async confirmActions(items) {
++    if (typeof this.onActionConfirm !== "function") return false;
++    return (await this.onActionConfirm(items)) === true;
++  }
++
++  // Ask the user to approve contacting another hosted network or calling an MCP tool. No hook is a no.
++  // Only a partner network may be remembered as "always", and never a write or an MCP call.
+   async requestConsent(info) {
++    const rememberable = info?.kind === "network" && info.write !== true && info.noRemember !== true;
+     const decide = async () => {
+-      if (this.consent.get(info.peerOrigin) === "always") return "allow";
+-      if (typeof this.onConsent !== "function") return "allow";
++      if (rememberable && this.consent.get(info.peerOrigin) === "always") return "allow";
++      if (typeof this.onConsent !== "function") return "decline";
+       const decision = await this.onConsent(info);
+-      if (decision === "always") { this.consent.set(info.peerOrigin, "always"); return "allow"; }
+-      return decision || "allow";
++      if (decision === "always" && rememberable) { this.consent.set(info.peerOrigin, "always"); return "allow"; }
++      return decision === "allow" || decision === "always" ? "allow" : "decline";
+     };
+     const pending = this.consentTail.then(decide, decide);
+     this.consentTail = pending.then(() => undefined, () => undefined);
+@@ -363,7 +380,8 @@ export class Engine {
+       resolveMcp: (ref, parentSpan) => self.resolveMcp(ref, parentSpan, slyData, manifest),
+       resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan),
+       requestConsent: (info) => self.requestConsent(info),
+-      confirmWebsiteActions: (items) => self.onActionConfirm(items),
++      confirmWebsiteActions: (items) => self.confirmActions(items),
++      notify: (kind, message) => self.notify(kind, message),
+       // LangChain.js AgentRunner intrinsic (neuro-san-web owns the loop)
+       // The bundled LangChain runner expects an HTTP OpenAI-compatible endpoint.
+       // Static bundles use the dependency-free manual loop for browser://mock.
+@@ -473,7 +491,7 @@ export class Engine {
+     if (this.actionSubmissions.has(key)) return this.actionSubmissions.get(key);
+     const plan = this.actions.prepare(component, values);
+     const invocationId = randomUuid();
+-    const promise = this.actions.execute(plan, this.onActionConfirm, invocationId);
++    const promise = this.actions.execute(plan, (items) => this.confirmActions(items), invocationId, { notify: (kind, message) => this.notify(kind, message) });
+     this.actionSubmissions.set(key, promise);
+     try {
+       const receipts = await promise;
+diff --git a/runner.js b/runner.js
+index d3ffa47..7adbb57 100644
+--- a/runner.js
++++ b/runner.js
+@@ -1,5 +1,6 @@
+ // runner.js — the AgentRunner intrinsic.
+ // Changed by agentic-web. See README.md in this folder for what changed.
++// Changed by Open Ledger (patches/wallet/0001-0004): see patches/wallet/README.md.
+ //
+ // Two interchangeable implementations of one agent's LLM tool-calling loop:
+ //   * runAgentManual   — a dependency-free reference loop (default).
+@@ -34,6 +35,39 @@ function hostOfUrl(url) {
+   try { return new URL(url).host; } catch { return url; }
+ }
+ 
++// Open Ledger 0001. Only an exact "allow" is a yes. A missing hook, a missing answer or any other word is a no.
++function consentGranted(decision) {
++  return decision === "allow";
++}
++
++// Open Ledger 0001/0002. The same call, with the same arguments, is made at most once per question, whether it
++// worked, was declined or timed out. A model that repeats it is told so and the call is not sent again.
++function callKey(kind, ref, args) {
++  const sorted = (value) => Array.isArray(value) ? value.map(sorted)
++    : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map((k) => [k, sorted(value[k])])) : value;
++  return `${kind}\n${ref}\n${JSON.stringify(sorted(args ?? {}))}`;
++}
++
++async function onceThisQuestion(ctx, key, run) {
++  const log = ctx.composition ? (ctx.composition.calls ||= new Map()) : null;
++  if (!log) return run();
++  if (log.has(key)) {
++    let first;
++    try { first = await log.get(key); } catch { first = "(it failed)"; }
++    return { status: "not_repeated",
++      message: "This exact call was already made for this question and was not sent again. Do not retry it. Its first result is below.",
++      first };
++  }
++  const pending = run();
++  log.set(key, pending);
++  try { return await pending; }
++  catch (error) { if (log.get(key) === pending) log.delete(key); throw error; }
++}
++
++function notify(ctx, kind, message) {
++  try { ctx.notify?.(kind, message); } catch { /* a notice must never stop a turn */ }
++}
++
+ // Consent protects a site boundary, not every service call. Local MCP hosts are
+ // deliberately exposed through same-origin /_mcp routes and are part of the page
+ // the visitor already chose to use. /ext-mcp is the exception: it is a
+@@ -150,16 +184,28 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
+       if (requiresApproval) {
+         const decision = await ctx.requestConsent?.({
+           kind: "mcp", phase: "discover", peerLabel: "Destination service", peerOrigin: host,
++          url: typeof ref === "string" ? ref : ref.url, noRemember: true,
+           requestText: "(discover available tools)",
+           est: { totalTokens: 0, costText: ctx.mock ? "$0.00 (mock)" : "metadata only" },
+         });
+-        if (decision === "decline") {
++        if (!consentGranted(decision)) {
+           ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, phase: "discover", decision: "declined" });
+           continue;
+         }
+       }
+-      const client = await ctx.resolveMcp(ref, parentSpan);
+-      for (const t of await client.listTools(parentSpan)) {
++      let listed;
++      let client;
++      try {
++        client = await ctx.resolveMcp(ref, parentSpan);
++        listed = await client.listTools(parentSpan);
++      } catch (error) {
++        // One unreachable service must not take the whole answer down. Say so, and go on without its tools.
++        const message = String(error?.message || error);
++        notify(ctx, error?.code === "FETCH_TIMEOUT" ? "timeout" : "error", `Skipped ${host}: ${message}`);
++        ctx.trace.note("composition_skip", { parent: parentSpan, origin: ctx.displayOrigin, target: host, reason: message });
++        continue;
++      }
++      for (const t of listed) {
+         const name = safeName(`mcp_${t.name}`);
+         toolByName.set(name, { kind: "mcp", ref, client, mcpName: t.name, requiresApproval });
+         toolSchemas.push(schemaFor(name, { description: t.description, parameters: t.inputSchema }));
+@@ -201,7 +247,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
+   const callable = new Set(ctx.isTop ? ctx.manifest?.actions?.agentTools || [] : []);
+   for (const action of ctx.actions?.catalog({ base: ctx.baseOrigin, network: network.name }) || []) {
+     if (!callable.has(action.name) || action.availability !== "local-only"
+-      || (action.effect === "irreversible" && typeof ctx.confirmWebsiteActions !== "function")) continue;
++      || (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function")) continue;
+     const name = `website_${action.name}`;
+     if (toolByName.has(name)) throw new Error(`Duplicate website tool: ${name}`);
+     toolByName.set(name, { kind: "website", ref: action.ref, parallelSafe: false });
+@@ -349,14 +395,19 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+     if (!ctx.isTop || !registered || !ctx.manifest?.actions?.agentTools?.includes(registered.name)
+       || registered.base !== ctx.baseOrigin || registered.network !== ctx.network.name
+       || registered.availability !== "local-only"
+-      || (registered.effect === "irreversible" && typeof ctx.confirmWebsiteActions !== "function")) {
++      || (registered.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function")) {
+       throw new Error("Website action is not callable by this agent.");
+     }
+     const plan = ctx.actions.prepare({ kind: "action", action: entry.ref, arguments: args });
+-    const confirm = registered.effect === "irreversible"
+-      ? ctx.confirmWebsiteActions : async () => true;
+-    const receipts = await ctx.actions.execute(plan, confirm, crypto.randomUUID());
+-    return receipts?.[0] || { action: entry.ref, status: "cancelled", message: "Customer declined; nothing was submitted." };
++    // Everything that is not a read asks first. No hook means no.
++    const confirm = registered.effect === "read" ? async () => true : ctx.confirmWebsiteActions;
++    const run = async () => {
++      const receipts = await ctx.actions.execute(plan, confirm, crypto.randomUUID(), { notify: (kind, message) => notify(ctx, kind, message) });
++      return receipts?.[0] || { action: entry.ref, status: "cancelled", message: "Declined by the user. Nothing was run and nothing was sent. Do not ask again unless the user raises it." };
++    };
++    // A read may be repeated. A write is made at most once per question, so a model that repeats it neither
++    // asks the member again nor sends it again.
++    return registered.effect === "read" ? run() : onceThisQuestion(ctx, callKey("website", entry.ref, args), run);
+   }
+ 
+   if (entry.kind === "agent") {
+@@ -389,23 +440,31 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+   }
+ 
+   if (entry.kind === "mcp") {
+-    if (entry.requiresApproval ?? requiresThirdPartyApproval(entry.ref || entry.client.url, ctx.baseOrigin)) {
+-      // Discovery was approved separately. Confirm the actual third-party call
+-      // with the payload the user is about to send. Same-site MCP calls skip both
+-      // prompts because they do not cross the site's trust boundary.
+-      const host = hostOfUrl(entry.client.url);
++    // Open Ledger 0001: a tool call can write, and nothing says which tools only read. So every call asks,
++    // same-site or not, with the full address, the tool and the exact arguments. The answer is never remembered.
++    const host = hostOfUrl(entry.client.url);
++    const run = async () => {
+       const requestText = argsToText(args);
+       const decision = await ctx.requestConsent?.({
+         kind: "mcp", phase: "call", peerLabel: "Destination service", peerOrigin: host,
++        url: entry.client.url, tool: entry.mcpName, argsText: JSON.stringify(args ?? {}), noRemember: true,
+         requestText,
+         est: { totalTokens: Math.round((requestText.length + 80) / 4), costText: ctx.mock ? "$0.00 (mock)" : null },
+       });
+-      if (decision === "decline") {
++      if (!consentGranted(decision)) {
+         ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, phase: "call", decision: "declined" });
+-        return `The user declined to send this request to ${host}. Continue without it.`;
++        return `The user declined to send this request to ${host}. Nothing was sent. Continue without it.`;
+       }
+-    }
+-    return entry.client.callTool(entry.mcpName, args, parentSpan);
++      try {
++        return await entry.client.callTool(entry.mcpName, args, parentSpan);
++      } catch (error) {
++        if (!error?.unknownOutcome) throw error;
++        const message = `Unknown outcome: ${entry.mcpName} at ${host} did not answer (${String(error.message || error)}). It may or may not have gone through. Do not retry it; check with ${host} first.`;
++        notify(ctx, "unknown_outcome", message);
++        return message;
++      }
++    };
++    return onceThisQuestion(ctx, callKey("mcp", `${entry.client.url}#${entry.mcpName}`, args), run);
+   }
+ 
+   if (entry.kind === "link") {
+@@ -425,11 +484,11 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+         costText: ctx.mock ? "$0.00 (mock)" : null,
+       };
+       const decision = await ctx.requestConsent?.({
+-        kind: "network", peerLabel: entry.label || host, peerOrigin: host, requestText, est,
++        kind: "network", peerLabel: entry.label || host, peerOrigin: host, url: entry.url, requestText, est,
+       });
+-      if (decision === "decline") {
++      if (!consentGranted(decision)) {
+         ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, decision: "declined" });
+-        return `The user declined to contact ${host}. Proceed without it and note that to the user.`;
++        return `The user declined to contact ${host}. Nothing was sent. Proceed without it and note that to the user.`;
+       }
+     }
+     const parsed = parseExternalAgent(entry.url, ctx.baseOrigin);
+@@ -494,7 +553,7 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
+   const nativeTools = new Set(ctx.manifest?.actions?.agentTools || []);
+   const proposalCatalog = catalog.filter(action => !nativeTools.has(action.name)
+     || action.availability !== "local-only"
+-    || (action.effect === "irreversible" && typeof ctx.confirmWebsiteActions !== "function"));
++    || (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function"));
+   const websiteContext = proposalCatalog.length || !catalog.length
+     ? actionContext(proposalCatalog)
+     : "\nWebsite operations are connected as website_* tools. CRUSE forms remain available to collect missing details in one step. Return an ordinary form without submit.actions; its submitted values arrive as CRUSE interaction data on the next turn. Then call the appropriate website tool using those values. A form submission only supplies answers; checkout still requires the tool's browser confirmation. Do not report a missing integration.\n";
+diff --git a/index.js b/index.js
+index 9962663..6bcd4ad 100644
+--- a/index.js
++++ b/index.js
+@@ -78,19 +78,37 @@ export async function boot(rootSelector = "#app", opts = {}) {
+     status.style.cssText = "flex:none;padding:8px 12px;font-size:12px;max-height:140px;overflow:auto";
+     const summary = document.createElement("summary");
+     const detail = document.createElement("p");
+-    // website_* tools (runner.js) ask only before irreversible actions. Buttons and forms
+-    // the visitor submits are always reviewed first.
++    // Changed by Open Ledger (patches/wallet/0001): every action that is not a read asks first (the website_* tools in
++    // runner.js, and buttons and forms), so this panel says that, in the page's own language.
++    const WORDS = {
++      en: {
++        direct: "You confirm each action that saves or sends something before it runs. Actions that only read run right away.",
++        reviewed: "Actions run after you review and confirm them. Server responses appear as receipts.",
++        empty: "This agent can collect information, but no website operations are connected.",
++        none: "No website actions connected",
++        connected: (count) => `${count} website actions connected`,
++      },
++      es: {
++        direct: "Usted confirma cada acción que guarda o envía algo antes de que se ejecute. Las acciones que solo leen se ejecutan enseguida.",
++        reviewed: "Las acciones se ejecutan después de que usted las revisa y confirma. Las respuestas del servidor aparecen como recibos.",
++        empty: "Este agente puede recoger información, pero no hay operaciones del sitio conectadas.",
++        none: "No hay acciones del sitio conectadas",
++        connected: (count) => `${count} acciones del sitio conectadas`,
++      },
++    };
+     const directTools = !!manifest?.actions?.agentTools?.length;
+-    const reviewed = directTools
+-      ? "You confirm actions that cannot be undone before they run. Other actions run right away."
+-      : "Actions run after you review and confirm them. Server responses appear as receipts.";
+     const update = () => {
++      const words = WORDS[String(document.documentElement?.lang || "").toLowerCase().startsWith("es") ? "es" : "en"];
+       const count = engine.actions.catalog({ base: engine.top.base, network: engine.top.network.name }).length;
+-      summary.textContent = count ? `${count} website actions connected` : "No website actions connected";
++      summary.textContent = count ? words.connected(count) : words.none;
+       detail.textContent = engine.actions.discoveryIssues.map(i => `${i.page}: ${i.reason}`).join(" ") || (count
+-        ? reviewed
+-        : "This agent can collect information, but no website operations are connected.");
++        ? (directTools ? words.direct : words.reviewed)
++        : words.empty);
+     };
++    // The page may change language at any time.
++    if (typeof MutationObserver === "function" && document.documentElement) {
++      new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
++    }
+     engine.actions.onChange = update;
+     update();
+     status.append(summary, detail); (root.querySelector(".ns-chat") || root).prepend(status);

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riverbend Community Health (fictional)</title>
+  <meta name="description" content="Riverbend Community Health is a fictional community health clinic. It can confirm one exemption category for a patient's coverage paperwork, and never shares a diagnosis.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="fiction-banner" role="note"><strong>Fictional organization, demo data.</strong> Riverbend Community Health is invented for a demonstration. The people, street address, phone numbers and EIN on this site are made up and do not belong to any real organization. Nothing here is medical advice.</p>
+<header class="site-header">
+  <a class="brand" href="./">Riverbend Community Health</a>
+  <nav aria-label="Main">
+    <a href="#clinic">The clinic</a>
+    <a href="#exemptions">Exemption confirmations</a>
+    <a href="#assistant">Ask the assistant (optional)</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="top-h">
+    <p class="eyebrow">A community health clinic</p>
+    <h1 id="top-h">Riverbend Community Health</h1>
+    <p class="lead">A community health clinic that offers primary care, women's health and chronic-care support to neighbours, whatever their coverage. When a clinician agrees, the front desk can also confirm one exemption category for a patient's coverage paperwork, and nothing more.</p>
+    <p class="promise">We confirm a category, never your diagnosis.</p>
+  </section>
+
+  <section id="clinic" aria-labelledby="clinic-h">
+    <h2 id="clinic-h">The clinic</h2>
+    <dl class="facts">
+      <dt>What it is</dt><dd>community health clinic</dd>
+      <dt>Address</dt><dd>301 Willow Court, Riverbend</dd>
+      <dt>EIN</dt><dd>99-1000003</dd>
+      <dt>Front desk</dt><dd>Priya Anand, patient services coordinator, <a href="tel:555-0163">555-0163</a></dd>
+    </dl>
+    <h3>Services</h3>
+    <ul>
+      <li>Primary care visits</li>
+      <li>Women's health and prenatal care</li>
+      <li>Chronic-care support</li>
+      <li>Treatment-program check-ins</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <caption>Front-desk hours</caption>
+        <thead><tr><th scope="col">Days</th><th scope="col">Opens</th><th scope="col">Closes</th></tr></thead>
+        <tbody>
+          <tr data-hours="0"><th scope="row">Monday to Thursday</th><td><time datetime="08:30">8:30 am</time></td><td><time datetime="17:00">5:00 pm</time></td></tr>
+          <tr data-hours="1"><th scope="row">Friday</th><td><time datetime="08:30">8:30 am</time></td><td><time datetime="13:00">1:00 pm</time></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="exemptions" aria-labelledby="exemptions-h">
+    <h2 id="exemptions-h">Exemption confirmations: we confirm a category, never your diagnosis</h2>
+    <p>Some coverage programs ask you to meet a requirement, such as community service hours, unless you fall in an exempt category. If you do, you should not have to hand over your medical story to prove it. The clinic can confirm one category and a date, and that is all the statement says. The statement says only a category and a valid-until date about your health. Your clinician decides whether a category applies; this website cannot.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>The state's exemption categories, and which ones this clinic can confirm</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">What it means</th><th scope="col">This clinic</th></tr></thead>
+        <tbody>
+          <tr data-category="medically_frail">
+            <th scope="row">Medically frail</th>
+            <td>A clinician at this clinic has assessed that you are medically frail.</td>
+            <td>This clinic can confirm</td>
+          </tr>
+          <tr data-category="caregiver_of_young_child">
+            <th scope="row">Caregiver of a young child</th>
+            <td>Confirmed by the child's records or the state, not by this clinic.</td>
+            <td>Not confirmed by this clinic</td>
+          </tr>
+          <tr data-category="pregnant_or_postpartum">
+            <th scope="row">Pregnant or postpartum</th>
+            <td>You are pregnant or recently gave birth, as known to a clinician at this clinic.</td>
+            <td>This clinic can confirm</td>
+          </tr>
+          <tr data-category="in_treatment_program">
+            <th scope="row">In a treatment program</th>
+            <td>You are enrolled in a treatment program that this clinic runs or oversees.</td>
+            <td>This clinic can confirm</td>
+          </tr>
+          <tr data-category="other_statutory">
+            <th scope="row">Another statutory category</th>
+            <td>Confirmed by the state or another body, not by this clinic.</td>
+            <td>Not confirmed by this clinic</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>How a confirmation works</h3>
+    <ol class="steps">
+      <li>Ask your clinician or the front desk whether the clinic can confirm an exemption category for you.</li>
+      <li>If a clinician agrees, the front desk adds you to the clinic's exemption roster with that one category and a date it is valid until.</li>
+      <li>The front desk gives you an exemption ID and a code.</li>
+      <li>Open Hours Wallet, choose this clinic and the month, and enter your exemption ID and code. Hours Wallet asks this clinic's issuing service for your signed statement.</li>
+      <li>If the ID and code match and the roster has an exemption that is still valid for that month, you get a signed statement. Asking again for the same month returns the same statement.</li>
+      <li>Each statement is also written to the clinic's public log, so anyone holding it can check that the clinic really issued it.</li>
+    </ol>
+
+    <h3>What the statement shares, and what it never does</h3>
+    <div class="two-up">
+      <div class="card yes">
+        <h4>The statement holds</h4>
+        <ul>
+      <li>the exemption category, such as &ldquo;medically frail&rdquo;</li>
+      <li>the date the exemption is valid until</li>
+      <li>the month the statement covers</li>
+      <li>the clinic's name, EIN and front-desk phone number</li>
+        </ul>
+      </div>
+      <div class="card no">
+        <h4>The statement never holds</h4>
+        <ul>
+      <li>your diagnosis or any medical condition</li>
+      <li>your medical record, visit dates, test results or medicines</li>
+      <li>any note a clinician made</li>
+      <li>your name, date of birth or address</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>What the exemption portal is, and is not</h3>
+    <p>The exemption portal is not an account. There is no login, password or profile to create. It is a small signing service that this clinic runs at its own address. It answers one question for Hours Wallet: &ldquo;does this ID and code match, and does the roster hold an exemption that is still valid for that month?&rdquo; You never type your code into this website.</p>
+    <ul class="limits">
+      <li>This website and its assistant cannot issue, look up, check or reveal anyone's exemption, record or diagnosis. Hours Wallet makes the request, using the front desk's code.</li>
+      <li>A code is private to one patient. Never give it to the assistant or to anyone else.</li>
+      <li>If a code is refused, or no exemption is found for a month, ask the front desk. The issuing service pauses an ID for a while after several wrong codes.</li>
+    </ul>
+    <details class="dev">
+      <summary>For developers and reviewers</summary>
+      <p>The issuing service lives under <code>/riverbend</code>: <code>POST /riverbend/issue</code> takes an exemption ID, a code, a calendar month and a commitment; <code>GET /riverbend/.well-known/attest-keys.json</code> publishes the clinic's public key; <code>GET /riverbend/.well-known/attest-log.json</code> publishes the signed log head. It can only return a category and a valid-until date. A roster entry may hold a private clinic note; the service never puts it in any response, log or proof. Codes are provisioned as a secret at deploy time and are not in this repository.</p>
+    </details>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask the Riverbend assistant</h2>
+    <p>Ask about the clinic, its front desk and how an exemption category gets confirmed. It cannot issue, look up or reveal anyone's exemption, record or diagnosis, and it never needs to know yours.</p>
+    <p class="assistant-note">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead, so do not type health details into it. It has no actions that change anything on this site.</p>
+    <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <p>Riverbend Community Health front desk: <a href="tel:555-0163">555-0163</a>. Fictional organization, demo data: not a real clinic.</p>
+</footer>
+</body>
+</html>

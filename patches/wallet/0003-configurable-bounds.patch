@@ -1,0 +1,132 @@
+Open Ledger wallet runtime patch 0003-configurable-bounds
+A page's manifest may lower the runtime's bounds, never raise them, and reaching one is shown.
+See patches/wallet/README.md.
+
+diff --git a/engine.js b/engine.js
+index df5922c..43339b4 100644
+--- a/engine.js
++++ b/engine.js
+@@ -32,6 +32,27 @@ export function resolveFetchTimeout(manifestValue, optionValue) {
+   return usable(manifestValue) ? Math.min(manifestValue, MAX_FETCH_TIMEOUT_MS) : base;
+ }
+ 
++// Open Ledger 0003. The most this runtime ever allows. A page's manifest may LOWER a bound, never raise it.
++export const RUNTIME_MAXIMA = Object.freeze({
++  maxRemoteCalls: 4, maxAgentCalls: 24, maxCallsPerPeer: 1, deadlineMs: 90_000, maxDepth: 5, fetchTimeoutMs: MAX_FETCH_TIMEOUT_MS,
++});
++
++// The bounds for this page, from ITS OWN manifest's `limits` and nothing else: a partner's manifest is never
++// passed here. Each value must be a whole number of at least 1; it is cut down to the maximum. Anything else
++// (negative, zero, NaN, a string, a fraction, null, an object) is ignored and the maximum stands.
++export function resolveLimits(limits, { fetchTimeoutMs } = {}) {
++  const declared = limits && typeof limits === "object" && !Array.isArray(limits) ? limits : {};
++  const lower = (value, max) => (Number.isInteger(value) && value >= 1 ? Math.min(value, max) : max);
++  return {
++    maxRemoteCalls: lower(declared.max_remote_calls, RUNTIME_MAXIMA.maxRemoteCalls),
++    maxAgentCalls: lower(declared.max_agent_calls, RUNTIME_MAXIMA.maxAgentCalls),
++    maxCallsPerPeer: lower(declared.max_calls_per_peer, RUNTIME_MAXIMA.maxCallsPerPeer),
++    deadlineMs: lower(declared.deadline_ms, RUNTIME_MAXIMA.deadlineMs),
++    maxDepth: lower(declared.max_depth, RUNTIME_MAXIMA.maxDepth),
++    fetchTimeoutMs: resolveFetchTimeout(declared.fetch_timeout_ms, fetchTimeoutMs),
++  };
++}
++
+ function normOrigin(url) {
+   try { return new URL(url).origin; } catch { return String(url || ""); }
+ }
+@@ -107,7 +128,7 @@ export function selectPeerRouter(callerRouter) {
+ export class Engine {
+   constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride, fetchTimeoutMs } = {}) {
+     this.fetchTimeoutOption = fetchTimeoutMs;
+-    this.limits = { fetchTimeoutMs: resolveFetchTimeout(undefined, fetchTimeoutMs) };
++    this.limits = resolveLimits(undefined, { fetchTimeoutMs });
+     this.originUrl = (originUrl || (typeof location !== "undefined" ? location.origin : "")).replace(/\/$/, "");
+     this.trace = trace || new TraceBus();
+     this.sandboxWorkerUrl = sandboxWorkerUrl || "/runtime/sandbox-worker.js";
+@@ -187,7 +208,9 @@ export class Engine {
+     try {
+       const { manifest, base } = await fetchManifest(this.originUrl, this.netOptions());
+       const entry = manifest.networks[0];
+-      this.limits = { ...this.limits, fetchTimeoutMs: resolveFetchTimeout(manifest.limits?.fetch_timeout_ms, this.fetchTimeoutOption) };
++      // Only this page's own manifest sets the bounds. A partner's manifest is never read for them.
++      this.limits = resolveLimits(manifest.limits, { fetchTimeoutMs: this.fetchTimeoutOption });
++      this.registry.maxDepth = this.limits.maxDepth;
+       // Set manifest early so resolveRemote/resolveMcp policy checks have it.
+       this.top = { manifest, base };
+       const hasConfiguredModel = !!String(this.modelOverride || "").trim();
+@@ -565,11 +588,13 @@ export class Engine {
+         composition: {
+           remoteCalls: 0,
+           peerCalls: new Map(),
+-          maxRemoteCalls: 4,
+-          maxCallsPerPeer: 1,
++          maxRemoteCalls: this.limits.maxRemoteCalls,
++          maxCallsPerPeer: this.limits.maxCallsPerPeer,
+           agentCalls: 0,
+-          maxAgentCalls: 24,
+-          deadline: Date.now() + 90_000,
++          maxAgentCalls: this.limits.maxAgentCalls,
++          deadline: Date.now() + this.limits.deadlineMs,
++          deadlineMs: this.limits.deadlineMs,
++          calls: new Map(), // what was already called for this question (see runner.js, onceThisQuestion)
+         },
+       });
+       const message = interactionMessage(userText, interaction);
+diff --git a/runner.js b/runner.js
+index a64ae25..b098f45 100644
+--- a/runner.js
++++ b/runner.js
+@@ -110,7 +110,7 @@ export function consumeRemoteBudget(composition, targetKey, now = Date.now()) {
+ 
+ export function consumeAgentBudget(composition, now = Date.now()) {
+   if (!composition) return null;
+-  if (now >= composition.deadline) return "the 90-second query deadline was reached";
++  if (now >= composition.deadline) return `the ${Math.round((composition.deadlineMs || 90_000) / 1000)}-second query deadline was reached`;
+   if (composition.agentCalls >= composition.maxAgentCalls) {
+     return `the per-query limit of ${composition.maxAgentCalls} agent invocations was reached`;
+   }
+@@ -499,6 +499,8 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+         parent: parentSpan, origin: ctx.displayOrigin, target: entry.url,
+         reason: budgetReason, remoteCalls: ctx.composition?.remoteCalls,
+       });
++      // A limit is shown to the member, not left for the model to mention. Asking the same network twice is not one.
++      if (!/already consulted/.test(budgetReason)) notify(ctx, "limit", `Skipped ${entry.label || host}: ${budgetReason}.`);
+       return `Skipped ${entry.label || host}: ${budgetReason}. Continue with available results and do not retry it.`;
+     }
+     // Approved — only now fetch-and-run the peer network.
+@@ -540,6 +542,7 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
+       parent: parentSpan, origin: ctx.displayOrigin, agent: agentName,
+       reason: budgetReason, agentCalls: ctx.composition?.agentCalls,
+     });
++    notify(ctx, "limit", `Skipped ${agentName}: ${budgetReason}.`);
+     return parseAgentResponse(`Skipped ${agentName}: ${budgetReason}. Continue with available results and do not retry it.`, source);
+   }
+   // Check here so both runners fail closed before tool discovery or a model call.
+@@ -613,6 +616,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+     const maxSteps = Math.min(spec.max_steps || network.config.max_steps || 12, ctx.maxSteps || Infinity);
+ 
+     let finalText = "";
++    let finished = false;
+     for (let step = 0; step < maxSteps; step++) {
+       if (isTopFrontMan) {
+         applyPendingSteering(ctx.turnControl, (text) => messages.push({ role: "user", content: text }));
+@@ -631,6 +635,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+       }
+       if (res.toolCalls.length === 0) {
+         finalText = res.content;
++        finished = true;
+         break;
+       }
+       messages.push({ role: "assistant", content: res.content || null, tool_calls: res.toolCalls });
+@@ -647,6 +652,11 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+       }
+     }
+ 
++    if (!finished && !finalText) {
++      // Out of steps with no answer. Say so, rather than showing an empty reply.
++      finalText = `I stopped before finishing: this site's step limit of ${maxSteps} was reached. Please ask again, more simply.`;
++      notify(ctx, "limit", `${agentName} reached the step limit of ${maxSteps} without a final answer.`);
++    }
+     trace.end(agentSpan, { answerChars: finalText.length });
+     return finalText;
+   } catch (err) {

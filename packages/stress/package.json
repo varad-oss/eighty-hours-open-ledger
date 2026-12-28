@@ -1,0 +1,16 @@
+{
+  "name": "@ohl/stress",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Stress lab: a seeded evolutionary search for action sequences that win false hours from the real issuer and the real verifier.",
+  "scripts": {
+    "test": "node ../../scripts/run-node-tests.mjs test",
+    "lab": "node src/run.mjs"
+  },
+  "dependencies": {
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*"
+  }
+}

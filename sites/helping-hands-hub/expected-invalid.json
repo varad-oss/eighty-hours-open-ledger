@@ -1,0 +1,7 @@
+{
+  "helping_hands_broken": {
+    "errors": [
+      "Runtime validation: Agent 'hub_desk' references missing tool 'verification_desk'."
+    ]
+  }
+}

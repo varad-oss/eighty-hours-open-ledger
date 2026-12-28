@@ -1,0 +1,5 @@
+{
+  "refusedBy": "the wallet's model proxy (prompt_too_large, 48,000 bytes)",
+  "sentOnToAModel": 0,
+  "shown": "That conversation became too long for the free assistant. Start a new chat, or add your own AI key in the settings below to remove this limit."
+}

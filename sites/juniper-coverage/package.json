@@ -1,0 +1,16 @@
+{
+  "name": "@ohl/site-juniper-coverage",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Juniper Coverage Office (fictional): the relying-party site of the demo. It publishes the Medicaid rules, the state's form, the trust anchors and the caseworker verify page. Demo data only.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@noble/ed25519": "2.3.0",
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*"
+  }
+}

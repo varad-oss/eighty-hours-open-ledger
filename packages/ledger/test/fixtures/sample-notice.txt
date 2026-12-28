@@ -1,0 +1,32 @@
+*** FICTIONAL SAMPLE NOTICE - FOR TESTING ONLY. NOT A REAL AGENCY, NOT A REAL CASE. ***
+
+State of Juniper
+Department of Health Services
+Notice of Community Engagement Requirement
+
+Case number: JNP-2026-0041873
+Program: Medicaid
+Review month: October 2026
+Respond by: November 20, 2026
+
+Dear Member,
+
+Our records show that your household must show community engagement
+activity for the review month named above. This is a requirement to
+show that you worked, volunteered, studied, or qualify for an exemption.
+Most people meet it with about 80 hours of qualifying activity in the month.
+
+What you need to do:
+  1. Gather proof of your activity, such as a letter or record from a
+     volunteer organization, an employer, or a school.
+  2. Send the proof to the Juniper Department of Health Services by the
+     date shown above.
+  3. If you think you qualify for an exemption, tell us and include any
+     papers that support it.
+
+If you do not respond by the date shown above, your coverage may be
+reviewed. You have the right to ask for a hearing if you disagree with
+a decision. Help is available at your local Juniper services office.
+
+This notice is a made-up example written for software testing. The
+name, case number, and every detail in it are invented.

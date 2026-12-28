@@ -1,0 +1,18 @@
+{
+  "voucher": {
+    "v": "voucher.v1",
+    "kind": "capacity",
+    "signer": "tri-river-food",
+    "issuer_origin": "http://127.0.0.1:8082",
+    "issuer_network": "tri_river_food",
+    "ein": "99-1000004",
+    "capacity_by_period": {
+      "2026-10": 500,
+      "2026-11": 500
+    },
+    "umbrella_origin": "http://127.0.0.1:8082",
+    "issued_at": "2026-11-01T00:00:00Z",
+    "expires_at": "2027-11-01T00:00:00Z"
+  },
+  "sig": "0H0VP8pH1m5H6J04Jdg9NYlG81k9ItwJc7n2YQhmK8xOkGvmu15Gzfir7ro_7ZfiIbzhb1K2t0hmVkCcXJo2BQ"
+}

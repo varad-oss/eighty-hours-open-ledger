@@ -1,0 +1,45 @@
+{
+  "origin": "https://riverbend-health.pages.dev",
+  "network": "riverbend_health",
+  "ein": "99-1000003",
+  "logId": "ohl-riverbend",
+  "basePath": "/riverbend",
+  "roster": {
+    "maria-alvarez-rb": {
+      "activity_type": "exemption",
+      "private_note": "Fictional clinical note: routine visit only. No exemption has been requested or approved."
+    },
+    "devon-okoro-rb": {
+      "activity_type": "exemption",
+      "exemption": {
+        "category": "medically_frail",
+        "valid_until": "2027-03-31"
+      },
+      "private_note": "Fictional clinical note: type 2 diabetes with nerve damage in both feet, under specialist care, cannot stand for long periods."
+    },
+    "lena-ortiz-rb": {
+      "activity_type": "exemption",
+      "exemption": {
+        "category": "pregnant_or_postpartum",
+        "valid_until": "2027-02-28"
+      }
+    }
+  },
+  "capacityByPeriod": {},
+  "pointOfContact": {
+    "name": "Priya Anand",
+    "phone": "555-0163"
+  },
+  "allowedExemptionCategories": [
+    "medically_frail",
+    "caregiver_of_young_child",
+    "pregnant_or_postpartum",
+    "in_treatment_program",
+    "other_statutory"
+  ],
+  "allowedOrigins": [
+    "https://hours-wallet.pages.dev"
+  ],
+  "vouchers": [],
+  "debug": false
+}

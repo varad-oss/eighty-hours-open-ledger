@@ -1,0 +1,107 @@
+{
+  "brand": "Juniper Coverage Office Assistant",
+  "networks": [
+    {
+      "name": "juniper_coverage",
+      "front_man": "coverage_desk",
+      "hocon": "./juniper_coverage.network.json",
+      "description": "Ask about the Juniper Coverage Office, its published Medicaid community engagement rules, the state's form and how a caseworker checks a statement.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What are the Medicaid community engagement rules?",
+        "Which activities count, and which exemptions are there?",
+        "How does a caseworker check a statement on the form?",
+        "Which organizations does Juniper trust, and why two signers?",
+        "Can you tell me if my case is approved?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://ohl-wallet-proxy.example.workers.dev/v1",
+    "mock": false,
+    "keyless": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. The office's network calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "juniper_coverage",
+    "front_man": "coverage_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2f5d3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "juniper_coverage",
+        "front_man": "coverage_desk",
+        "aliases": [
+          "juniper_coverage",
+          "coverage_desk",
+          "juniper"
+        ],
+        "url": "juniper_coverage"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_coverage_info"
+    ]
+  },
+  "rules": {
+    "medicaid": {
+      "path": "./rules/medicaid-ce.json",
+      "program": "medicaid",
+      "version": "2026-11-19",
+      "status": "published",
+      "bundle_hash": "052df95394892584dcf7f8d85c32c4a8f9a172332eed291ab91e006b03882947",
+      "integrity": "sha256-U7Rr1SybO4mwn7L40LKRDPP22dXouKlbd4u512C4Ex0="
+    },
+    "snap": {
+      "path": "./rules/snap-abawd.json",
+      "program": "snap",
+      "version": "2026-11-19",
+      "status": "stub",
+      "bundle_hash": "b8927490a930ffac717f29af70493dec04533a706c661e470b156d3ec9bf9cb9",
+      "integrity": "sha256-PiIkYqFk1J60Rw/P7CW44L0s1eWrH/6Gp/NCsTVmUFU="
+    }
+  },
+  "form": {
+    "path": "./forms/community-engagement-report.html",
+    "integrity": "sha256-Es60HdrTgAOpk4PnjljfTw8aSFXBv1bgyhLNUfk8a00="
+  },
+  "trust": {
+    "anchors": {
+      "local": "./trust/anchors.local.json",
+      "hosted": "./trust/anchors.hosted.json"
+    },
+    "verify_page": "./verify.html"
+  }
+}

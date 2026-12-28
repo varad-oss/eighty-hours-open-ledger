@@ -1,0 +1,1821 @@
+{
+ "chromium": {
+  "version": "159.0.8154.6",
+  "result": {
+   "origin": "http://localhost:65080",
+   "worker": "http://127.0.0.1:65079/mcp",
+   "happy": {
+    "ok": true,
+    "variant": "ok",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "229dcd32-cd72-4eff-9061-b14c6014fb98"
+    },
+    "sessionIdSeenByClient": "229dcd32-cd72-4eff-9061-b14c6014fb98"
+   },
+   "noExposeHeader": {
+    "ok": false,
+    "variant": "no-expose",
+    "error": "Error: MCP error -32000: missing Mcp-Session-Id",
+    "sessionIdSeenByClient": null
+   },
+   "noAllowSessionHeader": {
+    "ok": false,
+    "variant": "no-allow-session",
+    "error": "TypeError: Failed to fetch",
+    "sessionIdSeenByClient": "3a4132ba-c030-4b62-93ae-b38f483766ce"
+   },
+   "wildcardExplicitHeaders": {
+    "ok": true,
+    "variant": "wildcard-explicit",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "e0d9d063-1f6a-4091-b15a-928dca89b4bd"
+    },
+    "sessionIdSeenByClient": "e0d9d063-1f6a-4091-b15a-928dca89b4bd"
+   },
+   "wildcardStarHeaders": {
+    "ok": true,
+    "variant": "wildcard-star",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "76de4fba-70a3-45fd-ae6b-0740e41c8d0f"
+    },
+    "sessionIdSeenByClient": "76de4fba-70a3-45fd-ae6b-0740e41c8d0f"
+   },
+   "hangingCall": "still pending after 4000 ms"
+  },
+  "consoleErrors": [
+   "Access to fetch at 'http://127.0.0.1:65079/mcp?variant=no-allow-session' from origin 'http://localhost:65080' has been blocked by CORS policy: Request header field mcp-session-id is not allowed by Access-Control-Allow-Headers in preflight response.",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "serverLog": [
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "229dcd32-cd72-4eff-9061-b14c6014fb98",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "229dcd32-cd72-4eff-9061-b14c6014fb98"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "229dcd32-cd72-4eff-9061-b14c6014fb98"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "229dcd32-cd72-4eff-9061-b14c6014fb98"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "dba3d02d-8c85-470d-82a6-eaea9534dfb4",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "3a4132ba-c030-4b62-93ae-b38f483766ce",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "e0d9d063-1f6a-4091-b15a-928dca89b4bd"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "e0d9d063-1f6a-4091-b15a-928dca89b4bd"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "e0d9d063-1f6a-4091-b15a-928dca89b4bd"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "e0d9d063-1f6a-4091-b15a-928dca89b4bd"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "76de4fba-70a3-45fd-ae6b-0740e41c8d0f"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "76de4fba-70a3-45fd-ae6b-0740e41c8d0f"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "76de4fba-70a3-45fd-ae6b-0740e41c8d0f"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "76de4fba-70a3-45fd-ae6b-0740e41c8d0f"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "0d1255fb-1229-463e-8b66-7e4449da1d46",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "0d1255fb-1229-463e-8b66-7e4449da1d46"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65080",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "0d1255fb-1229-463e-8b66-7e4449da1d46"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65080",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp",
+    "requestHeaders": {
+     "origin": "https://evil.example",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-session-id"
+    },
+    "status": 403,
+    "responseHeaders": {
+     "content-type": "text/plain;charset=UTF-8"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp",
+    "requestHeaders": {
+     "origin": "https://evil.example",
+     "content-type": "application/json",
+     "accept": "*/*"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "content-type": "application/json",
+     "mcp-session-id": "f56e625a-080e-4181-9ab1-c709f5434165"
+    }
+   }
+  ]
+ },
+ "wrongOrigin": {
+  "preflightStatus": 403,
+  "preflightACAO": null,
+  "postACAO": null
+ },
+ "firefox": {
+  "version": "159.0",
+  "result": {
+   "origin": "http://localhost:65088",
+   "worker": "http://127.0.0.1:65087/mcp",
+   "happy": {
+    "ok": true,
+    "variant": "ok",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "c25b0549-5729-47a9-a439-cab4f266bf2c"
+    },
+    "sessionIdSeenByClient": "c25b0549-5729-47a9-a439-cab4f266bf2c"
+   },
+   "noExposeHeader": {
+    "ok": false,
+    "variant": "no-expose",
+    "error": "Error: MCP error -32000: missing Mcp-Session-Id",
+    "sessionIdSeenByClient": null
+   },
+   "noAllowSessionHeader": {
+    "ok": false,
+    "variant": "no-allow-session",
+    "error": "TypeError: NetworkError when attempting to fetch resource.",
+    "sessionIdSeenByClient": "43f5f219-713b-4083-898d-ae42d490f90b"
+   },
+   "wildcardExplicitHeaders": {
+    "ok": true,
+    "variant": "wildcard-explicit",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "d060b2dd-d9a9-438d-a976-3c598ae6a79a"
+    },
+    "sessionIdSeenByClient": "d060b2dd-d9a9-438d-a976-3c598ae6a79a"
+   },
+   "wildcardStarHeaders": {
+    "ok": true,
+    "variant": "wildcard-star",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "bfb5d114-9f0a-454c-8528-7f28054451c6"
+    },
+    "sessionIdSeenByClient": "bfb5d114-9f0a-454c-8528-7f28054451c6"
+   },
+   "hangingCall": "still pending after 4000 ms"
+  },
+  "consoleErrors": [
+   "[JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at http://127.0.0.1:65087/mcp?variant=no-allow-session. (Reason: header ‘mcp-session-id’ is not allowed according to header ‘Access-Control-Allow-Headers’ from CORS preflight response).\"]",
+   "[JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at http://127.0.0.1:65087/mcp?variant=no-allow-session. (Reason: CORS request did not succeed). Status code: (null).\"]"
+  ],
+  "serverLog": [
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "c25b0549-5729-47a9-a439-cab4f266bf2c",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "c25b0549-5729-47a9-a439-cab4f266bf2c"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "c25b0549-5729-47a9-a439-cab4f266bf2c"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "c25b0549-5729-47a9-a439-cab4f266bf2c"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "5408aa5c-769e-42ae-a51e-a6c93fa0fdee",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "43f5f219-713b-4083-898d-ae42d490f90b",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "d060b2dd-d9a9-438d-a976-3c598ae6a79a"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "d060b2dd-d9a9-438d-a976-3c598ae6a79a"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "d060b2dd-d9a9-438d-a976-3c598ae6a79a"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "d060b2dd-d9a9-438d-a976-3c598ae6a79a"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "bfb5d114-9f0a-454c-8528-7f28054451c6"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "bfb5d114-9f0a-454c-8528-7f28054451c6"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "bfb5d114-9f0a-454c-8528-7f28054451c6"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "bfb5d114-9f0a-454c-8528-7f28054451c6"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "7c60cccf-e207-4591-b5ae-0b5402c68be3",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "7c60cccf-e207-4591-b5ae-0b5402c68be3"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65088",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "7c60cccf-e207-4591-b5ae-0b5402c68be3"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65088",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   }
+  ]
+ },
+ "webkit": {
+  "version": "27.2",
+  "result": {
+   "origin": "http://localhost:65095",
+   "worker": "http://127.0.0.1:65094/mcp",
+   "happy": {
+    "ok": true,
+    "variant": "ok",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "0f7e2cca-851e-44c6-888c-e404b4151b83"
+    },
+    "sessionIdSeenByClient": "0f7e2cca-851e-44c6-888c-e404b4151b83"
+   },
+   "noExposeHeader": {
+    "ok": false,
+    "variant": "no-expose",
+    "error": "Error: MCP error -32000: missing Mcp-Session-Id",
+    "sessionIdSeenByClient": null
+   },
+   "noAllowSessionHeader": {
+    "ok": false,
+    "variant": "no-allow-session",
+    "error": "TypeError: Load failed",
+    "sessionIdSeenByClient": "32ae1792-a8f7-46e5-b251-f77d5be9d5b3"
+   },
+   "wildcardExplicitHeaders": {
+    "ok": true,
+    "variant": "wildcard-explicit",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "10e6caa5-220d-40b8-98a5-7711539f0731"
+    },
+    "sessionIdSeenByClient": "10e6caa5-220d-40b8-98a5-7711539f0731"
+   },
+   "wildcardStarHeaders": {
+    "ok": true,
+    "variant": "wildcard-star",
+    "tools": [
+     "fetch_attestation"
+    ],
+    "callResult": {
+     "ok": true,
+     "echoedArguments": {
+      "code": "4821"
+     },
+     "session": "ee91b5df-5943-4f6d-bf3d-89e95591e1bc"
+    },
+    "sessionIdSeenByClient": "ee91b5df-5943-4f6d-bf3d-89e95591e1bc"
+   },
+   "hangingCall": "still pending after 4000 ms"
+  },
+  "consoleErrors": [
+   "Request header field Mcp-Session-Id is not allowed by Access-Control-Allow-Headers.",
+   "Failed to load resource: Request header field Mcp-Session-Id is not allowed by Access-Control-Allow-Headers."
+  ],
+  "serverLog": [
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "0f7e2cca-851e-44c6-888c-e404b4151b83",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "0f7e2cca-851e-44c6-888c-e404b4151b83"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "0f7e2cca-851e-44c6-888c-e404b4151b83"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "0f7e2cca-851e-44c6-888c-e404b4151b83"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "2dfc2165-6204-4020-a16b-bb6484759fd6",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-expose",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "32ae1792-a8f7-46e5-b251-f77d5be9d5b3",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=no-allow-session",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version,mcp-session-id"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "10e6caa5-220d-40b8-98a5-7711539f0731"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "10e6caa5-220d-40b8-98a5-7711539f0731"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "10e6caa5-220d-40b8-98a5-7711539f0731"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-explicit",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "10e6caa5-220d-40b8-98a5-7711539f0731"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "OPTIONS",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "accept": "*/*",
+     "access-control-request-method": "POST",
+     "access-control-request-headers": "content-type,mcp-protocol-version"
+    },
+    "status": 204,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "ee91b5df-5943-4f6d-bf3d-89e95591e1bc"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "ee91b5df-5943-4f6d-bf3d-89e95591e1bc"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "ee91b5df-5943-4f6d-bf3d-89e95591e1bc"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=wildcard-star",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "ee91b5df-5943-4f6d-bf3d-89e95591e1bc"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "*",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "*",
+     "access-control-max-age": "600",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "mcp-session-id": "acb1fbcc-070f-49ef-b93d-ff7f808b3e63",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "acb1fbcc-070f-49ef-b93d-ff7f808b3e63"
+    },
+    "status": 202,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "vary": "Origin"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/mcp?variant=ok",
+    "requestHeaders": {
+     "origin": "http://localhost:65095",
+     "content-type": "application/json",
+     "accept": "application/json, text/event-stream",
+     "mcp-protocol-version": "2025-06-18",
+     "mcp-session-id": "acb1fbcc-070f-49ef-b93d-ff7f808b3e63"
+    },
+    "status": 200,
+    "responseHeaders": {
+     "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+     "access-control-allow-methods": "POST, OPTIONS",
+     "access-control-allow-origin": "http://localhost:65095",
+     "access-control-expose-headers": "Mcp-Session-Id",
+     "access-control-max-age": "600",
+     "content-type": "application/json",
+     "vary": "Origin"
+    }
+   }
+  ]
+ }
+}
+
+CORS SPIKE PASS

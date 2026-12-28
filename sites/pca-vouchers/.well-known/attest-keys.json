@@ -1,0 +1,10 @@
+{
+  "v": "attest-keys.v1",
+  "signer": "primary-care-association",
+  "name": "Juniper Primary Care Association (fictional)",
+  "publicJwk": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "MystTtm49Ah5zNG28AClsTxC2w7lRILAHEbho7kLVbs"
+  }
+}

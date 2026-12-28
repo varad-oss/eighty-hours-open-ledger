@@ -1,0 +1,16 @@
+{
+  "name": "@ohl/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Browser tests (Playwright). Not part of `pnpm test`: run with `pnpm e2e` after `pnpm exec playwright install chromium`.",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@ohl/issuer-worker": "workspace:*",
+    "@ohl/ledger": "workspace:*",
+    "@playwright/test": "1.65.1"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "v": "trust-anchors.v1",
+  "_note": "FICTIONAL DEMO DATA. The State of Juniper, every organization and EIN, and every key here are invented; the keys are throwaway development keys. Not IRS data.",
+  "profile": "local",
+  "juniper_origin": "http://127.0.0.1:8081",
+  "program_period": {
+    "start": "2026-10-01",
+    "end": "2027-03-31"
+  },
+  "max_hours_per_period": 240,
+  "pinned": {
+    "primary-care-association": {
+      "name": "Juniper Primary Care Association (fictional)",
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "MystTtm49Ah5zNG28AClsTxC2w7lRILAHEbho7kLVbs"
+      }
+    },
+    "state-coverage-office": {
+      "name": "Juniper Coverage Office provider registry (fictional)",
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "yYljk-4qC_WDgGwKdqMsBwxLEEXzICgGYFxjhdR1aZU"
+      }
+    },
+    "tri-river-food": {
+      "name": "Tri-River Food Network (fictional)",
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "Ke9NaP9YOONTHHubiyXeaQvpBb1qTaE6qIlvAGFFNvE"
+      }
+    }
+  },
+  "bmf": {
+    "99-1000001": {
+      "name": "Northgate Community Pantry (fictional)",
+      "status": "active"
+    },
+    "99-1000002": {
+      "name": "Riverside Community Kitchen (fictional)",
+      "status": "active"
+    },
+    "99-1000003": {
+      "name": "Riverbend Care Clinic (fictional)",
+      "status": "active"
+    },
+    "99-1000004": {
+      "name": "Tri-River Food Network (fictional)",
+      "status": "active"
+    },
+    "99-1000090": {
+      "name": "Lapsed Helpers Society (fictional)",
+      "status": "revoked"
+    }
+  },
+  "issuers": [
+    {
+      "origin": "http://127.0.0.1:8082",
+      "network": "northgate_pantry",
+      "base_path": "/northgate",
+      "ein": "99-1000001",
+      "name": "Northgate Community Pantry (fictional)",
+      "kind": "hours",
+      "vouchers": [
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "binding",
+            "signer": "state-coverage-office",
+            "issuer_origin": "http://127.0.0.1:8082",
+            "issuer_network": "northgate_pantry",
+            "ein": "99-1000001",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "YuyjIhvKLkIbtYzb962kPUZKauLWGzDA3zy9kgnXHgDNJ9cTHiHOGuA2KzGBgHu1qA9SbIG2PZigDequmasmCA"
+        },
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "binding",
+            "signer": "primary-care-association",
+            "issuer_origin": "http://127.0.0.1:8082",
+            "issuer_network": "northgate_pantry",
+            "ein": "99-1000001",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "VbwOWZxT6B7I_K5E-axGzbcg5M43c2bVKY0rrIsJ0todIcpQIPfT2tkPvd0T-4Y3LCn4nuPIitzrRbzUilT2Bw"
+        },
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "capacity",
+            "signer": "tri-river-food",
+            "issuer_origin": "http://127.0.0.1:8082",
+            "issuer_network": "northgate_pantry",
+            "ein": "99-1000001",
+            "capacity_by_period": {
+              "2026-10": 400,
+              "2026-11": 400
+            },
+            "umbrella_origin": "http://127.0.0.1:8082",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "49yrsIg_szI92-w9HFB53RIwTxSSlN4UhKcJYg1h7fAJ2we6howiX7csR2Y5Wrj_ft3ISlCAwKB3OvudWtoYAA"
+        }
+      ]
+    },
+    {
+      "origin": "http://127.0.0.1:8083",
+      "network": "riverbend_health",
+      "base_path": "/riverbend",
+      "ein": "99-1000003",
+      "name": "Riverbend Care Clinic (fictional)",
+      "kind": "exemption",
+      "vouchers": [
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "binding",
+            "signer": "state-coverage-office",
+            "issuer_origin": "http://127.0.0.1:8083",
+            "issuer_network": "riverbend_health",
+            "ein": "99-1000003",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "Q7GLcBXYKuqy62a2bKlHE6AXIPanBTS8CLI2VM5-4op2-PGcMJF8JuF2LTMY_jclwrblcuByO29CMVh6s_bqBQ"
+        },
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "binding",
+            "signer": "primary-care-association",
+            "issuer_origin": "http://127.0.0.1:8083",
+            "issuer_network": "riverbend_health",
+            "ein": "99-1000003",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "uZR7wFz04Ep8HfMMA6Hk4JymHwA_O9H-RX6BQkfdoTGHSzUJHXRDA0BBJcwnqkmsggOsAw2VUCSvLSCQSCjMAw"
+        }
+      ]
+    },
+    {
+      "origin": "http://127.0.0.1:8082",
+      "network": "riverside_kitchen",
+      "base_path": "/riverside",
+      "ein": "99-1000002",
+      "name": "Riverside Community Kitchen (fictional)",
+      "kind": "hours",
+      "vouchers": [
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "binding",
+            "signer": "state-coverage-office",
+            "issuer_origin": "http://127.0.0.1:8082",
+            "issuer_network": "riverside_kitchen",
+            "ein": "99-1000002",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "uSI0p4DhLHMt0zPn2IgXcaj3-Eg8XXmWYnolTHKHPhNyBADl1l63TkNXivYJnT1O5buaqfKIIDi8NvuQDldIBg"
+        },
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "binding",
+            "signer": "primary-care-association",
+            "issuer_origin": "http://127.0.0.1:8082",
+            "issuer_network": "riverside_kitchen",
+            "ein": "99-1000002",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "uuGQALaSYJKJ155VqqKO3yiYOMMGW2pQKjVNogUStLc3s1RTAKIYTF9kSYqB5mDiMXrRW-hFM5PLtTRECPjkAw"
+        },
+        {
+          "voucher": {
+            "v": "voucher.v1",
+            "kind": "capacity",
+            "signer": "tri-river-food",
+            "issuer_origin": "http://127.0.0.1:8082",
+            "issuer_network": "riverside_kitchen",
+            "ein": "99-1000002",
+            "capacity_by_period": {
+              "2026-10": 300,
+              "2026-11": 300
+            },
+            "umbrella_origin": "http://127.0.0.1:8082",
+            "issued_at": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-11-01T00:00:00Z"
+          },
+          "sig": "PrBT-2h8UYgZ6KP4qPT5ZH4sqD9Djieb_DfQhyd_BM4NsCoHhtprhmk8cTxjiuABep0da6m6im_sHOfbMX30CQ"
+        }
+      ]
+    }
+  ],
+  "umbrellas": [
+    {
+      "origin": "http://127.0.0.1:8082",
+      "network": "tri_river_food",
+      "ein": "99-1000004",
+      "name": "Tri-River Food Network (fictional)",
+      "signer": "tri-river-food",
+      "members": [
+        {
+          "origin": "http://127.0.0.1:8082",
+          "network": "northgate_pantry"
+        },
+        {
+          "origin": "http://127.0.0.1:8082",
+          "network": "riverside_kitchen"
+        }
+      ],
+      "capacity_voucher": {
+        "voucher": {
+          "v": "voucher.v1",
+          "kind": "capacity",
+          "signer": "tri-river-food",
+          "issuer_origin": "http://127.0.0.1:8082",
+          "issuer_network": "tri_river_food",
+          "ein": "99-1000004",
+          "capacity_by_period": {
+            "2026-10": 500,
+            "2026-11": 500
+          },
+          "umbrella_origin": "http://127.0.0.1:8082",
+          "issued_at": "2026-11-01T00:00:00Z",
+          "expires_at": "2027-11-01T00:00:00Z"
+        },
+        "sig": "0H0VP8pH1m5H6J04Jdg9NYlG81k9ItwJc7n2YQhmK8xOkGvmu15Gzfir7ro_7ZfiIbzhb1K2t0hmVkCcXJo2BQ"
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "peerServers": [
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/trust/anchors.local.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/rules/medicaid-ce.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "juniper",
+      "method": "GET",
+      "path": "/forms/community-engagement-report.html",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/agent-manifest.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/northgate_pantry.network.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "GET",
+      "path": "/links.json",
+      "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "neuro-san-web",
+            "title": "neuro-san-web MCP client",
+            "version": "0.1.0"
+          }
+        },
+        "id": 1
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {}
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {},
+        "id": 2
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "name": "statement_readiness",
+          "arguments": {
+            "period": "2026-10"
+          }
+        },
+        "id": 3
+      }
+    }
+  ]
+}

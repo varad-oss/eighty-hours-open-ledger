@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self' https://ohl-wallet-proxy.example.workers.dev http://127.0.0.1:8081 http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8086 https://juniper-coverage.pages.dev https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://juniper-state.pages.dev https://hours-wallet.pages.dev https://api.otari.ai https://openrouter.ai; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Hours Wallet (fictional demo)</title>
+  <meta name="description" content="Hours Wallet is a fictional demonstration. It reads a notice about 80 hours a month, collects signed hours from volunteer organizations, checks them on your own device and fills in the state's form with a code a caseworker can scan.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="netlog.js"></script>
+  <script type="module" src="ui/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<p id="live" class="vh" role="status" aria-live="polite"></p>
+<a class="skip" href="#wallet" id="skip-link" data-i18n="skip">Skip to your wallet</a>
+
+<div class="fiction" role="note">
+  <p><strong data-i18n="fiction.title">Everyone here is made up.</strong> <span data-i18n="fiction.body">The State of Juniper, its offices, the pantries, the clinic and Maria are fictional. This is a demonstration, not an official government service, and it cannot decide anyone's coverage.</span></p>
+</div>
+
+<header class="top">
+  <p class="brand" data-i18n="brand">Hours Wallet</p>
+  <div class="lang" role="group" aria-labelledby="lang-label">
+    <span id="lang-label" class="vh" data-i18n="lang.label">Language</span>
+    <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="false">Español</button>
+  </div>
+</header>
+
+<p id="storage-banner" class="alert" role="status" hidden></p>
+<main id="wallet" tabindex="-1">
+  <div class="layout">
+    <div class="left">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="kicker" data-i18n="hero.kicker">Medicaid community engagement</p>
+        <h1 id="hero-title" data-i18n="hero.title.start">Got a notice about 80 hours a month?</h1>
+        <p class="lead" id="hero-lead" data-i18n="hero.lead.start">Hours Wallet reads your notice, finds what the state already knows, collects signed proof from the places you volunteer, checks it on this device and fills in the state's own form.</p>
+
+        <figure class="ring-fig">
+          <div class="ring-box">
+            <svg id="ring" class="ring" viewBox="0 0 220 220" role="img" aria-labelledby="ring-label" focusable="false">
+              <title id="ring-label">0 of 80 hours verified</title>
+              <circle class="ring-track" cx="110" cy="110" r="94"></circle>
+              <g id="ring-arcs" transform="rotate(-90 110 110)"></g>
+            </svg>
+            <div class="ring-center" aria-hidden="true">
+              <span class="ring-num" id="ring-num">0</span>
+              <span class="ring-unit" id="ring-unit">of 80 hours</span>
+            </div>
+          </div>
+          <figcaption>
+            <p id="hero-status" class="status" data-i18n="hero.status.start">Start with your notice.</p>
+            <ul id="ring-legend" class="legend"></ul>
+          </figcaption>
+        </figure>
+      </section>
+
+      <aside class="principle" aria-labelledby="principle-h">
+        <h2 id="principle-h" data-i18n="principle.title">The AI explains. Code decides.</h2>
+        <p data-i18n="principle.body">Every number, every check and every answer on this page comes from code that runs on your device. An AI model can explain what you see, but it never decides, and the page does not give it your signed statements, codes or secret. Anything you type in the chat does reach it. You can finish every step with the buttons: the chat is optional.</p>
+        <p class="quiet" data-i18n="principle.local">Your records are kept on this device. An organization or the state gets your details only when you press Send on a card that shows exactly what goes where. The chat is different: what you type there is sent to an AI server.</p>
+      </aside>
+    </div>
+
+    <div class="right">
+      <div id="inference-banner" class="alert" role="alert" hidden>
+        <h2 id="inference-title" data-i18n="inference.title">The free assistant could not answer</h2>
+        <p id="inference-text"></p>
+        <button type="button" id="inference-dismiss" class="btn quiet-btn" data-i18n="inference.dismiss">Dismiss</button>
+      </div>
+
+      <div class="progress" aria-hidden="true"><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></div>
+      <p id="progress-text" class="progress-text" aria-live="polite"></p>
+
+      <div id="rules-banner" hidden></div>
+
+      <!-- Step 1 -->
+      <section id="step-notice" class="step" aria-labelledby="notice-h" data-step="1">
+        <header class="step-head"><span class="badge" aria-hidden="true">1</span><h2 id="notice-h" tabindex="-1" data-i18n="notice.title">Your notice</h2></header>
+        <div id="notice-form">
+          <p data-i18n="notice.intro">Paste the text of the notice you received. A fixed set of rules reads the month, the deadline and your case number. The AI is not used for this.</p>
+          <div class="field">
+            <label for="notice-text" data-i18n="notice.label">Notice text</label>
+            <textarea id="notice-text" rows="6" autocomplete="off" spellcheck="false" data-i18n-placeholder="notice.placeholder" placeholder="Paste your notice here"></textarea>
+          </div>
+          <div class="field">
+            <label for="legal-name" data-i18n="notice.name.label">Your name, as it should appear on the form</label>
+            <input id="legal-name" type="text" autocomplete="name" maxlength="80" aria-describedby="name-hint">
+            <p id="name-hint" class="hint" data-i18n="notice.name.hint">What you put in this box stays on this device and goes only on the form. It is not sent to any organization or AI model. A name typed in the chat does go to the AI.</p>
+          </div>
+          <div class="actions">
+            <button type="button" id="notice-read" class="btn primary" data-i18n="notice.read">Read my notice</button>
+            <button type="button" id="notice-sample" class="btn" data-i18n="notice.sample">Use the sample notice</button>
+          </div>
+        </div>
+        <p id="notice-msg" class="msg" role="alert" hidden></p>
+        <div id="notice-facts" hidden></div>
+      </section>
+
+      <!-- Step 2 -->
+      <section id="step-state" class="step" aria-labelledby="state-h" data-step="2" hidden>
+        <header class="step-head"><span class="badge" aria-hidden="true">2</span><h2 id="state-h" tabindex="-1" data-i18n="state.title">What the state already knows</h2></header>
+        <p data-i18n="state.intro">Before you collect anything, ask the state what its records already show. This is the state's own check, shown first.</p>
+        <div id="state-actions" class="actions">
+          <button type="button" id="state-ask" class="btn primary" data-i18n="state.ask">Ask the state</button>
+          <button type="button" id="state-skip" class="btn" data-i18n="state.skip">Skip this step</button>
+        </div>
+        <div id="state-consent"></div>
+        <p id="state-msg" class="msg" role="alert" hidden></p>
+        <div id="state-result" hidden></div>
+      </section>
+
+      <!-- Step 3 -->
+      <section id="step-exemption" class="step" aria-labelledby="exemption-h" data-step="3" hidden>
+        <header class="step-head"><span class="badge" aria-hidden="true">3</span><h2 id="exemption-h" tabindex="-1" data-i18n="exemption.title">Exemptions</h2></header>
+        <p data-i18n="exemption.intro">Some people do not need hours, for example people who are medically frail, pregnant or caring for a young child. A clinic can confirm a category without saying why.</p>
+        <div id="exemption-form">
+          <div class="pair">
+            <div class="field"><label for="ex-id" data-i18n="exemption.id">Patient ID</label><input id="ex-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64"></div>
+            <div class="field"><label for="ex-code" data-i18n="exemption.code">Code from the coordinator</label><input id="ex-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="32"></div>
+          </div>
+          <p class="hint" data-i18n="exemption.hint">Your clinic gives you these. In this demo, the button above fills in the demo values.</p>
+          <div class="actions">
+            <button type="button" id="ex-demo" class="btn" data-i18n="exemption.demo">Fill in the demo values</button>
+            <button type="button" id="ex-ask" class="btn primary">Ask the clinic</button>
+            <button type="button" id="ex-none" class="btn" data-i18n="exemption.none">I have nothing to check</button>
+          </div>
+        </div>
+        <div id="ex-consent"></div>
+        <p id="ex-msg" class="msg" role="alert" hidden></p>
+        <div id="ex-result" hidden></div>
+      </section>
+
+      <!-- Step 4 -->
+      <section id="step-gap" class="step" aria-labelledby="gap-h" data-step="4" hidden>
+        <header class="step-head"><span class="badge" aria-hidden="true">4</span><h2 id="gap-h" tabindex="-1" data-i18n="gap.title">Close the gap</h2></header>
+        <p data-i18n="gap.intro">Ask each place where you volunteer for a signed statement. Each statement is checked on this device before any of its hours count.</p>
+        <p id="gap-need" class="need"></p>
+        <div class="actions"><button type="button" id="gap-demo" class="btn" data-i18n="gap.demo">Fill in Maria's demo values</button></div>
+        <p class="hint" data-i18n="gap.code.hint">Your coordinator texts you this code. In this demo, the button above fills in Maria's demo values.</p>
+        <div id="pantries" class="pantries"></div>
+        <div id="gap-consent"></div>
+        <p id="gap-msg" class="msg" role="alert" hidden></p>
+
+        <h3 data-i18n="gap.cards.title">Your statements</h3>
+        <p id="gap-empty" class="quiet" data-i18n="gap.cards.empty">No statements yet. Ask a place you volunteer, above.</p>
+        <ul id="cards" class="cards"></ul>
+
+        <details class="paste" id="paste-box">
+          <summary data-i18n="gap.paste.title">Got a statement from somewhere else?</summary>
+          <p data-i18n="gap.paste.intro">Paste it here. A statement from a website the state does not recognize will not count, and its card will say which check it failed.</p>
+          <div class="field">
+            <label for="paste-text" data-i18n="gap.paste.label">Statement (JSON)</label>
+            <textarea id="paste-text" rows="5" spellcheck="false" autocomplete="off" maxlength="65536" data-i18n-placeholder="gap.paste.placeholder" placeholder="Paste a signed statement here"></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" id="paste-add" class="btn primary" data-i18n="gap.paste.add">Check this statement</button>
+            <button type="button" id="paste-example" class="btn" data-i18n="gap.paste.example">Try a counterfeit example</button>
+          </div>
+          <p id="paste-msg" class="msg" role="status" hidden></p>
+        </details>
+        <p id="rules-line" class="quiet rules-line"></p>
+      </section>
+
+      <!-- Step 5 -->
+      <section id="step-form" class="step" aria-labelledby="form-h" data-step="5" hidden>
+        <header class="step-head"><span class="badge" aria-hidden="true">5</span><h2 id="form-h" tabindex="-1" data-i18n="form.title">Your form</h2></header>
+        <p data-i18n="form.intro">This is the state's own form, filled in on this device. Each organization's statement has a code on the sheet that comes with it. A caseworker scans the code and checks the statement in seconds, with no phone call.</p>
+        <p id="form-result" class="need"></p>
+        <div class="actions"><button type="button" id="form-fill" class="btn primary" data-i18n="form.fill">Fill in the state's form</button></div>
+        <p id="form-msg" class="msg" role="alert" hidden></p>
+        <div id="form-out" hidden>
+          <h3 id="paper-h" data-i18n="form.paper">The state's form, filled in</h3>
+          <div id="form-paper" class="paper" role="region" aria-labelledby="paper-h" tabindex="0"></div>
+          <div id="qr-sheet" class="qr-sheet">
+            <h3 data-i18n="form.qr.title">Codes for the caseworker</h3>
+            <p data-i18n="form.qr.intro">One code per statement. Scanning a code opens the state's check page. The statement travels in the part of the link after the # sign, which is never sent to any server.</p>
+            <ul id="qr-list" class="qr-list"></ul>
+          </div>
+          <div class="actions no-print">
+            <button type="button" id="form-print" class="btn primary" data-i18n="form.print">Print or save as PDF</button>
+            <button type="button" id="form-download" class="btn" data-i18n="form.download">Download the form</button>
+            <button type="button" id="form-submit" class="btn" data-i18n="form.submit">Send a receipt to the state</button>
+          </div>
+          <p class="hint no-print" data-i18n="form.submit.hint">Optional. The state only gets two kinds of fingerprints and gives back a signed receipt. It keeps no copy of your form.</p>
+          <div id="receipt-consent" class="no-print"></div>
+          <div id="receipt" class="no-print" hidden></div>
+        </div>
+      </section>
+
+      <details id="chat" class="chat no-print">
+        <summary data-i18n="chat.title">Ask a question (optional)</summary>
+        <p data-i18n="chat.intro">An AI assistant can explain your notice, the rules or a card. What you type here, and the short results it reads from this page (such as your hours, income on file or an exemption), go to this page's free AI server and on to a model provider, or to your own provider if you add a key. Do not type a code or your whole notice here. The free assistant has a monthly limit. It cannot decide anything, and the page does not give it your signed statements, codes or secret.</p>
+        <p id="assistant-status" role="status" data-i18n="chat.status">Connecting the assistant. If this stays, the assistant could not load. Everything above still works.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </details>
+
+      <section class="data no-print" aria-labelledby="data-h">
+        <h2 id="data-h" data-i18n="data.title">Your data</h2>
+        <p data-i18n="data.body">Everything this wallet remembers (your notice facts, name, statements and a secret used to make your fingerprints) is kept in this browser on this device. There is no account, and the wallet keeps no server copy of it. What you type in the chat is sent to an AI server.</p>
+        <div id="delete-area">
+          <button type="button" id="delete-start" class="btn danger" data-i18n="data.delete">Delete my data and keys</button>
+        </div>
+        <div id="delete-confirm" class="consent" role="group" aria-labelledby="delete-confirm-text" hidden>
+          <p id="delete-confirm-text" tabindex="-1" data-i18n="data.confirm.text">This stops anything still running, removes your notice, name, statements, secret, the AI keys you saved in this browser and this tab's list of requests and answers, closes the chat and reloads the page. It cannot be undone.</p>
+          <div class="actions">
+            <button type="button" id="delete-yes" class="btn danger" data-i18n="data.confirm">Yes, delete everything now</button>
+            <button type="button" id="delete-no" class="btn" data-i18n="data.keep">Keep my data</button>
+          </div>
+        </div>
+        <p id="delete-msg" class="msg" role="status" hidden></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot.fiction">Hours Wallet is a fictional demonstration. All organizations and people are made up. Not an official government service.</p>
+  <p><a class="proof-link" href="proof.html" data-i18n="foot.proof">Proof panel: what this page sent, and checks you can run</a></p>
+</footer>
+</body>
+</html>

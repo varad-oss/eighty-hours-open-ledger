@@ -1,0 +1,156 @@
+/* Riverbend Community Health (fictional). Plain CSS, system fonts, no third-party files.
+   Colours: clinic blue on cool paper. White text sits on --river, so keep it dark enough. */
+:root {
+  --paper: #f6f9fc;
+  --ink: #1b2733;
+  --muted: #465667;
+  --river: #1d5a87;
+  --river-dark: #143f60;
+  --sun: #fff1c9;
+  --sun-ink: #4a3500;
+  --line: #d0dbe6;
+  --card: #ffffff;
+  --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main, .site-header, .site-footer { width: min(100% - 2rem, 62rem); margin-inline: auto; }
+main { padding-block: 1rem 3rem; }
+h1, h2, h3 { line-height: 1.2; color: var(--river-dark); }
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); margin: 0.2em 0; }
+h2 { font-size: 1.5rem; margin-top: 2.2em; }
+h3 { font-size: 1.15rem; }
+a { color: var(--river); text-underline-offset: 0.15em; }
+a:hover { color: var(--river-dark); }
+:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+code { font-size: 0.92em; background: #e6edf4; padding: 0.1em 0.35em; border-radius: 4px; }
+
+.skip { position: absolute; left: -999px; top: 0; background: var(--river); color: #fff; padding: 0.6rem 1rem; z-index: 10; }
+.skip:focus { left: 0; }
+
+.counterfeit-banner {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  background: var(--sun);
+  color: var(--sun-ink);
+  border-bottom: 1px solid #e4cf8c;
+  font-size: 0.95rem;
+}
+
+.site-header { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: baseline; justify-content: space-between; padding-block: 1rem; }
+.brand { font-weight: 700; font-size: 1.2rem; color: var(--river-dark); text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.site-header nav a[aria-current="page"] { font-weight: 700; }
+
+.hero { padding-block: 1.5rem 0.5rem; }
+.eyebrow { margin: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--muted); }
+.lead { font-size: 1.2rem; max-width: 42rem; color: var(--ink); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+.card h3 { margin: 0 0 0.2rem; }
+.kind { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.9rem; text-transform: capitalize; }
+.meta { color: var(--muted); font-size: 0.95rem; }
+.button { display: inline-block; background: var(--river); color: #fff; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.button:hover { background: var(--river-dark); color: #fff; }
+
+.facts { display: grid; grid-template-columns: fit-content(16rem) 1fr; gap: 0.4rem 1.25rem; margin: 0; }
+.facts dt { font-weight: 600; }
+.facts dd { margin: 0; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--card); }
+caption { text-align: left; padding: 0 0 0.5rem; color: var(--muted); font-size: 0.95rem; }
+th, td { text-align: left; padding: 0.6rem 0.75rem; border: 1px solid var(--line); vertical-align: top; }
+thead th { background: #e3ebf2; }
+tbody th { white-space: nowrap; }
+
+.steps li, .limits li { margin-block: 0.4rem; max-width: 46rem; }
+.dev { margin-top: 1rem; color: var(--muted); }
+.dev summary { cursor: pointer; }
+
+.site-footer { padding-block: 1.5rem 3rem; color: var(--muted); border-top: 1px solid var(--line); font-size: 0.95rem; }
+
+/* ---- Assistant layout (from the agentify-website skill's assistant.css; clinic blue palette) ---- */
+.assistant { margin-top: 48px; }
+
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1b2733;
+  --ns-primary: #1d5a87;
+  --ns-accent: #1d5a87;
+  --ns-border: #d0dbe6;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #eaf0f6;
+  --ns-muted: #465667;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+  .facts { grid-template-columns: 1fr; gap: 0; }
+  .facts dd { margin-bottom: 0.6rem; }
+}
+
+/* ---- Riverbend additions ---- */
+.promise { margin: 1rem 0; padding: 0.9rem 1.1rem; border-left: 5px solid var(--river); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; font-size: 1.15rem; font-weight: 600; color: var(--river-dark); }
+.two-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.two-up ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.card h4 { margin: 0 0 0.3rem; font-size: 1.05rem; color: var(--river-dark); }
+
+/* The counterfeit's banner is deliberately loud: it is the first thing on every page. */
+.counterfeit-banner { background: #fff1e6; border-bottom: 3px solid #b3261e; color: #3d0b07; }
+.tag { font-size: 0.75em; border: 1px solid #b3261e; border-radius: 4px; padding: 0 0.35em; color: #b3261e; }
+.form label { display: inline-block; min-width: 16em; }
+.form input { padding: 0.35em 0.5em; font: inherit; }
+textarea#certificate-output { width: 100%; max-width: 60em; font-family: ui-monospace, monospace; font-size: 0.85rem; }

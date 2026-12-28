@@ -1,0 +1,34 @@
+{
+  "origin": "https://tri-river-food.pages.dev",
+  "network": "riverside_kitchen",
+  "ein": "99-1000002",
+  "logId": "ohl-riverside",
+  "basePath": "/riverside",
+  "roster": {
+    "maria-alvarez-rk": {
+      "activity_type": "community_service",
+      "hours_by_period": {
+        "2026-10": 32
+      }
+    },
+    "ana-petrov-rk": {
+      "activity_type": "community_service",
+      "hours_by_period": {
+        "2026-10": 45
+      }
+    }
+  },
+  "capacityByPeriod": {
+    "2026-10": 300,
+    "2026-11": 300
+  },
+  "pointOfContact": {
+    "name": "Luis Ferreira",
+    "phone": "555-0177"
+  },
+  "allowedOrigins": [
+    "https://hours-wallet.pages.dev"
+  ],
+  "vouchers": [],
+  "debug": false
+}

@@ -1,0 +1,26 @@
+{
+  "_note": "FICTIONAL pinned-signer table for tests and demos. These are generated PUBLIC keys only; the matching private keys were discarded and exist nowhere. Signers are fictional organizations. Tests pass the `signers` member to verifyBinding as `pinned`.",
+  "signers": {
+    "tri-river-food": {
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "pZYJWvO1hTyOfzgkNyZXsyljs7pKSi165Sh-oYn63Cs"
+      }
+    },
+    "state-coverage-office": {
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "5QbMQjKRwLyytIVgSX2a190ndgZrzmfFXeHgry5TrmY"
+      }
+    },
+    "primary-care-association": {
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "f69YzGZRvnIavk0XcunUgTnUzcfcQrBZwfYP78293z8"
+      }
+    }
+  }
+}

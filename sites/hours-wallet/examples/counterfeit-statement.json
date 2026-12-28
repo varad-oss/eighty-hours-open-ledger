@@ -1,0 +1,56 @@
+{
+  "_note": "FICTIONAL COUNTERFEIT for a demonstration: a made-up website (Helping Hands Hub, a labelled test fixture) with its own throwaway key. No state, registry or association vouches for it. Not a real statement.",
+  "format": "ohl-paste/v1",
+  "issuer_base": "http://127.0.0.1:8085/helping-hands",
+  "bundle": {
+    "attestation": {
+      "v": "attest.v1",
+      "activity_type": "community_outreach",
+      "ein": "99-1000099",
+      "hours": 96,
+      "issued_at": "2026-11-03T12:00:00.000Z",
+      "issuer_network": "helping_hands_hub",
+      "issuer_origin": "http://127.0.0.1:8085",
+      "kind": "hours",
+      "nonce": "Eybpfx8PiAfVQutOAf5rlA",
+      "period": {
+        "end": "2026-10-31",
+        "start": "2026-10-01"
+      },
+      "point_of_contact": {
+        "name": "Test Counterfeit Desk",
+        "phone": "555-0199"
+      },
+      "subject_commitment": "cb63f4d1db0740b49e29798823cfd3a753258943f00c6f07aacb4b62dda73405"
+    },
+    "sig": "fdcC_QndO14rI3rwBfrHcJwrucXMGOcms2hGKgXfFZcQ0UO34HQu8683NaaDog5O-7nwzFHX-gJcZyqqXH7sAw",
+    "log": {
+      "log_id": "ohl-helping-hands",
+      "leaf_index": 12,
+      "size": 13,
+      "proof": [
+        "bcf396e8eab2514ab9ef0cc0ab05f153ee7fcc924aab93ea3eed6bd807d3ba72",
+        "fcaf9af3c6a11dff5a520c9ad0db4e73aa0ee4061315e05cacbaa04a80105b93"
+      ],
+      "sth": {
+        "head": {
+          "log_id": "ohl-helping-hands",
+          "size": 13,
+          "root": "f2dcd34f41683a6379907ed9f08b13f45a08ef231d1909c0fcbd7642f4f7197c",
+          "ts": "2026-11-03T12:00:00.000Z",
+          "totals_by_period": {
+            "2026-10": 1056,
+            "2026-11": 960
+          },
+          "capacity_by_period": {
+            "2026-10": 120,
+            "2026-11": 120
+          }
+        },
+        "sig": "jhHUnP9YGspIt7_RT80ZnDneDBfhHblTCLOYyoAkbgfBoWG01Bm2sVANDXge7T71dEIc1A8fRdTenjsTaFOcCg"
+      }
+    },
+    "vouchers": []
+  },
+  "salt": "b3F8aYx6RB2mxfhOzvxPCA"
+}

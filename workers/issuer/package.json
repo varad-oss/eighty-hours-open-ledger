@@ -1,0 +1,14 @@
+{
+  "name": "@ohl/issuer-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Issuer Worker: issues signed attestations for roster members and serves the issuer's transparency log.",
+  "scripts": {
+    "test": "node ../../scripts/run-node-tests.mjs test"
+  },
+  "dependencies": {
+    "@ohl/ledger": "workspace:*"
+  }
+}

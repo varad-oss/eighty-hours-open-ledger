@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "juniper_coverage",
+      "front_man": "coverage_desk",
+      "aliases": [
+        "juniper_coverage",
+        "coverage_desk",
+        "juniper"
+      ],
+      "url": "juniper_coverage"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

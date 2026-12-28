@@ -1,0 +1,78 @@
+{
+ "ledger/attest.js": [
+  " * 127.0.0.1 with an explicit port, with no path, qu",
+  " Issuer's web origin: https, or http on localhost or 127.0.0.1 with a port.",
+  " origin: https, or http on localhost or 127.0.0.1 with a port.",
+  ": an https origin, or an http origin on localhost or",
+  "me === \"localhost\" || url.hostname === \"127.0.0.1\") && url.port !== \"\";",
+  "tocol === \"http:\" && (url.hostname === \"localhost\" || url.hostname === \"127.0.0.1\") && ur"
+ ],
+ "ledger/binding.js": [
+  " origin: https, or http on localhost or 127.0.0.1 with an explicit",
+  "me === \"localhost\" || url.hostname === \"127.0.0.1\") && url.port !== \"\";",
+  "tocol === \"http:\" && (url.hostname === \"localhost\" || url.hostname === \"127.0.0.1\") && ur",
+  "ue is a valid origin: https, or http on localhost or 127.0.0.1 with an explicit"
+ ],
+ "runtime/LICENSE.txt": [
+  "                        http://www.apache.org/licenses/"
+ ],
+ "runtime/byok.js": [
+  "  if (/localhost|127\\.0\\.0\\.1|\\[::1\\]|:11434|:12434|olla",
+  "  return host === \"localhost\" || host === \"127.0.0.1\" || host === \":",
+  "// localhost/127.0.0.1 ports. Do not enable cookie m",
+  "// localhost/127.0.0.1 ports. Do not enable cookie mirroring f",
+  "eturn host === \"localhost\" || host === \"127.0.0.1\" || host === \"::1\" || host === \"[::1]\";"
+ ],
+ "runtime/engine.js": [
+  "      const loopback = [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"].includes",
+  "      const loopback = [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"].includes(url.hostname",
+  "tch { throw new Error(\"Enter a complete http:// or https:// nsDeploy site URL.\"); }"
+ ],
+ "runtime/generated/agent-runner.bundle.js": [
+  "/;function f_(t){return Qee.test(t)?eE(`http://[${t}]`):!1}var mE=T(\"$ZodIPv6\",(t,e)=>{",
+  "===\"localhost\"||r===\"::1\"||r.endsWith(\".localhost\")||r.endsWith(\".local\")||/^127\\./.test(",
+  "chema\":t.target===\"draft-07\"?i.$schema=\"http://json-schema.org/draft-07/schema#\":t.targ",
+  "ft/2020-12/schema\"?\"draft-2020-12\":r===\"http://json-schema.org/draft-07/schema#\"?\"draft",
+  "hema#\":t.target===\"draft-04\"?i.$schema=\"http://json-schema.org/draft-04/schema#\":t.targ",
+  "i_url:Pt(\"LANGCHAIN_ENDPOINT\")??\"http://localhost:1984\",api_key:Pt(\"LANGCHAIN_API_KEY\"),c",
+  "is.webUrl:gQ(this.apiUrl)?(this.webUrl=\"http://localhost:3000\",this.webUrl):this.apiUrl",
+  "it(\":\")[0];return r===\"localhost\"||r===\"127.0.0.1\"||r===\"::1\"};async function _Q(t){let e",
+  "its OpenAI-compatible base URL, usually http://localhost:11434/v1. \",a+=`Allow ${o?.ori",
+  "ma.org/draft-07/schema#\"?\"draft-7\":r===\"http://json-schema.org/draft-04/schema#\"?\"draft",
+  "nAI-compatible base URL, usually http://localhost:11434/v1. \",a+=`Allow ${o?.origin||\"thi",
+  "o}},r.target===\"jsonSchema7\"?u.$schema=\"http://json-schema.org/draft-07/schema#\":r.targ",
+  "rl:gQ(this.apiUrl)?(this.webUrl=\"http://localhost:3000\",this.webUrl):this.apiUrl.endsWith",
+  "s:[],api_url:Pt(\"LANGCHAIN_ENDPOINT\")??\"http://localhost:1984\",api_key:Pt(\"LANGCHAIN_AP",
+  "split(\"/\")[0].split(\":\")[0];return r===\"localhost\"||r===\"127.0.0.1\"||r===\"::1\"};async fun",
+  "t r=String(e||\"\").toLowerCase();if(r===\"localhost\"||r===\"::1\"||r.endsWith(\".localhost\")||",
+  "tion>=v.bufferCheckPosition&&n(v),v}/*! http://mths.be/fromcodepoint v0.1.0 by @mathias",
+  "urn r.target===\"jsonSchema7\"?a.$schema=\"http://json-schema.org/draft-07/schema#\":(r.tar",
+  "{r}`);return r},gQ=t=>{let r=t.replace(\"http://\",\"\").replace(\"https://\",\"\").split(\"/\")["
+ ],
+ "runtime/generated/graph.gen.mjs": [
+  "  if ((!(ref.startsWith(\"http://\")) && !(ref.startsWith(\"https://\")))) {",
+  "  return (ref.startsWith(\"http://\") || ref.startsWith(\"https://\") || ref."
+ ],
+ "runtime/llm.js": [
+  "  const thisComputer = host === \"localhost\" || host.endsWith(\".localhost\") || host",
+  "host === \"localhost\" || host.endsWith(\".localhost\") || host === \"[::1]\" || /^127\\.\\d+\\.\\d"
+ ],
+ "runtime/provider-error.js": [
+  "    if (value === \"localhost\" || value === \"::1\" || value.endsWith(\"",
+  " Ollama, the base URL is usually http://localhost:11434/v1. Allow ${origin} in OLLAMA_ORI",
+  " || value === \"::1\" || value.endsWith(\".localhost\") || value.endsWith(\".local\")) return t",
+  "= ` For Ollama, the base URL is usually http://localhost:11434/v1. Allow ${origin} in O"
+ ],
+ "runtime/ui.js": [
+  "      const loopback = [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"].includes",
+  "      const loopback = [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"].includes(parsed.hostn",
+  " cookie, so they follow nsDeploy across localhost ports.\"",
+  "igin: host.startsWith(\"http\") ? host : `http://${host}`,",
+  "put.setCustomValidity(\"Enter a complete http:// or https:// URL.\"); input.reportValidit"
+ ],
+ "third_party/qrcode-generator.js": [
+  "    // http://stackoverflow.com/questions/18729405/how",
+  "//  http://www.opensource.org/licenses/mit-license.",
+  "// URL: http://www.d-project.com/"
+ ]
+}

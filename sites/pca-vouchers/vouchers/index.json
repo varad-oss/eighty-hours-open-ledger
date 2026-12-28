@@ -1,0 +1,55 @@
+{
+  "v": "pca-vouchers.v1",
+  "signer": "primary-care-association",
+  "keys": ".well-known/attest-keys.json",
+  "issued_at": "2026-11-01T00:00:00Z",
+  "expires_at": "2027-11-01T00:00:00Z",
+  "profiles": {
+    "hosted": [
+      {
+        "path": "vouchers/hosted/riverbend_health.json",
+        "kind": "binding",
+        "issuer_origin": "https://riverbend-health.pages.dev",
+        "issuer_network": "riverbend_health",
+        "ein": "99-1000003"
+      },
+      {
+        "path": "vouchers/hosted/northgate_pantry.json",
+        "kind": "binding",
+        "issuer_origin": "https://tri-river-food.pages.dev",
+        "issuer_network": "northgate_pantry",
+        "ein": "99-1000001"
+      },
+      {
+        "path": "vouchers/hosted/riverside_kitchen.json",
+        "kind": "binding",
+        "issuer_origin": "https://tri-river-food.pages.dev",
+        "issuer_network": "riverside_kitchen",
+        "ein": "99-1000002"
+      }
+    ],
+    "local": [
+      {
+        "path": "vouchers/local/riverbend_health.json",
+        "kind": "binding",
+        "issuer_origin": "http://127.0.0.1:8083",
+        "issuer_network": "riverbend_health",
+        "ein": "99-1000003"
+      },
+      {
+        "path": "vouchers/local/northgate_pantry.json",
+        "kind": "binding",
+        "issuer_origin": "http://127.0.0.1:8082",
+        "issuer_network": "northgate_pantry",
+        "ein": "99-1000001"
+      },
+      {
+        "path": "vouchers/local/riverside_kitchen.json",
+        "kind": "binding",
+        "issuer_origin": "http://127.0.0.1:8082",
+        "issuer_network": "riverside_kitchen",
+        "ein": "99-1000002"
+      }
+    ]
+  }
+}

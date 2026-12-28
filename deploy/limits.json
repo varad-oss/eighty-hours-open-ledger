@@ -1,0 +1,8 @@
+{
+  "_note": "The wallet proxy's limits. The model runs on Cloudflare Workers AI: the free plan gives 10,000 neurons a day to all visitors together, reset at 00:00 UTC, and bills nothing. daily_cap_neurons is that shared day; raise it only on the Workers Paid plan. ip_daily_cap_neurons is what one connection (one IP address, or one IPv6 /64) may use of it: about eleven questions that ask a pantry, at about 220 neurons each. The daily cap is the real brake. The monthly token cap is a second one, set where 31 full days cannot reach it (a fully used day reserves about 2.5 million tokens); with another provider, state YOUR real monthly token budget in monthly_budget_tokens. monthly_cap_tokens must be at most half of it (the build fails otherwise), because a request's real usage can be up to twice what the proxy reserves for it.",
+  "monthly_budget_tokens": 200000000,
+  "monthly_cap_tokens": 100000000,
+  "daily_cap_neurons": 10000,
+  "ip_daily_cap_neurons": 2500,
+  "issuer_log_name": "log-2"
+}

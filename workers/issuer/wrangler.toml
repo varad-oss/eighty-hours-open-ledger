@@ -1,0 +1,28 @@
+# Names only: no secrets, no account ids. Not deployed from this repository's build step.
+#
+# Real configuration and secrets live in the deploy environment, never in this file:
+#   Secrets (`wrangler secret put`):
+#     ISSUER_PRIVATE_JWK   the issuer's Ed25519 private key as a JWK JSON string
+#     ISSUER_CODES         JSON object of roster id to one-time code (required)
+#   Variable (set per environment at deploy time):
+#     ISSUER_CONFIG        JSON: origin, network, ein, publicJwk, logId, roster, capacityByPeriod,
+#                          pointOfContact, vouchers, allowedOrigins, basePath (optional)
+#   Never set when hosted:
+#     ISSUER_LOCAL_DEBUG   "local-only" serves /debug/last-request, and only for an origin on this computer
+# The placeholder below is not JSON on purpose: an issuer deployed without real config answers 500
+# and logs "issuer: ISSUER_CONFIG missing or not a JSON object" instead of running half-configured.
+
+name = "ohl-issuer"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "ISSUER_LOG"
+class_name = "IssuerLog"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IssuerLog"]
+
+[vars]
+ISSUER_CONFIG = "REPLACE_AT_DEPLOY_TIME_NOT_JSON"

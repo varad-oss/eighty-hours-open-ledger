@@ -1,0 +1,197 @@
+node cross-check: merkle vectors match = true | RFC 8032 test 2 verifies in Node crypto = true
+{
+ "chromium": {
+  "version": "159.0.8154.6",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "secureContext": true,
+  "checks": {
+   "webcrypto.generateKey": {
+    "ok": true
+   },
+   "webcrypto.sign_verify_json": {
+    "ok": true,
+    "sigLen": 64,
+    "good": true,
+    "bad": false
+   },
+   "webcrypto.raw_export_import": {
+    "ok": true,
+    "rawLen": 32
+   },
+   "webcrypto.jwk_import": {
+    "ok": true,
+    "kty": "OKP",
+    "crv": "Ed25519"
+   },
+   "webcrypto.jws_compact_EdDSA": {
+    "ok": true,
+    "jwsLen": 150
+   },
+   "webcrypto.rfc8032_vector": {
+    "ok": true,
+    "good": true,
+    "bad": false
+   },
+   "merkle.inclusion_all_valid": {
+    "ok": true,
+    "proofsVerified": 36
+   },
+   "merkle.inclusion_negative": {
+    "ok": true,
+    "wrongLeaf": false,
+    "wrongIndex": false,
+    "tamperedProof": false,
+    "wrongSize": false,
+    "truncated": false,
+    "wrongRoot": false
+   },
+   "merkle.known_reference_roots": {
+    "ok": true,
+    "leaf0": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+   },
+   "noble_fallback": {
+    "ok": true,
+    "good": true,
+    "vec": true,
+    "cross": {
+     "nobleVerifiesWc": true,
+     "wcVerifiesNoble": true
+    }
+   }
+  },
+  "allPassed": true,
+  "webcryptoPassed": true,
+  "pageErrors": []
+ },
+ "firefox": {
+  "version": "159.0",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:159.0) Gecko/20100101 Firefox/159.0",
+  "secureContext": true,
+  "checks": {
+   "webcrypto.generateKey": {
+    "ok": true
+   },
+   "webcrypto.sign_verify_json": {
+    "ok": true,
+    "sigLen": 64,
+    "good": true,
+    "bad": false
+   },
+   "webcrypto.raw_export_import": {
+    "ok": true,
+    "rawLen": 32
+   },
+   "webcrypto.jwk_import": {
+    "ok": true,
+    "kty": "OKP",
+    "crv": "Ed25519"
+   },
+   "webcrypto.jws_compact_EdDSA": {
+    "ok": true,
+    "jwsLen": 150
+   },
+   "webcrypto.rfc8032_vector": {
+    "ok": true,
+    "good": true,
+    "bad": false
+   },
+   "merkle.inclusion_all_valid": {
+    "ok": true,
+    "proofsVerified": 36
+   },
+   "merkle.inclusion_negative": {
+    "ok": true,
+    "wrongLeaf": false,
+    "wrongIndex": false,
+    "tamperedProof": false,
+    "wrongSize": false,
+    "truncated": false,
+    "wrongRoot": false
+   },
+   "merkle.known_reference_roots": {
+    "ok": true,
+    "leaf0": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+   },
+   "noble_fallback": {
+    "ok": true,
+    "good": true,
+    "vec": true,
+    "cross": {
+     "nobleVerifiesWc": true,
+     "wcVerifiesNoble": true
+    }
+   }
+  },
+  "allPassed": true,
+  "webcryptoPassed": true,
+  "pageErrors": []
+ },
+ "webkit": {
+  "version": "27.2",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+  "secureContext": true,
+  "checks": {
+   "webcrypto.generateKey": {
+    "ok": true
+   },
+   "webcrypto.sign_verify_json": {
+    "ok": true,
+    "sigLen": 64,
+    "good": true,
+    "bad": false
+   },
+   "webcrypto.raw_export_import": {
+    "ok": true,
+    "rawLen": 32
+   },
+   "webcrypto.jwk_import": {
+    "ok": true,
+    "kty": "OKP",
+    "crv": "Ed25519"
+   },
+   "webcrypto.jws_compact_EdDSA": {
+    "ok": true,
+    "jwsLen": 150
+   },
+   "webcrypto.rfc8032_vector": {
+    "ok": true,
+    "good": true,
+    "bad": false
+   },
+   "merkle.inclusion_all_valid": {
+    "ok": true,
+    "proofsVerified": 36
+   },
+   "merkle.inclusion_negative": {
+    "ok": true,
+    "wrongLeaf": false,
+    "wrongIndex": false,
+    "tamperedProof": false,
+    "wrongSize": false,
+    "truncated": false,
+    "wrongRoot": false
+   },
+   "merkle.known_reference_roots": {
+    "ok": true,
+    "leaf0": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+   },
+   "noble_fallback": {
+    "ok": true,
+    "good": true,
+    "vec": true,
+    "cross": {
+     "nobleVerifiesWc": true,
+     "wcVerifiesNoble": true
+    }
+   }
+  },
+  "allPassed": true,
+  "webcryptoPassed": true,
+  "pageErrors": []
+ }
+}
+
+SUMMARY
+chromium 159.0.8154.6: webcrypto+merkle=true noble=true
+firefox 159.0: webcrypto+merkle=true noble=true
+webkit 27.2: webcrypto+merkle=true noble=true

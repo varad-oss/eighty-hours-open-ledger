@@ -1,0 +1,375 @@
+Open Ledger wallet runtime patch 0004-keyless-default
+A page whose own manifest marks its router keyless may call it with no key; a key never goes to it.
+See patches/wallet/README.md.
+
+diff --git a/engine.js b/engine.js
+index 43339b4..b0aa58d 100644
+--- a/engine.js
++++ b/engine.js
+@@ -83,11 +83,37 @@ export async function isPublishedMockRouter(router, fetchImpl = fetch, options =
+   }
+ }
+ 
++function sameOrigin(left, right) {
++  try { return new URL(left).origin === new URL(right).origin; } catch { return false; }
++}
++
++// Open Ledger 0004. A page may offer a router that needs no key, and only its OWN manifest can say so: it marks
++// llm_router.keyless as exactly true, with a base_url, and not as a mock. A partner's manifest is never passed here.
++//
++//   no real key, and no router asked for or exactly the keyless one  -> that router, keyless
++//   a real key, and no router asked for or one on the keyless router's origin
++//                                                                    -> the page's BYOK router, never the free one
++//   any other router the member chose                                -> that router, never keyless
++//
++// So a member's key can never be sent to the free router, and a router the member chose is never used without a key.
+ export function selectTopRouter(manifest, routerOverride, byokKey, modelOverride = "") {
+   const declared = manifest?.llm_router || {};
+   const hasRealKey = !!(byokKey && byokKey !== "demo");
+   const hasExplicitModel = !!String(modelOverride || "").trim();
+   let requested = String(routerOverride || "").replace(/\/$/, "");
++  const keylessDeclared = declared.keyless === true && declared.mock !== true
++    && typeof declared.base_url === "string" && declared.base_url.trim() !== "";
++  if (keylessDeclared) {
++    if (!hasRealKey && (!requested || sameRouter(requested, declared.base_url))) {
++      return { baseUrl: declared.base_url, mock: false, upgradedToByok: false, keyless: true };
++    }
++    if (hasRealKey && (!requested || sameOrigin(requested, declared.base_url))) {
++      if (!declared.byok_router) {
++        throw new Error("A real API key is configured, but this site publishes no AI provider route.");
++      }
++      return { baseUrl: declared.byok_router, mock: false, upgradedToByok: true, keyless: false };
++    }
++  }
+   const requestedMock = requested && declared.mock === true && sameRouter(requested, declared.base_url);
+ 
+   if ((hasRealKey || hasExplicitModel) && (!requested || requestedMock)) {
+@@ -95,12 +121,12 @@ export function selectTopRouter(manifest, routerOverride, byokKey, modelOverride
+       throw new Error("A real API key is configured, but this site publishes no AI provider route.");
+     }
+     requested = declared.byok_router;
+-    return { baseUrl: requested, mock: false, upgradedToByok: true };
++    return { baseUrl: requested, mock: false, upgradedToByok: true, keyless: false };
+   }
+   if (requested) {
+-    return { baseUrl: requested, mock: declared.mock === true && sameRouter(requested, declared.base_url), upgradedToByok: false };
++    return { baseUrl: requested, mock: declared.mock === true && sameRouter(requested, declared.base_url), upgradedToByok: false, keyless: false };
+   }
+-  return { baseUrl: declared.base_url || "", mock: declared.mock === true, upgradedToByok: false };
++  return { baseUrl: declared.base_url || "", mock: declared.mock === true, upgradedToByok: false, keyless: false };
+ }
+ 
+ export function manifestAllowsPeer(target, manifest, runtimeAllowedPeers = new Set()) {
+@@ -122,7 +148,8 @@ export function selectPeerRouter(callerRouter) {
+   if (!callerRouter?.baseUrl) {
+     throw new Error("The caller has no active LLM router to use for this peer network.");
+   }
+-  return { baseUrl: callerRouter.baseUrl, mock: callerRouter.mock === true };
++  // keyless comes only from the top page's own selection above, never from the partner's manifest.
++  return { baseUrl: callerRouter.baseUrl, mock: callerRouter.mock === true, keyless: callerRouter.keyless === true };
+ }
+ 
+ export class Engine {
+@@ -151,6 +178,7 @@ export class Engine {
+     this.actionPresentations = new Map();
+     this.actionSubmissions = new Map();
+     this.onActionConfirm = async () => false;
++    this.keylessLLM = false;
+   }
+ 
+   // Clear the multi-turn conversation history (start a new chat).
+@@ -233,6 +261,7 @@ export class Engine {
+       this.trace.note("action_catalog", { count: this.actions.catalog({ base, network: network.name }).length,
+         issues: this.actions.discoveryIssues });
+       this.mockLLM = llm.mock; // true when using the deterministic mock router
++      this.keylessLLM = llm.keyless === true; // true when calling the page's free router with no key
+       this.byokRouter = manifest.llm_router?.byok_router || ""; // real-LLM proxy for BYOK keys
+       this.trace.end(span, {
+         network: network.name,
+@@ -268,12 +297,14 @@ export class Engine {
+     // contribute network definitions only and can never redirect execution or keys.
+     let routerBase;
+     let mock;
++    let keyless = false;
+     if (isTop) {
+       const selected = selectTopRouter(manifest, this.routerOverride, this.byokKey, this.modelOverride);
+       routerBase = selected.baseUrl;
+       mock = selected.mock;
++      keyless = selected.keyless === true;
+       this.routerOverride = selected.upgradedToByok ? routerBase : this.routerOverride;
+-      this.userRouter = { baseUrl: routerBase, mock };
++      this.userRouter = { baseUrl: routerBase, mock, keyless };
+     } else {
+       // A peer contributes its network definition, not its execution environment.
+       // It always runs in this browser with the top caller's active router, even
+@@ -281,8 +312,9 @@ export class Engine {
+       const selected = selectPeerRouter(this.userRouter);
+       routerBase = selected.baseUrl;
+       mock = selected.mock;
++      keyless = selected.keyless === true;
+     }
+-    const llm = new LlmClient({ baseUrl: routerBase, apiKey: this.byokKey, trace: this.trace, mock });
++    const llm = new LlmClient({ baseUrl: routerBase, apiKey: keyless ? "" : this.byokKey, trace: this.trace, mock, keyless });
+     return { network, bundleUrl, integrity, llm, hoconUrl, validation };
+   }
+ 
+@@ -432,11 +464,12 @@ export class Engine {
+       routerBaseUrl: llm.baseUrl,
+       fetchTimeoutMs: self.limits.fetchTimeoutMs,
+       mock: llm.mock,
+-      apiKey: self.byokKey,
++      apiKey: self.keylessLLM ? "" : self.byokKey,
+       // A partner network runs on the visitor's model, or on this site's front-agent model
+       // when the visitor picked none, and within this site's step limit. So a partner
+       // network cannot choose how much the visitor pays.
+-      modelOverride: isTop ? self.modelOverride : (self.modelOverride || self.callerModel()),
++      // On the free router the site's own model is the model: a leftover choice from another setup is not sent.
++      modelOverride: self.keylessLLM ? (isTop ? "" : self.callerModel()) : isTop ? self.modelOverride : (self.modelOverride || self.callerModel()),
+       maxSteps: isTop ? 0 : self.callerMaxSteps(),
+     };
+     return ctx;
+diff --git a/in-use-line.js b/in-use-line.js
+index 0b154fb..f6a5478 100644
+--- a/in-use-line.js
++++ b/in-use-line.js
+@@ -1,5 +1,6 @@
+ // in-use-line.js — the "In use" line at the top of ⚙ AI model settings.
+ // Added by agentic-web. See README.md in this folder.
++// Changed by Open Ledger (patches/wallet/0004): the line for the free assistant.
+ //
+ // The line names the provider, model and key the chat uses now, for any provider. It is
+ // built from the applied setup, so it changes after Save and start, not while the visitor
+@@ -30,6 +31,8 @@ export class InUseLine {
+    */
+   static text(setup) {
+     if (setup.mock) return "In use: the demo mock, no real model";
++    // Open Ledger 0004: the page's free assistant, called with no key.
++    if (setup.keyless) return "In use: the free assistant, no key needed (limited each month)";
+     const key = String(setup.key || "").trim();
+     if (!key || key === "demo") return "In use: no key yet";
+     const parts = [
+diff --git a/llm.js b/llm.js
+index 7dc91c8..200c530 100644
+--- a/llm.js
++++ b/llm.js
+@@ -1,5 +1,6 @@
+ // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
+ // Changed by agentic-web. See README.md in this folder for what changed.
++// Changed by Open Ledger (patches/wallet/0004): a keyless client, which never sends a key.
+ 
+ import { assertModelForRouter, normalizeModelName } from "./model.js";
+ import { ProviderError } from "./provider-error.js";
+@@ -51,10 +52,43 @@ export function browserMockCompletion(messages = [], tools = []) {
+ // BYOK key is never put in the URL and is sent only to the chosen router as
+ // Authorization.
+ 
++// Open Ledger 0004. What the free assistant's server (workers/wallet-proxy) says, in words for the member.
++// Not every refusal is the member's to fix, so each message also says what to do next.
++export function keylessProblem(status, body, retryAfter, host) {
++  let code = "";
++  try {
++    const parsed = JSON.parse(body);
++    code = String(parsed?.error?.code ?? parsed?.error ?? "");
++  } catch { /* not JSON */ }
++  const own = "Add your own AI key in AI model settings to keep going.";
++  switch (code) {
++    case "default_inference_capped":
++      return `The free assistant has reached its monthly limit. ${own}`;
++    case "rate_limited": {
++      const seconds = Number.parseInt(retryAfter, 10);
++      return `Too many requests to the free assistant. ${Number.isFinite(seconds) && seconds > 0 ? `Try again in ${seconds} seconds.` : "Wait a minute and try again."}`;
++    }
++    case "prompt_too_large":
++    case "payload_too_large":
++      return `This conversation is too long for the free assistant. Start a new chat, or add your own AI key in AI model settings.`;
++    case "default_inference_unconfigured":
++      return `The free assistant is not switched on right now. ${own}`;
++    case "origin_not_allowed":
++      return `The free assistant does not accept requests from this page. ${own}`;
++    case "model_not_allowed":
++      return `The free assistant does not offer the model this page asked for. ${own}`;
++    default:
++      return `The free assistant (${host}) could not answer (HTTP ${status}). Try again, or add your own AI key in AI model settings.`;
++  }
++}
++
+ export class LlmClient {
+-  constructor({ baseUrl, apiKey, trace, mock }) {
++  // keyless: the page's own manifest marks this router as free to call with no key (engine.js, selectTopRouter).
++  // A keyless client never sends a key, even when it is handed one.
++  constructor({ baseUrl, apiKey, trace, mock, keyless }) {
+     this.baseUrl = (baseUrl || "").replace(/\/$/, "");
+-    this.apiKey = apiKey || "";
++    this.keyless = keyless === true && !mock;
++    this.apiKey = this.keyless ? "" : (apiKey || "");
+     this.trace = trace;
+     this.mock = !!mock;
+   }
+@@ -68,7 +102,7 @@ export class LlmClient {
+     // placeholder "demo" to a live provider (which returns a confusing 401). This
+     // happens e.g. when a shared/reloaded URL keeps the proxy router but no saved
+     // BYOK profile/key is available in this browser.
+-    if (!this.mock && (!this.apiKey || this.apiKey === "demo")) {
++    if (!this.mock && !this.keyless && (!this.apiKey || this.apiKey === "demo")) {
+       throw new Error(`An AI provider key is required for ${hostOf(this.baseUrl) || "the configured provider"}. Open ⚙ AI model settings, paste your key, then select Save and start. Your key stays in this browser and is sent only to the configured provider.`);
+     }
+     assertModelForRouter(model, this.mock, hostOf(this.baseUrl));
+@@ -79,7 +113,7 @@ export class LlmClient {
+       mock: this.mock,
+       routerHost: hostOf(this.baseUrl),
+       endpoint: `${this.baseUrl}/chat/completions`,
+-      keySource: this.apiKey ? "local BYOK (not shown)" : "none",
++      keySource: this.keyless ? "none (free assistant)" : this.apiKey ? "local BYOK (not shown)" : "none",
+       toolNames: (tools || []).map((t) => t.function.name),
+     });
+ 
+@@ -115,7 +149,7 @@ export class LlmClient {
+       }
+       const headers = {
+         "Content-Type": "application/json",
+-        ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
++        ...(this.apiKey && !this.keyless ? { Authorization: `Bearer ${this.apiKey}` } : {}),
+       };
+       if (hostOf(this.baseUrl) === "api.anthropic.com") {
+         headers["anthropic-dangerous-direct-browser-access"] = "true";
+@@ -128,6 +162,7 @@ export class LlmClient {
+       });
+       if (!resp.ok) {
+         const txt = await resp.text().catch(() => "");
++        if (this.keyless) throw new Error(keylessProblem(resp.status, txt, resp.headers.get("Retry-After"), hostOf(this.baseUrl)));
+         throw new Error(`LLM HTTP ${resp.status}: ${txt.slice(0, 300)}`);
+       }
+ 
+@@ -146,7 +181,9 @@ export class LlmClient {
+       });
+       return result;
+     } catch (err) {
+-      const friendlyError = ProviderError.friendly(err, this.baseUrl);
++      const friendlyError = this.keyless && err?.name !== "AbortError" && ProviderError.isNetworkFailure(err)
++        ? new ProviderError(`The free assistant could not be reached (${hostOf(this.baseUrl)}). Check your connection and try again, or add your own AI key in AI model settings.`, err)
++        : ProviderError.friendly(err, this.baseUrl);
+       if (err?.name === "AbortError" && signal?.aborted) {
+         this.trace?.end(span, { status: "steered", interrupted: true });
+       } else {
+diff --git a/ui.js b/ui.js
+index e8ccdab..539a602 100644
+--- a/ui.js
++++ b/ui.js
+@@ -1,5 +1,6 @@
+ // ui.js — the themeable chat + execution-trace inspector.
+ // Changed by agentic-web. See README.md in this folder for what changed.
++// Changed by Open Ledger (patches/wallet/0001, 0004): consent card, notices, free assistant.
+ //
+ // Renders three surfaces from the trace bus: a chat pane, a live network/origin
+ // graph, and a chronological execution log. Businesses restyle via CSS variables
+@@ -330,7 +331,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+ 
+   const net = engine.top?.network;
+   const title = manifest?.networks?.[0]?.description || net?.name || "Agent network";
+-  const needsByok = !engine.mockLLM && (!engine.byokKey || engine.byokKey === "demo");
++  // Open Ledger 0004: a page with a free assistant needs no key to start.
++  const needsByok = !engine.mockLLM && !engine.keylessLLM && (!engine.byokKey || engine.byokKey === "demo");
+   // The Connect button needs an https page (or this computer's own address) in its own tab.
+   const canConnect = OpenRouterConnect.isAvailable();
+   const setupMessage = canConnect
+@@ -403,6 +405,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+       <div class="ns-title">${escapeHtml(manifest?.brand || net?.name || "neuro-san-web")}</div>
+       ${engine.mockLLM
+         ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock — it ignores the model name. Add a real key + router in ⚙ settings.">⚠ MOCK LLM — no real model</div>`
++        : engine.keylessLLM
++          ? `<div class="ns-llmbadge pending" title="The free assistant. It is limited each month. Add your own key in ⚙ settings to lift the limit.">Free assistant</div>`
+         : needsByok
+           ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">API key required</div>`
+         : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured — awaiting verification</div>`}
+@@ -927,12 +931,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     const el = document.createElement("div");
+     el.className = "ns-msg bot ns-consent";
+     el.innerHTML =
+-      `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>` +
+-      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+-      (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText.slice(0, 140))}”</div>` : "") +
++      (info.kind === "mcp"
++        ? `<div class="ns-consent-title">🔧 ${info.phase === "call" ? "Send a tool call to" : "Ask which tools are offered by"} <b>${escapeHtml(info.peerOrigin)}</b>?</div>`
++        : `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>`) +
++      // Open Ledger 0001: the full address, the tool and the exact arguments, so the member sees what is sent.
++      `<div class="ns-consent-sub">${escapeHtml(info.url || info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
++      (info.tool ? `<div class="ns-consent-req">Tool: <b>${escapeHtml(info.tool)}</b></div>` : "") +
++      (info.argsText ? `<div class="ns-consent-req">Arguments: ${escapeHtml(info.argsText)}</div>`
++        : info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText)}”</div>` : "") +
+       `<div class="ns-consent-actions">` +
+         `<button data-d="allow">Allow</button>` +
+-        `<button data-d="always">Always allow</button>` +
++        (info.noRemember ? "" : `<button data-d="always">Always allow</button>`) +
+         `<button data-d="decline" class="ghost">Decline</button>` +
+       `</div>`;
+     msgs.appendChild(el);
+@@ -949,6 +958,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     );
+   });
+ 
++  // Timeouts, limits and unknown outcomes are shown to the member, whatever the model says afterwards.
++  engine.onNotice = ({ message }) => addBubble(msgs, "bot", `⚠️ ${message}`);
++
+   // --- node inspector (instructions + what the agent did) ------------------
+   const modal = root.querySelector("#ns-modal");
+   const modalCard = root.querySelector("#ns-modal-card");
+@@ -1029,6 +1041,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   const inUseEl = root.querySelector("#ns-in-use");
+   inUseEl.textContent = InUseLine.text({
+     mock: engine.mockLLM,
++    keyless: engine.keylessLLM,
+     key: engine.byokKey,
+     router: activeRouter,
+     model: engine.modelOverride,
+@@ -1055,7 +1068,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     modelEl.setAttribute("aria-required", "true");
+   }
+ 
+-  routerEl.value = engine.routerOverride || engine.top?.llm?.baseUrl || byokRouter || mockUrl;
++  // On the free assistant the Provider URL field offers the page's own-key router: a key typed here goes there.
++  routerEl.value = engine.keylessLLM ? (byokRouter || "") : engine.routerOverride || engine.top?.llm?.baseUrl || byokRouter || mockUrl;
+   modelEl.value = engine.modelOverride || "";
+   // The key shown comes from the same source as the router and model the engine
+   // uses, so it never shows another setup's key next to this tab's router.
+@@ -1136,8 +1150,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     }
+     catch { return String(url || "").replace(/\/$/, ""); }
+   };
++  // The free router never receives a key, so it is treated like the mock: a key typed with it moves to the own-key router.
++  const keylessUrl = manifest?.llm_router?.keyless === true ? manifest?.llm_router?.base_url || "" : "";
+   const isMockRouter = (url) => Boolean(
+-    url && ((mockUrl && normalizedRouter(url) === normalizedRouter(mockUrl)) || /:8003(\/|$)/.test(url)),
++    url && ((mockUrl && normalizedRouter(url) === normalizedRouter(mockUrl)) || /:8003(\/|$)/.test(url)
++      || (keylessUrl && normalizedRouter(url) === normalizedRouter(keylessUrl))),
+   );
+   const refreshHint = () => {
+     const hasKey = keyEl.value.trim().length > 0;
+@@ -1146,7 +1163,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+       hintEl.textContent = `⚠ This router is the MOCK (ignores your key). It will be switched to the real proxy ${byokRouter || ""} when you save.`;
+     } else if (isMockRouter(routerEl.value.trim())) {
+       hintEl.className = "ns-hint";
+-      hintEl.textContent = `Mock router (no key needed). To use a real LLM, enter a key — it will route via ${byokRouter || "the proxy"}.`;
++      hintEl.textContent = keylessUrl && normalizedRouter(routerEl.value.trim()) === normalizedRouter(keylessUrl)
++        ? `Free assistant (no key needed, limited each month). To lift the limit, enter your own key — it will route via ${byokRouter || "the proxy"}.`
++        : `Mock router (no key needed). To use a real LLM, enter a key — it will route via ${byokRouter || "the proxy"}.`;
+     } else {
+       hintEl.className = "ns-hint";
+       const viaThisSite = !staticMode && !!byokRouter
+@@ -1195,7 +1214,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   const lacksModel = (requireActiveKey, router, key, model) => {
+     // A send uses the applied setup.
+     if (requireActiveKey) {
+-      if (engine.mockLLM) return false;
++      if (engine.mockLLM || engine.keylessLLM) return false;
+       if (engine.modelOverride) return isPlaceholderModel(engine.modelOverride);
+       return !everyAgentHasModel;
+     }
+@@ -1225,7 +1244,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     const key = keyEl.value.trim();
+     const model = normalizeModelName(modelEl.value);
+     modelEl.value = model;
+-    if (requireActiveKey && !engine.mockLLM && (!engine.byokKey || engine.byokKey === "demo")) {
++    if (requireActiveKey && !engine.mockLLM && !engine.keylessLLM && (!engine.byokKey || engine.byokKey === "demo")) {
+       const message = key
+         ? "Your API key is ready. Select Save and start before sending a request."
+         : setupMessage;

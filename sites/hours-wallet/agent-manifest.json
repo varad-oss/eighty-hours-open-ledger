@@ -1,0 +1,124 @@
+{
+  "brand": "Hours Wallet Assistant",
+  "networks": [
+    {
+      "name": "hours_wallet",
+      "front_man": "navigator",
+      "hocon": "./hours_wallet.network.json",
+      "description": "Ask Hours Wallet to explain your notice, the state's rules and each statement card. The page's own code checks and counts; the assistant only explains.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does my notice say I have to do?",
+        "Why did one card turn red?",
+        "How many hours do I have verified?",
+        "Do I need to do anything if I have an exemption?",
+        "Can you tell me if I will be approved?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://ohl-wallet-proxy.example.workers.dev/v1",
+    "mock": false,
+    "keyless": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8081",
+    "http://127.0.0.1:8082",
+    "http://127.0.0.1:8083",
+    "http://127.0.0.1:8086",
+    "https://juniper-coverage.pages.dev",
+    "https://tri-river-food.pages.dev",
+    "https://riverbend-health.pages.dev",
+    "https://juniper-state.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only the state, the pantries and the clinic in allowed_peers, on this device. Before hosting, replace the local origins with the https ones in hours_wallet.hocon's tools and link_labels, rebuild, and set llm_router.base_url to the deployed wallet proxy."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hours_wallet",
+    "front_man": "navigator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6a5a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hours_wallet",
+        "front_man": "navigator",
+        "aliases": [
+          "hours_wallet",
+          "navigator",
+          "wallet"
+        ],
+        "url": "hours_wallet"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "vault_read",
+      "vault_write",
+      "parse_notice",
+      "fetch_state_records",
+      "request_attestation",
+      "verify_all",
+      "evaluate_rules",
+      "render_form",
+      "submit_verification"
+    ]
+  },
+  "rules": {
+    "medicaid": {
+      "path": "./rules/medicaid-ce.json",
+      "program": "medicaid",
+      "version": "2026-11-19",
+      "status": "published",
+      "bundle_hash": "052df95394892584dcf7f8d85c32c4a8f9a172332eed291ab91e006b03882947",
+      "integrity": "sha256-U7Rr1SybO4mwn7L40LKRDPP22dXouKlbd4u512C4Ex0="
+    },
+    "snap": {
+      "path": "./rules/snap-abawd.json",
+      "program": "snap",
+      "version": "2026-11-19",
+      "status": "stub",
+      "bundle_hash": "b8927490a930ffac717f29af70493dec04533a706c661e470b156d3ec9bf9cb9",
+      "integrity": "sha256-PiIkYqFk1J60Rw/P7CW44L0s1eWrH/6Gp/NCsTVmUFU="
+    }
+  },
+  "form": {
+    "path": "./forms/community-engagement-report.html",
+    "integrity": "sha256-Es60HdrTgAOpk4PnjljfTw8aSFXBv1bgyhLNUfk8a00="
+  },
+  "trust": {
+    "anchors": {
+      "local": "./trust/anchors.local.json",
+      "hosted": "./trust/anchors.hosted.json"
+    },
+    "verify_page": "./verify.html"
+  }
+}
