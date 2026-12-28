@@ -537,3 +537,28 @@ test("c and d: the hints point above, the chat texts are true (the free assistan
   }
   await context.close();
 });
+
+test("a tap before the page's script has loaded is not lost: the first buttons switch on when they work", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: VIEWPORTS.phone });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(NOW);
+  /** @type {() => void} */
+  let release = () => {};
+  const held = new Promise((resolve) => {
+    release = () => resolve(undefined);
+  });
+  await page.route("**/ui/app.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(PAGE, { waitUntil: "commit" });
+  const sample = page.locator("#notice-sample");
+  await expect(sample).toBeVisible();
+  for (const button of await page.locator("#step-notice button, .lang-btn").all()) {
+    await expect(button).toBeDisabled();
+  }
+  release();
+  await sample.click();
+  await expect(page.locator("#step-state")).toBeVisible();
+  await context.close();
+});

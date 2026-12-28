@@ -1173,6 +1173,11 @@ function wire() {
     location.reload();
   });
   S.events.addEventListener("inference-error", (event) => showInference(/** @type {CustomEvent} */ (event).detail));
+  // The page's first buttons start switched off, so a tap before this point is not lost without a word.
+  for (const button of document.querySelectorAll("button[data-starting]")) {
+    /** @type {HTMLButtonElement} */ (button).disabled = false;
+    button.removeAttribute("data-starting");
+  }
 }
 
 try {
