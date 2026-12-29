@@ -51,11 +51,15 @@ test("the ribbon is drawn, a hand turns it, and the phone follows the steps", as
   await page.goto(HOME);
   await expect(page.locator("#pause")).toBeVisible();
   await page.locator("#pause").click();
-  // Long enough for the ribbon to be drawn in and come to rest.
-  await page.waitForTimeout(6000);
   const picture = { clip: { x: 760, y: 120, width: 480, height: 640 } };
-  const still = await page.screenshot(picture);
-  expect((await page.screenshot(picture)).equals(still)).toBe(true);
+  // Once paused it comes to rest: two pictures half a second apart are the same. A slow machine takes longer to get there.
+  let still = await page.screenshot(picture);
+  await expect(async () => {
+    const before = still;
+    await page.waitForTimeout(500);
+    still = await page.screenshot(picture);
+    expect(still.equals(before)).toBe(true);
+  }).toPass({ timeout: 20_000 });
   await page.mouse.move(900, 450);
   await page.mouse.down();
   await expect(page.locator("#threads")).toHaveClass("is-held");
