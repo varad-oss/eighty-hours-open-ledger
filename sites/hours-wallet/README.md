@@ -5,6 +5,9 @@ state's (simulated) records service what it knows, collects signed hours stateme
 fictional clinic, checks each in code on the device, applies the published rules, and fills in the state's own form with
 one QR code per statement. Everyone and everything here is made up. It is not an official government service.
 
+The home page (`index.html`) loads the same assistant once the visitor comes near it (`ui/home-chat.js`). It shares the wallet's
+storage, but forms and codes are only handled in the wallet itself, and the assistant is told to send people there.
+
 **The AI explains. Code decides.** Every step works with buttons alone. The optional assistant (chat) can only explain, and
 the tools it can call return short verdict lines, never a signed statement, salt, member secret, code or the
 verifier's own text. What the member types in the chat, and those short results, do leave the device: they go to the page's free AI server

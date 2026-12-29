@@ -104,7 +104,7 @@ test("every assistant but the counterfeit's offers the free route with no key, a
   assert.deepEqual(hub.llm_router, { base_url: OWN_ROUTE["helping-hands-hub"], mock: false, byok_router: OWN_ROUTE["helping-hands-hub"] });
   for (const name of FREE) {
     const manifest = JSON.parse(await read(name, "agent-manifest.json"));
-    assert.deepEqual(manifest.llm_router, { base_url: PROXY, mock: false, keyless: true, byok_router: OWN_ROUTE[/** @type {keyof typeof OWN_ROUTE} */ (name)] }, name);
+    assert.deepEqual(manifest.llm_router, { base_url: PROXY, mock: false, keyless: true, publisher_funded: true, byok_router: OWN_ROUTE[/** @type {keyof typeof OWN_ROUTE} */ (name)] }, name);
   }
 });
 

@@ -54,5 +54,7 @@ if (i18n.lang !== "en") {
 }
 if (document.getElementById("stage")) {
   const { startHome } = await import("./home.js");
-  again = startHome(i18n);
+  const { startChat } = await import("./home-chat.js");
+  const parts = [startHome(i18n), startChat(i18n)];
+  again = () => parts.forEach((part) => part());
 }

@@ -68,6 +68,8 @@ test("agentTools lists exactly the registered actions, with the effects the desi
     render_form: "read",
     submit_verification: "irreversible",
   });
+  // What the published file says about each action's effect is what the page's code enforces.
+  assert.deepEqual(manifest.actions.effects, { irreversible: Object.keys(effects).filter((name) => effects[name] === "irreversible") });
   for (const entry of entries) {
     assert.equal(entry.inputSchema.additionalProperties, false, entry.name);
     assert.ok(!JSON.stringify([entry.description, entry.inputSchema]).includes("TODO"));
@@ -202,6 +204,21 @@ test("without a code on the page the action refuses and asks the member to type 
   const refused = await runAction(registry, "request_attestation", { origin: WORLD["tri-river"].origin, network: "northgate_pantry" });
   assert.equal(refused.result.ok, false);
   assert.match(refused.result.reason, /type their ID and code into the form on the page/);
+});
+
+test("on the home page, which has no form or code fields, a refusal says where to go and the form is not drawn", async () => {
+  const { session } = await freshSession();
+  session.showsForm = false;
+  let shown = 0;
+  session.events.addEventListener("show-form", () => (shown += 1));
+  const registry = await makeRegistry();
+  const form = await runAction(registry, "render_form", {});
+  assert.equal(form.result.ok, false);
+  assert.match(form.result.reason, /Open the wallet/);
+  assert.equal(shown, 0);
+  const rules = await runAction(registry, "evaluate_rules", {});
+  assert.equal(rules.result.ok, false);
+  assert.match(rules.result.reason, /Open the wallet/);
 });
 
 test("each refusal of the organization reaches the assistant in its own fixed words", async () => {

@@ -11,7 +11,7 @@
 // device (read). vault_write, fetch_state_records and request_attestation change the vault or contact
 // one named origin (write). submit_verification sends the state a receipt request and cannot be undone
 // (irreversible).
-import { getSession } from "./session.js";
+import { getSession, peekSession } from "./session.js";
 
 /** The fixed wording of each reason the wallet gives a refusal. */
 const REFUSALS = Object.freeze({
@@ -43,15 +43,21 @@ const REFUSALS = Object.freeze({
   needs_check: "The statements have changed and must be checked again.",
   notice_changed: "The notice changed while this was running, so nothing was kept.",
   changed: "Something changed while the form was being made. Try again.",
+  form_elsewhere: "The form is filled in on the wallet's Report page, not on this page. Tell the member to press Open the wallet.",
   form_not_visible: "The form is not showing on the page. Ask the member to fill it in first (render_form shows it).",
 });
+
+/** What the member does on the wallet's own pages, so on the home page the refusal says where. */
+const IN_THE_WALLET = Object.freeze(["needs_code", "needs_name", "needs_notice", "rules_changed"]);
 
 /**
  * @param {string | undefined} reason - A wallet reason code.
  * @returns {{ ok: false, reason: string }} A refusal with fixed words.
  */
 function refuse(reason) {
-  return { ok: false, reason: Object.hasOwn(REFUSALS, reason ?? "") ? REFUSALS[/** @type {keyof typeof REFUSALS} */ (reason)] : "That could not be done." };
+  const words = Object.hasOwn(REFUSALS, reason ?? "") ? REFUSALS[/** @type {keyof typeof REFUSALS} */ (reason)] : "That could not be done.";
+  const elsewhere = peekSession()?.showsForm === false && IN_THE_WALLET.includes(reason ?? "");
+  return { ok: false, reason: elsewhere ? `${words} That is done in the wallet, not on this page: tell the member to press Open the wallet.` : words };
 }
 
 /** The exemption categories the state's published rules name. Any other text from a statement is never repeated. */
@@ -320,6 +326,9 @@ class SiteActions {
   /** @returns {Promise<any>} The total and the number of codes. */
   static async renderForm() {
     const session = await getSession();
+    if (session.showsForm === false) {
+      return refuse("form_elsewhere");
+    }
     await session.wallet.verifyAll();
     session.flags.verified = true;
     const result = await session.wallet.renderForm();

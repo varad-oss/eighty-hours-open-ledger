@@ -54,6 +54,7 @@
     "base_url": "https://ohl-wallet-proxy.example.workers.dev/v1",
     "mock": false,
     "keyless": true,
+    "publisher_funded": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [

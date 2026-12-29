@@ -97,6 +97,9 @@ on; and a server that cannot be reached names its host. The settings panel, the 
 know the free assistant. The wallet's own strings (`chat.intro`, `chat.status.free`, `inference.unreachable`) say what
 is true.
 
+The upstream runtime has since gained the same idea under the name `llm_router.publisher_funded`. The sites publish both
+fields: `keyless` for this runtime, `publisher_funded` for other readers of the manifest, such as the challenge's own check.
+
 **Risk.** Medium. The free route sends the conversation to the page's proxy (`workers/wallet-proxy`), which sends it on to
 the model provider; the member should be told (the chat intro says it is free and limited each month). The wallet's proxy
 address is a placeholder until it is deployed. The model call itself has no client-side timeout (the proxy limits the

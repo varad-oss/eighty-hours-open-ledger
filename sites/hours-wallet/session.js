@@ -23,6 +23,7 @@ export const INFERENCE_ERRORS = Object.freeze(["prompt_too_large", "default_infe
  * @property {TypedCodes} typed - The IDs and coordinator codes the member typed on the page. In memory only, never saved.
  * @property {() => boolean} formVisible - True when the page is showing a form that is current for what the wallet holds.
  * @property {(detail: unknown) => void} showForm - Ask the page to show the form that was just made.
+ * @property {boolean} [showsForm] - False on a page that has no place for the state's form (the home page).
  * @property {BroadcastChannel | null} channel - Tells other tabs of this site about changes and deletion.
  */
 

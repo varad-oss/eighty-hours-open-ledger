@@ -232,7 +232,7 @@
   "consent.vault.saves.notice_unread": "The text of your notice ({count} characters). The page's fixed rules could not find in it: {missing}.",
   "dialog.refuse.changed": "Nothing was sent. Your notice or statements changed while the question was open. Ask again to see what would be sent now.",
   "chat.intro": "What you type, and the short results it reads from this page (such as your hours, income on file or an exemption), go to this page's free AI server and on to a model provider, or to your own provider if you add a key. Do not type a code or your whole notice. The page does not give it your signed statements, codes or secret.",
-  "chat.greeting": "I can explain your notice, the state's rules, and each card on this page. I cannot decide anything: the page's own code checks the statements and counts the hours. The page does not give me your signed statements, codes or secret, only short results such as \"Northgate: 52 hours verified, counts\". What you type here goes to an AI server, so do not type a code or your whole notice.",
+  "chat.greeting": "I can explain your notice, the state's rules, and each statement. I cannot decide anything: the page's own code checks the statements and counts the hours. The page does not give me your signed statements, codes or secret, only short results such as \"Northgate: 52 hours verified, counts\". What you type here goes to an AI server, so do not type a code or your whole notice.",
   "chat.status": "Connecting the assistant. If this stays, it could not load. Everything else in the wallet still works.",
   "inference.title": "The free assistant could not answer",
   "inference.prompt_too_large": "That conversation became too long for the free assistant. Start a new chat, or add your own AI key in the settings below to remove this limit.",
@@ -701,7 +701,7 @@
   "pub.case.go": "See the caseworker's desk",
   "pub.case.forge": "Try a forged statement",
   "pub.ai.h": "The AI explains. Code decides.",
-  "pub.ai.p1": "Code reads the notice, checks the signatures and adds the hours. An optional assistant answers questions and, with your yes, asks a pantry's own assistant whether your month is ready.",
+  "pub.ai.p1": "Code reads the notice, checks the signatures and adds the hours. The assistant explains, and with your yes it asks a pantry's own assistant whether your month is ready.",
   "pub.ai.go": "See what this site sends",
   "pub.org.h": "The other side of the desk",
   "pub.org.pantry": "Pantries and volunteer programs",
@@ -780,5 +780,10 @@
   "pub.try.p": "The ribbon has 80 threads, one for each hour the rule asks for. A pantry signed for the 52 blue ones. Try another number.",
   "pub.try.group": "Hours the pantry signed",
   "pub.pause": "Pause the movement",
-  "pub.play": "Start the movement"
+  "pub.play": "Start the movement",
+  "pub.ai.sent": "What you type goes to a free AI server, or to your own provider if you add a key. Do not type private details.",
+  "pub.ask.1": "What does the 80-hour rule ask for?",
+  "pub.ask.2": "Can my form be checked without a phone call?",
+  "pub.ask.3": "Is October 2026 ready at Northgate pantry?",
+  "chat.messages": "Conversation"
 }

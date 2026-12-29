@@ -5,7 +5,7 @@
   "lang.en": "English",
   "lang.es": "Español",
   "fiction.title": "Todo lo que aparece aquí es inventado.",
-  "fiction.body": "El Estado de Juniper, sus oficinas, las despensas, la clínica y María son ficticios. Esto es una demostración, no un servicio oficial del gobierno, y no puede decidir la cobertura de nadie.",
+  "fiction.body": "El Estado de Juniper, sus oficinas, los comedores, la clínica y María son ficticios. Esto es una demostración, no un servicio oficial del gobierno, y no puede decidir la cobertura de nadie.",
   "brand": "Cartera de Horas",
   "hero.title.start": "¿Recibió un aviso sobre 80 horas al mes?",
   "hero.title.notice": "Muestre 80 horas en {month}",
@@ -232,7 +232,7 @@
   "consent.vault.saves.notice_unread": "El texto de su aviso ({count} caracteres). Las reglas fijas de la página no encontraron en él: {missing}.",
   "dialog.refuse.changed": "No se envió nada. Su aviso o sus constancias cambiaron mientras la pregunta estaba abierta. Pregunte de nuevo para ver lo que se enviaría ahora.",
   "chat.intro": "Lo que usted escribe y los resultados cortos que lee de esta página (como sus horas, el ingreso registrado o una exención) van al servidor de IA gratuito de esta página y luego al proveedor del modelo, o a su propio proveedor si agrega una clave. No escriba un código ni su aviso completo. La página no le da sus constancias firmadas, códigos ni secreto.",
-  "chat.greeting": "Puedo explicarle su aviso, las reglas del estado y cada tarjeta de esta página. No puedo decidir nada: el código de la página comprueba las constancias y cuenta las horas. La página no me entrega sus constancias firmadas, sus códigos ni su secreto, solo resultados breves como \"Northgate: 52 horas verificadas, cuenta\". Lo que escriba aquí va a un servidor de IA, así que no escriba un código ni su aviso completo.",
+  "chat.greeting": "Puedo explicarle su aviso, las reglas del estado y cada constancia. No puedo decidir nada: el código de la página comprueba las constancias y cuenta las horas. La página no me entrega sus constancias firmadas, sus códigos ni su secreto, solo resultados breves como \"Northgate: 52 horas verificadas, cuenta\". Lo que escriba aquí va a un servidor de IA, así que no escriba un código ni su aviso completo.",
   "chat.status": "Conectando el asistente. Si este mensaje no cambia, no se pudo cargar. Todo lo demás en la cartera sigue funcionando.",
   "inference.title": "El asistente gratuito no pudo responder",
   "inference.prompt_too_large": "Esa conversación se hizo demasiado larga para el asistente gratuito. Empiece un chat nuevo o agregue su propia clave de IA en la configuración de abajo para quitar este límite.",
@@ -753,7 +753,7 @@
   "pub.case.go": "Ver el escritorio del trabajador del caso",
   "pub.case.forge": "Probar una constancia falsa",
   "pub.ai.h": "La IA explica. El código decide.",
-  "pub.ai.p1": "El código lee el aviso, revisa las firmas y suma las horas. Un asistente opcional responde preguntas y, si usted dice que sí, pregunta al asistente de la despensa si su mes está listo.",
+  "pub.ai.p1": "El código lee el aviso, revisa las firmas y suma las horas. El asistente explica y, si usted dice que sí, pregunta al asistente de un comedor si su mes está listo.",
   "pub.ai.go": "Ver qué envía este sitio",
   "pub.org.h": "El otro lado del escritorio",
   "pub.org.pantry": "Comedores y programas de voluntariado",
@@ -832,5 +832,10 @@
   "pub.try.p": "La cinta tiene 80 hilos, uno por cada hora que pide la regla. Un comedor firmó los 52 azules. Pruebe otro número.",
   "pub.try.group": "Horas que firmó el comedor",
   "pub.pause": "Detener el movimiento",
-  "pub.play": "Reanudar el movimiento"
+  "pub.play": "Reanudar el movimiento",
+  "pub.ai.sent": "Lo que escriba va a un servidor de IA gratuito, o a su propio proveedor si agrega una clave. No escriba datos privados.",
+  "pub.ask.1": "¿Qué pide la regla de las 80 horas?",
+  "pub.ask.2": "¿Se puede revisar mi formulario sin una llamada?",
+  "pub.ask.3": "¿Está listo octubre de 2026 en el comedor Northgate?",
+  "chat.messages": "Conversación"
 }

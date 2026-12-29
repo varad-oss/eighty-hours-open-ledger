@@ -23,7 +23,7 @@ Every person, company, record and number here is invented. It is not a governmen
 
 **Built, tested and hosted:**
 
-- Six static sites in `sites/`: `hours-wallet` (the member), `juniper-coverage` (the state: rules, form, caseworker
+- Six static sites in `sites/`: `hours-wallet` (the member; its home page has the assistant), `juniper-coverage` (the state: rules, form, caseworker
   verification), `tri-river-food` (two pantries that issue hour statements), `riverbend-health` (a clinic that issues an
   exemption), `pca-vouchers` (an association that vouches for organizations) and `helping-hands-hub` (a labelled
   counterfeit, a test fixture that must be refused).
@@ -99,6 +99,10 @@ checking gets no verdict. The code is [`pantry-check.js`](sites/hours-wallet/pan
 [`wallet-pantry-ready.spec.mjs`](e2e/tests/wallet-pantry-ready.spec.mjs).
 
 A few questions to the real model on the live site are recorded in [`docs/evidence/live/`](docs/evidence/live/README.md).
+
+**The organizers' own check.** The home page passes the challenge repository's Stage 1 script, run against the live address:
+`node conformance/check_site.mjs https://ohl-hours-wallet.pages.dev/`. Its manifest names the free model route with the spec's
+`publisher_funded`, and lists the one action that cannot be undone under `actions.effects`.
 
 ### Fixes to the runtime, offered back
 

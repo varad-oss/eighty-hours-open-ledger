@@ -24,7 +24,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can explain your notice, the state's rules, and each card on this page. I cannot decide anything: the page's own code checks the statements and counts the hours. The page does not give me your signed statements, codes or secret, only short results such as \"Northgate: 52 hours verified, counts\". What you type here goes to an AI server, so do not type a code or your whole notice.";
+  static GREETING = "I can explain your notice, the state's rules, and each statement. I cannot decide anything: the page's own code checks the statements and counts the hours. The page does not give me your signed statements, codes or secret, only short results such as \"Northgate: 52 hours verified, counts\". What you type here goes to an AI server, so do not type a code or your whole notice.";
 
   /**
    * The confirmation dialog's English words for each action that asks first. They are the fallback: the page's

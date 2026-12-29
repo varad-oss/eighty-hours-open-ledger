@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 
 import { defineConfig, firefox, webkit } from "@playwright/test";
 
-const CHECKS = ["check-*.spec.mjs", "wallet-pantry-ready.spec.mjs", "home-motion.spec.mjs"];
+const CHECKS = ["check-*.spec.mjs", "wallet-pantry-ready.spec.mjs", "home-motion.spec.mjs", "home-assistant.spec.mjs"];
 const others = Object.entries({ firefox, webkit })
   .filter(([, type]) => existsSync(type.executablePath()))
   .map(([name]) => ({ name, testMatch: CHECKS, use: { browserName: /** @type {"firefox" | "webkit"} */ (name) } }));
