@@ -9,11 +9,17 @@ A dark, quiet page with one pale object on it: the signed statement. Nothing els
 - **Page** `#12141c`, surface `#1a1d28`, raised `#222637`, text `#f0f2f8` and `#a3aabd`. **Statement** `#e9edf8` with near-black text.
 - **One accent for each site**, so a visitor can tell whose page it is: member `#c9d6ff`, state `#dfe5f2`, pantry `#ffcbbd`, clinic `#b9ecd6`, the labelled counterfeit `#f1dfb0`.
 - **Status:** counted `#8fdcb4`, needs attention `#f1c886`, does not count `#ffa79d`; always with a word.
-- **Type:** Instrument Sans, self-hosted (SIL Open Font License). Large headings at a light weight. No capital-letter labels above headings.
+- **Type:** two self-hosted families (SIL Open Font License). Headings and large numbers: Bodoni Moda, whose thick and thin strokes come from engraving, as on a certificate. Everything a person has to read or press: Instrument Sans. No capital-letter labels above headings.
 - **Shape:** controls 10px, panels 16px, the statement 18px. Icons are Phosphor's.
 - **Signature:** the **seal**, a pattern drawn from the statement's own signature, the same for the member and the caseworker; and the **80-line sheet**, one line an hour, coloured by who signed.
 - **The seal is not a check.** It decorates a statement; the eight checks decide.
-- **Motion:** answers to what a person does, and nothing else. Off when reduced motion is asked for.
+- **Motion:** each movement shows something true about the product, and runs once or follows the hand. Only the ribbon drifts, and it can be paused. With reduced motion asked for, everything is in its final place at once.
+  - The **ribbon** fills the first screen of the home page: 80 threads, one for each hour the rule asks for, in the colours of who signed. The graphics chip computes it from a few numbers (`sites/hours-wallet/ui/threads.js`; no library, no model file). It can be held and turned, it turns with the page, and it has a pause button. It is the one thing that moves by itself.
+  - **Change the hours** and the browser checks the example's Ed25519 signature again. It fails, and the threads come apart.
+  - **A hundred sheets** stand for the 92 percent: 92 fall.
+  - The **phone** turns to the real screen of the step being read.
+  - In the wallet and at the desk: a statement's seal stands off the paper (`packages/design/seal3d.js`), hours stand up one line at a time, a new signature is stamped on, results are dealt in order.
+- **Not animated:** pages fading into each other. Chrome dropped the transition on this site's pages and raised a script error each time.
 - **Imagery:** real screenshots of the running product.
 - **Not used:** gradients, glass, glow, stock pictures, invented figures, emoji.
 

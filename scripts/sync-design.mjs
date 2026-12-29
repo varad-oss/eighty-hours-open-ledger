@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DESIGN_SITES = Object.freeze(["hours-wallet", "juniper-coverage", "tri-river-food", "riverbend-health", "pca-vouchers", "helping-hands-hub"]);
 
 /** The files each site gets. */
-export const DESIGN_FILES = Object.freeze(["open-ledger.css", "assistant.css", "office.css", "icons.svg", "seal.js", "fonts/sans.woff2", "fonts/sans-ext.woff2", "fonts/OFL.txt"]);
+export const DESIGN_FILES = Object.freeze(["open-ledger.css", "assistant.css", "office.css", "icons.svg", "seal.js", "seal3d.js", "fonts/display.woff2", "fonts/sans.woff2", "fonts/sans-ext.woff2", "fonts/OFL.txt"]);
 
 /** @returns {Promise<string[]>} The copied files that are missing or differ from their source. */
 export async function designDrift() {

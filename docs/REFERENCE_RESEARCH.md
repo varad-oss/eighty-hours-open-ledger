@@ -18,6 +18,15 @@ Pages were opened on 29 December 2026 unless noted. "Not inspected" means what i
 | [Federal Register, 3 June 2026](https://www.govinfo.gov/content/pkg/FR-2026-06-03/html/2026-11094.htm) | Primary source | 42 CFR 435.551 to 435.558 | Exclusions are checked first; half-time school counts by itself; 30 days to answer a noncompliance notice; no denial only because a document that does not exist was not produced | Product rules must follow it | Exemption check, deadline plan, reply letter | |
 | [Carbonless copy paper](https://en.wikipedia.org/wiki/Carbonless_copy_paper) | Visual source | Article | Multi-part forms in different colours, one per holder | One signed statement really is held by three parties | Tried as coloured slips and dropped: it read as an office form. The idea of one statement held by three parties stays | |
 
+### Motion and depth
+
+| Reference | What was looked at | Observed pattern | How it is adapted | What is not copied |
+|---|---|---|---|---|
+| [Aceternity UI](https://ui.aceternity.com/components), [3D card](https://ui.aceternity.com/components/3d-card-effect), [container scroll](https://ui.aceternity.com/components/container-scroll-animation) | Component list and two component pages | A card leans under the pointer with its parts at different heights; a screen stands up as it is scrolled in | The ribbon leans toward the pointer and can be held and turned; the caseworker's desk stands up | Beams, glows, moving gradients, React code |
+| [Codrops: Clipo's homepage](https://tympanus.net/codrops/2026/12/23/clipo/) | The article | The page sends a small recipe and the browser builds the shape, not a heavy 3D model | The ribbon is 80 threads computed on the graphics chip from one formula, in about 10 KB of code | Its scenes and rollers |
+| [Magic UI](https://magicui.design/docs/components) | Component list | Items arrive in order, as events do | Checks and results arrive in the order they matter | Confetti, shimmer, aurora |
+| [Awwwards, 3D](https://www.awwwards.com/websites/3d/), [GSAP Showcase](https://gsap.com/showcase/), [Three.js examples](https://threejs.org/examples/) | Listing pages only | One object carries the page | One object carries ours. A 3D library was not needed | Smooth-scroll takeover, custom pointers |
+
 Libraries named in the rules (Awwwards, Siteinspire, Mobbin, SaaSFrame, Refero, Page Flows) were opened. Their flow libraries sit behind accounts, so no private flow is claimed as inspected.
 
 ## What the research changed

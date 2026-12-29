@@ -1,6 +1,5 @@
 // The public pages' words, in the language the member chose in the wallet (or the browser's). Nothing else happens here.
 
-import { seal } from "../design/seal.js";
 import { I18n, loadDictionaries } from "../i18n.js";
 
 const KEY = "hours-wallet-lang";
@@ -13,6 +12,9 @@ const saved = (() => {
   }
 })();
 const i18n = new I18n(await loadDictionaries(), saved ?? (navigator.language?.toLowerCase().startsWith("es") ? "es" : "en"));
+
+/** Said again after the language changes; the home page sets it. */
+let again = () => {};
 
 /** Put the words on the page. */
 function apply() {
@@ -44,10 +46,13 @@ for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.quer
       // Storage is blocked: the choice lasts for this page.
     }
     apply();
+    again();
   });
 }
 if (i18n.lang !== "en") {
   apply();
 }
-// The example statement on the home page: its seal is drawn from an example signature.
-document.querySelector("[data-seal]")?.append(seal("example signature 7"));
+if (document.getElementById("stage")) {
+  const { startHome } = await import("./home.js");
+  again = startHome(i18n);
+}

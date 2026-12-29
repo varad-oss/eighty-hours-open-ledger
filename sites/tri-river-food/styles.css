@@ -3,7 +3,7 @@
 .sheet-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .sheet-cols > * > * + * { margin-top: var(--s4); }
 .sheet-cols textarea { font: 400 0.9375rem/1.6 var(--mono); min-height: 27rem; white-space: pre; overflow-x: auto; }
-.sheet-state { font-size: var(--t-h2); font-weight: 450; letter-spacing: -0.025em; line-height: 1.2; }
+.sheet-state { font-family: var(--display); font-size: var(--t-h2); font-weight: 400; letter-spacing: -0.025em; line-height: 1.2; }
 .fixes { list-style: none; padding: 0; display: grid; gap: var(--s3); }
 .fixes button { font: inherit; color: var(--action); background: none; border: 0; padding: var(--s2) 0; min-height: 44px; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; text-align: left; }
 .fixes span { display: block; color: var(--ink-soft); font-size: var(--t-small); }

@@ -1,6 +1,7 @@
 // The destinations that only draw: Today, one statement, the diary, the question check, the report's checklist, the letters
 // and the member's data. They read the wallet through `ctx` and change it only through the vault's own methods.
 
+import { liveSeal } from "../design/seal3d.js";
 import { makeBackup, MIN_PASSPHRASE, openBackup } from "../backup.js";
 import { calendarFile, localDay, timeLeft } from "../deadline.js";
 import { compare, hoursOf, makeNote, notesIn } from "../diary.js";
@@ -9,6 +10,34 @@ import { LETTERS, letterBlocked, writeLetter } from "../letters.js";
 import { clear, focusTo, h } from "./dom.js";
 import { DEMO } from "./model.js";
 import { go } from "./router.js";
+
+/** The live seal on the statement's page: one at a time, so that a redraw does not leave another behind. */
+let live = /** @type {import("../design/seal3d.js").LiveSeal | null} */ (null);
+
+/**
+ * Let the seal on a statement's own page stand off the paper and lean with the pointer.
+ *
+ * @param {HTMLElement} statement - The statement on the page.
+ * @param {string} signature - The signature its seal is drawn from, or "" when there is none.
+ */
+function liftSeal(statement, signature) {
+  live?.stop();
+  live = null;
+  const flat = statement.querySelector(".seal");
+  if (flat === null || signature === "") {
+    return;
+  }
+  const box = document.createElement("div");
+  box.className = "seal-box";
+  flat.replaceWith(box);
+  box.append(flat);
+  live = liveSeal(box, signature);
+  statement.addEventListener("pointermove", (event) => {
+    const area = statement.getBoundingClientRect();
+    live?.tilt(((event.clientY - area.top) / area.height - 0.5) * 0.9, ((event.clientX - area.left) / area.width - 0.5) * 1.1);
+  });
+  statement.addEventListener("pointerleave", () => live?.tilt(0, 0));
+}
 
 /**
  * @typedef {object} PageContext
@@ -171,7 +200,9 @@ export function createPages(ctx) {
     const r = ui.results.find((/** @type {any} */ x) => x.nonce === statementId);
     $("statement-h").textContent = r === undefined ? t("slip.missing") : t("statement.title");
     if (r !== undefined) {
-      body.append(ctx.card(r, { full: true }));
+      const statement = ctx.card(r, { full: true });
+      body.append(statement);
+      liftSeal(statement, r.seal);
     }
   }
 

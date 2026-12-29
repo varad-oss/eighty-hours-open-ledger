@@ -44,12 +44,12 @@
       </div>
       <div id="result" class="stack" hidden>
         <h2 id="state" class="sheet-state"></h2>
-        <ul id="fixes" class="fixes"></ul>
+        <ul id="fixes" class="fixes ticks-in"></ul>
         <p id="cut" class="msg" hidden>Only the first 2,000 lines were read. Do one month at a time.</p>
         <table id="people" class="stacks">
           <caption>Hours for the roster</caption>
           <thead><tr><th scope="col">Volunteer</th><th scope="col">Month</th><th scope="col">Shifts</th><th scope="col">For the roster</th></tr></thead>
-          <tbody id="people-rows"></tbody>
+          <tbody id="people-rows" class="ticks-in"></tbody>
         </table>
         <p class="quiet">A statement holds whole hours, so each month's total is rounded down once, at the end.</p>
         <div class="actions"><button id="copy" class="btn primary" type="button">Copy finished rows</button><span id="copied" role="status"></span></div>

@@ -57,7 +57,7 @@
 #agent-app .ns-consent-actions button { white-space: nowrap; }
 body > dialog { background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: var(--panel); font: 400 1rem/1.5 var(--sans); padding: var(--s5); }
 body > dialog::backdrop { background: rgb(8 9 14 / 0.7); }
-body > dialog h2 { margin: 0 0 var(--s3); font-size: var(--t-h3); font-weight: 600; }
+body > dialog h2 { margin: 0 0 var(--s3); font-family: var(--sans); font-size: var(--t-h3); font-weight: 600; }
 body > dialog button { margin-right: var(--s2); font: 550 1rem/1.2 var(--sans); min-height: 48px; padding: 0.7rem 1.3rem; border: 0; border-radius: var(--corner); background: var(--action); color: var(--on-action); cursor: pointer; }
 .assistant-review { max-width: 40rem; width: 85%; max-height: 85vh; overflow: auto; }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: var(--s1) var(--s4); margin: var(--s3) 0; }

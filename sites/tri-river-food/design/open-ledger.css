@@ -3,6 +3,9 @@
 
 @font-face { font-family: "Instrument Sans"; src: url("fonts/sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Instrument Sans"; src: url("fonts/sans-ext.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
+/* Headings and large numbers: a letter with thick and thin strokes, like the engraving on a certificate. Never for small text. */
+@font-face { font-family: "Bodoni Moda"; src: url("fonts/display.woff2") format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2212; }
+@font-face { font-family: "Display fallback"; src: local("Didot"), local("Bodoni 72"), local("Georgia"); size-adjust: 98%; }
 
 :root {
   color-scheme: dark;
@@ -32,14 +35,15 @@
   --engrave: #3a4c94;
   /* type */
   --sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Bodoni Moda", "Display fallback", Georgia, serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
   --t-small: 0.9375rem;
   --t-body: 1.0625rem;
   --t-lead: 1.25rem;
   --t-h3: 1.1875rem;
-  --t-h2: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem);
-  --t-h1: clamp(2.125rem, 1.7rem + 1.8vw, 3rem);
-  --t-hero: clamp(2.75rem, 1.7rem + 4.4vw, 5rem);
+  --t-h2: clamp(1.625rem, 1.45rem + 0.7vw, 2.0625rem);
+  --t-h1: clamp(2.375rem, 1.8rem + 2.4vw, 3.625rem);
+  --t-hero: clamp(3.25rem, 1.6rem + 6.6vw, 8rem);
   /* space, in steps of 4 */
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 5rem; --s9: 8rem;
   --gutter: clamp(1.25rem, 5vw, 4rem);
@@ -60,8 +64,11 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; background: var(--page); }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--t-body)/1.55 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
-h1 { font-size: var(--t-h1); font-weight: 450; letter-spacing: -0.035em; line-height: 1.08; }
-h2 { font-size: var(--t-h2); font-weight: 450; letter-spacing: -0.025em; line-height: 1.2; }
+h1, h2, .figure { font-family: var(--display); font-optical-sizing: auto; font-weight: 400; }
+h1 { font-size: var(--t-h1); letter-spacing: -0.025em; line-height: 1.06; }
+h2 { font-size: var(--t-h2); letter-spacing: -0.015em; line-height: 1.16; }
+/* thin strokes vanish on a small screen: there the letter is a little heavier */
+@media (max-width: 40em) { h1, h2 { font-weight: 480; } }
 h3, h4 { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
 p, ul, ol, dl, table, blockquote { margin: 0; }
 p, li, dd { max-width: var(--text); text-wrap: pretty; }
@@ -69,6 +76,8 @@ strong { font-weight: 600; }
 a { color: var(--action); text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 0.22em; text-decoration-thickness: 1px; transition: text-decoration-color var(--quick), color var(--quick); }
 a:hover { color: var(--action-hover); text-decoration-color: currentColor; }
 code { font: 500 0.88em/1.5 var(--mono); overflow-wrap: anywhere; }
+/* things that lean out of the page while they move must not make it scroll sideways */
+main { overflow-x: clip; }
 [hidden] { display: none !important; }
 /* A date or time field holds its focus inside itself. */
 :focus-visible, input:is([type="date"], [type="time"]):focus-within { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
@@ -146,9 +155,9 @@ thead th { border-top: 0; color: var(--ink-soft); font-weight: 500; font-size: v
 .cert { position: relative; background: var(--pale); color: var(--on-pale); border-radius: 18px; padding: clamp(1.25rem, 3.4vw, 2.5rem); overflow: hidden; --ink: var(--on-pale); --ink-soft: var(--on-pale-soft); --rule: #c5ccdf; --rule-strong: #6d7591; --action: #2f408a; --action-hover: #1d2b66; --focus: #2f408a; --surface: #f6f8fd; --raised: #dce3f4; --ok: #14603f; --warn: #704600; --bad: #9c1f16; }
 .cert .seal { color: var(--engrave); }
 .cert-by { color: var(--on-pale-soft); font-size: var(--t-small); }
-.cert-org { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
-.cert-hours { font-size: clamp(5rem, 3.4rem + 5.2vw, 8.5rem); font-weight: 450; letter-spacing: -0.055em; line-height: 0.9; }
-.cert-hours small { font-size: 0.24em; letter-spacing: -0.01em; margin-left: 0.5em; font-weight: 450; }
+.cert-org { font-family: var(--sans); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.cert-hours { font-family: var(--display); font-size: clamp(5rem, 3.4rem + 5.2vw, 8.5rem); font-weight: 400; letter-spacing: -0.055em; line-height: 0.9; }
+.cert-hours small { font-family: var(--sans); font-size: 0.24em; letter-spacing: -0.01em; margin-left: 0.5em; font-weight: 450; }
 .cert-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--s4) var(--s5); border-top: 1px solid var(--rule); padding-top: var(--s4); }
 .cert-facts dt { color: var(--on-pale-soft); font-size: 0.875rem; }
 .cert-facts dd { margin: 0; font-weight: 550; }
@@ -164,9 +173,25 @@ thead th { border-top: 0; color: var(--ink-soft); font-weight: 500; font-size: v
 .sheet-key li { display: flex; gap: var(--s2); align-items: center; }
 .sheet-key i { width: 0.7rem; height: 0.7rem; border-radius: 2px; flex: none; }
 
+/* Motion shows what changed: a signature, an hour, a result. It is short, runs once, and is off when asked for. */
 @media (prefers-reduced-motion: no-preference) {
-  .sheet.fills i:is(.a, .b, .c) { animation: fill 320ms both cubic-bezier(0.2, 0.7, 0.2, 1); animation-delay: calc(var(--n) * 8ms); transform-origin: bottom; }
-  @keyframes fill { from { transform: scaleY(0.15); opacity: 0.2; } }
+  /* each hour stands up from the page */
+  .sheet.fills { perspective: 500px; }
+  .sheet.fills i:is(.a, .b, .c) { animation: stand 420ms both cubic-bezier(0.2, 0.7, 0.2, 1.15); animation-delay: calc(var(--n) * 9ms); transform-origin: bottom; }
+  @keyframes stand { from { transform: rotateX(-88deg); opacity: 0.3; } }
+  /* a new signature is pressed on like a stamp */
+  .stamped .seal { animation: stamp 520ms 160ms both cubic-bezier(0.3, 0, 0.2, 1); }
+  @keyframes stamp { from { transform: perspective(700px) translateZ(260px) rotate(-38deg); opacity: 0; } 62% { transform: perspective(700px) translateZ(-22px) rotate(2deg); opacity: 1; } }
+  /* results are dealt onto the desk in order */
+  .dealt > * { animation: deal 420ms both cubic-bezier(0.16, 1, 0.3, 1); }
+  .dealt > :nth-child(2) { animation-delay: 90ms; }
+  .dealt > :nth-child(n + 3) { animation-delay: 180ms; }
+  @keyframes deal { from { transform: perspective(1200px) translateY(1.5rem) rotateX(-16deg); opacity: 0; } }
+  /* the checks tick off one after another, all within half a second */
+  .ticks-in > * { animation: tick 260ms both cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ticks-in > :nth-child(2) { animation-delay: 45ms; } .ticks-in > :nth-child(3) { animation-delay: 90ms; } .ticks-in > :nth-child(4) { animation-delay: 135ms; }
+  .ticks-in > :nth-child(5) { animation-delay: 180ms; } .ticks-in > :nth-child(6) { animation-delay: 225ms; } .ticks-in > :nth-child(n + 7) { animation-delay: 270ms; }
+  @keyframes tick { from { transform: translateX(-0.75rem); opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {

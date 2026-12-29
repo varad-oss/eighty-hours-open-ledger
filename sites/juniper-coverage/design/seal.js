@@ -21,6 +21,25 @@ function numbers(text) {
 }
 
 /**
+ * What a signature's seal looks like, as a few numbers.
+ *
+ * @param {string} signature - The signature.
+ * @returns {{ petals: number, ripple: number, depth: number, fine: number, turn: number, start: number }} The shape.
+ */
+export function sealShape(signature) {
+  const b = numbers(signature);
+  const petals = 5 + (b[0] % 7);
+  return {
+    petals,
+    ripple: petals * 2 + 1 + (b[1] % 7),
+    depth: 0.13 + (b[2] / 255) * 0.13,
+    fine: 0.03 + (b[3] / 255) * 0.06,
+    turn: 0.3 + (b[4] / 255) * 0.4,
+    start: (b[5] / 255) * Math.PI,
+  };
+}
+
+/**
  * The lines of a signature's seal, as SVG path data on a 500 by 500 board.
  *
  * @param {string} signature - The signature.
@@ -28,13 +47,7 @@ function numbers(text) {
  * @returns {string[]} One closed path for each line.
  */
 export function sealPaths(signature, lines = 34) {
-  const b = numbers(signature);
-  const petals = 5 + (b[0] % 7);
-  const ripple = petals * 2 + 1 + (b[1] % 7);
-  const depth = 0.13 + (b[2] / 255) * 0.13;
-  const fine = 0.03 + (b[3] / 255) * 0.06;
-  const turn = 0.3 + (b[4] / 255) * 0.4;
-  const start = (b[5] / 255) * Math.PI;
+  const { petals, ripple, depth, fine, turn, start } = sealShape(signature);
   return Array.from({ length: lines }, (_, k) => {
     const phase = (k / lines) * Math.PI * 2;
     const base = 1 + depth + fine;

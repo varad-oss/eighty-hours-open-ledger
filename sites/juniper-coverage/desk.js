@@ -50,7 +50,7 @@ function problem(text, field) {
 
 /** @param {import("./desk-core.js").DeskItem} item @returns {HTMLElement} One statement's card. */
 function card(item) {
-  const box = el("li", `result ${item.ok ? "cert" : "panel"}`);
+  const box = el("li", `result ${item.ok ? "cert stamped" : "panel"}`);
   box.dataset.state = item.view?.state ?? "error";
   if (item.result.state !== "checked" || item.view === null) {
     box.append(el("h3", undefined, "A code that could not be checked"), el("p", "result-line", item.result.state === "error" ? item.result.message : ""));
@@ -68,7 +68,7 @@ function card(item) {
   if (item.signed) top.append(seal(String(item.result.bundle.sig), { small: true }));
   const line = el("p", "result-line", item.ok ? "Counts. Every check passed." : item.view.headline);
   const details = document.createElement("details");
-  const checks = el("ol", "checks");
+  const checks = el("ol", "checks ticks-in");
   const list = el("dl");
   const claim = el("div", "claim");
   claim.append(list);

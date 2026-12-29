@@ -1,7 +1,7 @@
 /* Juniper Coverage Office (fictional): only what is this site's own. The look is in design/. */
 
 /* ---- one statement's checks (verify and desk) ---- */
-.headline { font-size: var(--t-h2); font-weight: 450; letter-spacing: -0.025em; line-height: 1.25; max-width: 40rem; }
+.headline { font-family: var(--display); font-size: var(--t-h2); font-weight: 400; letter-spacing: -0.025em; line-height: 1.25; max-width: 40rem; }
 .summary .body, .drill .summary { background: var(--surface); border-radius: var(--panel); padding: clamp(1.25rem, 3vw, 1.75rem); }
 .summary[data-state="pass"] .headline { color: var(--ok); }
 .summary:is([data-state="fail"], [data-state="error"]) .headline { color: var(--bad); }
@@ -37,7 +37,7 @@
 .codes li { display: flex; align-items: center; gap: var(--s1); }
 #desk-result { padding: var(--s8) 0 var(--s6); }
 #desk-result > * + * { margin-top: var(--s5); }
-#desk-result h2 { font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem); letter-spacing: -0.035em; line-height: 1.08; }
+#desk-result h2 { font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem); letter-spacing: -0.02em; line-height: 1.08; }
 #desk-result h2:focus { outline: none; }
 .results { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 1.25rem; align-items: start; }
 .results > li { max-width: none; }
@@ -45,8 +45,8 @@
 .result-top { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: var(--s4); align-items: center; }
 .result.panel .seal { color: var(--rule-strong); }
 .result.cert .checks li[data-ok="true"] .mark { color: var(--ok); }
-.result-hours { font-size: 3.25rem; font-weight: 450; letter-spacing: -0.045em; line-height: 1; margin-top: var(--s5); }
-.result-hours small { font-size: 1.0625rem; letter-spacing: 0; margin-left: 0.4em; color: var(--ink-soft); }
+.result-hours { font-family: var(--display); font-size: 3.5rem; font-weight: 400; letter-spacing: -0.045em; line-height: 1; margin-top: var(--s5); }
+.result-hours small { font-family: var(--sans); font-size: 1.0625rem; letter-spacing: 0; margin-left: 0.4em; color: var(--ink-soft); }
 .result-line { font-weight: 550; }
 .result[data-state="pass"] .result-line { color: var(--ok); }
 .result .result-line { max-width: 30rem; }
@@ -81,3 +81,10 @@
   .claim dl { grid-template-columns: 1fr; gap: 0; }
   .claim dd { margin-bottom: var(--s3); }
 }
+
+/* the home page: the rule's 80 hours, one line for each */
+.eighty { margin-top: var(--s7); max-width: 40rem; }
+/* the lines stand up in order: tens and units give each one its place, since this page may not carry inline styles */
+.eighty i { --n: calc(var(--tens, 0) + var(--units, 0)); }
+.eighty i:nth-child(n + 11) { --tens: 10; } .eighty i:nth-child(n + 21) { --tens: 20; } .eighty i:nth-child(n + 31) { --tens: 30; } .eighty i:nth-child(n + 41) { --tens: 40; } .eighty i:nth-child(n + 51) { --tens: 50; } .eighty i:nth-child(n + 61) { --tens: 60; } .eighty i:nth-child(n + 71) { --tens: 70; }
+.eighty i:nth-child(10n + 2) { --units: 1; } .eighty i:nth-child(10n + 3) { --units: 2; } .eighty i:nth-child(10n + 4) { --units: 3; } .eighty i:nth-child(10n + 5) { --units: 4; } .eighty i:nth-child(10n + 6) { --units: 5; } .eighty i:nth-child(10n + 7) { --units: 6; } .eighty i:nth-child(10n + 8) { --units: 7; } .eighty i:nth-child(10n + 9) { --units: 8; } .eighty i:nth-child(10n + 10) { --units: 9; }

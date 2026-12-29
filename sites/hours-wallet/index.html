@@ -9,12 +9,13 @@
   <meta name="description" content="Hours Wallet helps people on Medicaid show volunteer hours signed by the organizations themselves. A fictional demonstration.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#12141c">
+  <link rel="preload" href="design/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="design/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="design/open-ledger.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="ui/public.js"></script>
 </head>
-<body class="public">
+<body class="public home">
 <a class="skip" href="#main" data-i18n="pub.skip">Skip to the content</a>
 <div class="made-up" role="note"><p data-i18n="fiction.short">A fictional demonstration. It cannot decide anyone's coverage.</p></div>
 <header class="bar">
@@ -29,34 +30,45 @@
   </div>
 </header>
 <main id="main">
-  <section class="hero" aria-labelledby="top-h">
-    <h1 id="top-h" data-i18n="pub.h1">Proof of every hour you gave</h1>
-    <p class="lead" data-i18n="pub.lead">Get your volunteer hours signed by the places you helped, and put them on the state's form.</p>
-    <div class="actions"><a class="btn primary" href="app.html" data-i18n="pub.start">Start with your notice</a><a class="btn" href="app.html#/exemptions" data-i18n="pub.need">Do I need hours?</a></div>
-    <div class="cert hero-cert" role="img" aria-label="Example of a signed statement: Northgate Community Pantry signed 52 hours of community service in October 2026." data-i18n-label="pub.seal.alt">
-      <div class="hero-seal" data-seal></div>
-      <div><p class="cert-by" data-i18n="slip.by">Signed by</p><p class="cert-org">Northgate Community Pantry</p></div>
-      <p class="cert-hours">52<small data-i18n="slip.unit">hours</small></p>
-      <dl class="cert-facts"><div><dt data-i18n="slip.month">Dates</dt><dd data-i18n="pub.month">October 2026</dd></div><div><dt data-i18n="slip.kind">Activity</dt><dd data-i18n="pub.kind">Community service</dd></div><div><dt data-i18n="slip.contact">Confirmed by</dt><dd>Dana Whitcomb</dd></div></dl>
-    </div>
-  </section>
+  <div class="stage" id="stage">
+    <div class="stage-back"><div class="stage-view">
+      <canvas id="threads" aria-hidden="true"></canvas>
+      <button type="button" class="pause" id="pause" hidden aria-label="Pause the movement"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#pause"/></svg></button>
+    </div></div>
+    <section class="hero" aria-labelledby="top-h">
+      <h1 id="top-h" data-i18n="pub.h1">Proof of every hour you gave</h1>
+      <p class="lead" data-i18n="pub.lead">Get your volunteer hours signed by the places you helped, and put them on the state's form.</p>
+      <div class="actions"><a class="btn primary" href="app.html" data-i18n="pub.start">Start with your notice</a><a class="btn" href="app.html#/exemptions" data-i18n="pub.need">Do I need hours?</a></div>
+    </section>
+    <section class="try" id="try" aria-labelledby="try-h">
+      <h2 id="try-h" data-i18n="pub.try.h">Change one hour and it comes apart</h2>
+      <p class="lead" data-i18n="pub.try.p">The ribbon has 80 threads, one for each hour the rule asks for. A pantry signed for the 52 blue ones. Try another number.</p>
+      <div class="stepper" role="group" aria-label="Hours the pantry signed" data-i18n-label="pub.try.group">
+        <button type="button" id="try-less" disabled aria-label="One hour less" data-i18n-label="pub.try.less"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#minus"/></svg></button>
+        <output class="figure" id="try-hours" aria-live="off">52</output>
+        <button type="button" id="try-more" disabled aria-label="One hour more" data-i18n-label="pub.try.more"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#plus"/></svg></button>
+      </div>
+      <p class="try-result" id="try-result" role="status"></p>
+      <button type="button" class="btn" id="try-reset" hidden data-i18n="pub.try.reset">Put it back</button>
+    </section>
+  </div>
   <section class="wrap stakes" aria-labelledby="why-h">
     <h2 id="why-h" data-i18n="pub.why.h">In Nebraska, 92 percent of the people who lost coverage at renewal lost it over missing or late paperwork.</h2>
+    <div class="hundred" id="hundred" aria-hidden="true"></div>
+    <p class="quiet" data-i18n="pub.why.key">Each sheet is one of 100 people who lost coverage at renewal. The 92 that fall lost it over paperwork.</p>
     <p data-i18n="pub.why.p2">It was the first state to enforce the 80-hour rule. A pay stub proves a job. Volunteering often has only a paper sign-in sheet.</p>
     <p class="quiet"><a href="https://kffhealthnews.org/health-care-costs/medicaid-work-requirements-new-rules-coverage-dropped-nebraska-rollout/" data-i18n="pub.why.source">Source: KFF Health News, November 25, 2026</a></p>
   </section>
   <section class="wrap how" id="how" aria-labelledby="how-h">
-    <div>
-      <h2 id="how-h" data-i18n="pub.how.h">From the notice to the report</h2>
-      <ol class="path"><li><h3 data-i18n="pub.how.1.h">Read the notice</h3><p data-i18n="pub.how.1">The month, the reply date and your case number come out, with calendar reminders.</p></li><li><h3 data-i18n="pub.how.2.h">Check whether you need hours</h3><p data-i18n="pub.how.2">Thirteen questions from the federal rule. Many people do not need any.</p></li><li><h3 data-i18n="pub.how.3.h">Get your hours signed</h3><p data-i18n="pub.how.3">Ask each place once. Your device checks every signature.</p></li><li><h3 data-i18n="pub.how.4.h">Fill in the state's form</h3><p data-i18n="pub.how.4">Print it with a code for each statement, so a caseworker can check it.</p></li></ol>
-    </div>
-    <img class="shot-phone" src="img/today-en.png" data-img="img/today-{lang}.png" width="780" height="1560" loading="lazy" alt="The wallet on a phone: 84 hours signed for October, drawn as 80 lines, and the next step." data-i18n-alt="pub.shot.today">
+    <h2 id="how-h" data-i18n="pub.how.h">From the notice to the report</h2>
+    <ol class="path" id="path" aria-labelledby="how-h"><li><h3 data-i18n="pub.how.1.h">Read the notice</h3><p data-i18n="pub.how.1">The month, the reply date and your case number come out, with calendar reminders.</p></li><li><h3 data-i18n="pub.how.2.h">Check whether you need hours</h3><p data-i18n="pub.how.2">Thirteen questions from the federal rule. Many people do not need any.</p></li><li><h3 data-i18n="pub.how.3.h">Get your hours signed</h3><p data-i18n="pub.how.3">Ask each place once. Your device checks every signature.</p></li><li><h3 data-i18n="pub.how.4.h">Fill in the state's form</h3><p data-i18n="pub.how.4">Print it with a code for each statement, so a caseworker can check it.</p></li></ol>
+    <div class="phone-stand"><div class="phone" id="phone" data-step="0"><i></i><i></i><i></i><i></i><img class="is-now" src="img/notice-en.webp" data-img="img/notice-{lang}.webp" width="780" height="1560" loading="lazy" alt="The wallet on a phone: the month, the reply date and the case number, read from the notice." data-i18n-alt="pub.shot.notice"><img src="img/check-en.webp" data-img="img/check-{lang}.webp" width="780" height="1560" loading="lazy" alt="The wallet on a phone: one of the thirteen questions." data-i18n-alt="pub.shot.check"><img src="img/today-en.webp" data-img="img/today-{lang}.webp" width="780" height="1560" loading="lazy" alt="The wallet on a phone: 84 hours signed for October, drawn as 80 lines, and the next step." data-i18n-alt="pub.shot.today"><img src="img/report-en.webp" data-img="img/report-{lang}.webp" width="780" height="1560" loading="lazy" alt="The wallet on a phone: the state form, filled in." data-i18n-alt="pub.shot.report"></div></div>
   </section>
   <section class="wrap case" aria-labelledby="case-h">
     <h2 id="case-h" data-i18n="pub.case.h">A caseworker can check it without a phone call</h2>
     <p data-i18n="pub.case.p">One scan runs eight checks: who signed, whether anything changed, and whether the place could host that many hours. A forged statement fails, and the page says why.</p>
     <div class="actions"><a class="btn" href="http://127.0.0.1:8081/desk.html" data-i18n="pub.case.go">See the caseworker's desk</a><a class="btn quiet-btn" href="app.html#/statements" data-i18n="pub.case.forge">Try a forged statement</a></div>
-    <img class="shot-wide" src="img/desk.png" width="2200" height="1240" loading="lazy" alt="The caseworker's desk: two statements checked, each with its result, and the total." data-i18n-alt="pub.shot.desk">
+    <div class="rise"><img class="shot-wide" src="img/desk.webp" width="2200" height="1240" loading="lazy" alt="The caseworker's desk: two statements checked, each with its result, and the total." data-i18n-alt="pub.shot.desk"></div>
   </section>
   <section class="wrap ai" aria-labelledby="ai-h">
     <h2 id="ai-h" data-i18n="pub.ai.h">The AI explains. Code decides.</h2>

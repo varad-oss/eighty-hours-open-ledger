@@ -562,12 +562,20 @@ async function runReadiness(org) {
   announce($(`ready-out-${org.network}`)?.firstElementChild?.textContent ?? "");
 }
 
+/** The statements already shown once: only a new one is stamped. */
+const stamped = new Set();
+
 /** The statement cards. */
 function renderCards() {
   const list = clear($("cards"));
   $("gap-empty").hidden = ui.results.length > 0;
   for (const r of ui.results) {
-    list.append(card(r));
+    const item = card(r);
+    if (r.counted && !stamped.has(r.nonce)) {
+      stamped.add(r.nonce);
+      item.classList.add("stamped");
+    }
+    list.append(item);
   }
 }
 
@@ -627,7 +635,7 @@ function card(r, { full = false } = {}) {
   }
   const checks = h(
     "ul",
-    { class: "checks-list" },
+    { class: "checks-list ticks-in" },
     ...rows.map((row) => {
       const look = LOOKS[row.status];
       return h(
