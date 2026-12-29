@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ohl-wallet-proxy.example.workers.dev http://127.0.0.1:8081 http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8086 https://juniper-coverage.pages.dev https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://juniper-state.pages.dev https://hours-wallet.pages.dev https://api.otari.ai https://openrouter.ai; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ohl-wallet-proxy.example.workers.dev http://127.0.0.1:8081 http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8086 https://juniper-coverage.pages.dev https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://juniper-state.pages.dev https://hours-wallet.pages.dev https://api.otari.ai https://eu.api.otari.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com https://api.mistral.ai https://api.deepseek.com https://api.together.xyz https://api.x.ai https://router.huggingface.co http://localhost:11434 http://localhost:1234; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title data-i18n="pub.title">Hours Wallet: volunteer hours, signed (fictional demo)</title>
   <meta name="description" content="Hours Wallet helps people on Medicaid show volunteer hours signed by the organizations themselves. A fictional demonstration.">
   <meta name="color-scheme" content="dark">
@@ -18,7 +18,7 @@
 </head>
 <body class="public home">
 <a class="skip" href="#main" data-i18n="pub.skip">Skip to the content</a>
-<div class="made-up" role="note"><p data-i18n="fiction.short">A fictional demonstration. It cannot decide anyone's coverage.</p></div>
+<div class="made-up" role="note"><p data-i18n="fiction.short">A fictional demonstration. It cannot decide anyone's coverage.</p><nav class="as" aria-label="View as" data-i18n-label="as.label"><span data-i18n="as.label">View as</span><a href="app.html" data-i18n="as.maria">Volunteer</a><a href="http://127.0.0.1:8082/coordinators.html" data-i18n="as.charity">Charity</a><a href="http://127.0.0.1:8081/desk.html" data-i18n="as.officer">Caseworker</a></nav></div>
 <header class="bar">
   <div class="bar-in">
     <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#mark"/></svg><span data-i18n="brand">Hours Wallet</span></a>
@@ -38,7 +38,7 @@
     </div></div>
     <section class="hero" aria-labelledby="top-h">
       <h1 id="top-h" data-i18n="pub.h1">Proof of every hour you gave</h1>
-      <p class="lead" data-i18n="pub.lead">Get your volunteer hours signed by the places you helped, and put them on the state's form.</p>
+      <p class="lead" data-i18n="pub.lead">Medicaid asks many adults for 80 hours of work or service a month. This free site helps you prove yours.</p>
       <div class="actions"><a class="btn primary" href="app.html" data-i18n="pub.start">Start with your notice</a><a class="btn" href="app.html#/exemptions" data-i18n="pub.need">Do I need hours?</a></div>
     </section>
     <section class="try" id="try" aria-labelledby="try-h">

@@ -24,6 +24,7 @@ import { getDevKeys } from "./dev-keys.mjs";
 import { writeTrustAnchors } from "./make-trust-anchors.mjs";
 import { HOSTED_SITES, loadOrigins, signingOrigins } from "./origins.mjs";
 import { writeSite as writeVoucherSite } from "./sign-vouchers.mjs";
+import { STATE_COPY, writeStateCopy } from "./sync-state-copy.mjs";
 import { DEMO_CODES, WORLD } from "./world-config.mjs";
 
 /** @typedef {import("./origins.mjs").Origins} Origins */
@@ -185,6 +186,28 @@ function hostedManifest(body) {
 
 const HSTS = "Strict-Transport-Security: max-age=31536000; includeSubDomains";
 const SANDBOX_POLICY = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
+
+/**
+ * The AI services a visitor's own key may go to: those the settings panel offers (runtime/ui.js, API_KEY_PROVIDERS),
+ * a few more with the same API, and a model running on the visitor's own computer (Ollama's and LM Studio's ports).
+ * A page's policy names each one, so a script cannot send anything to an address that is not listed.
+ */
+export const MODEL_PROVIDERS = Object.freeze([
+  "https://api.otari.ai",
+  "https://eu.api.otari.ai",
+  "https://openrouter.ai",
+  "https://api.openai.com",
+  "https://api.anthropic.com",
+  "https://generativelanguage.googleapis.com",
+  "https://api.groq.com",
+  "https://api.mistral.ai",
+  "https://api.deepseek.com",
+  "https://api.together.xyz",
+  "https://api.x.ai",
+  "https://router.huggingface.co",
+  "http://localhost:11434",
+  "http://localhost:1234",
+]);
 const PUBLIC_FILE = /^(agent-manifest\.json|links\.json|agent-mcp\.json|[a-z_]+\.network\.json|[a-z_]+\.hocon)$/;
 const PUBLIC_FOLDERS = [".well-known", "rules", "forms", "trust", "vouchers"];
 
@@ -216,7 +239,7 @@ function policyFor(rel, html, manifest) {
   // A page with the assistant: it talks to this site's model server, the member's own provider and its named peers.
   const peers = manifest?.allowed_peers ?? [];
   const routers = [manifest?.llm_router?.base_url, manifest?.llm_router?.byok_router].filter(Boolean).map((url) => new URL(url).origin);
-  const connect = [...new Set(["'self'", ...routers, "https://openrouter.ai", ...peers])].join(" ");
+  const connect = [...new Set(["'self'", ...routers, ...MODEL_PROVIDERS, ...peers])].join(" ");
   const frames = [...new Set(["'self'", ...peers])].join(" ");
   // The runtime adds its own <style> element and runs its sandbox worker.
   return `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src ${connect}; worker-src 'self' blob:; frame-src ${frames}; ${end}`;
@@ -263,6 +286,9 @@ async function headersFor(dir) {
 async function copySite(name, repoRoot, outDir, rewrite) {
   const source = path.join(repoRoot, "sites", name);
   for (const rel of (await listFiles(source)).filter(isHosted)) {
+    if (name === "hours-wallet" && rel.startsWith(`${STATE_COPY}/`)) {
+      continue; // Made from the hosted state site, at the end of the build.
+    }
     const bytes = await readFile(path.join(source, rel));
     // Signed data is never edited: its addresses are the ones it was signed for.
     const signed = /(^|\/)(trust|vouchers)\/|^\.well-known\/attest-keys\.json$/.test(rel);
@@ -657,7 +683,9 @@ export async function forbidden(outDir, repoRoot = REPO_ROOT) {
   for (const file of await listFiles(outDir)) {
     const inSite = file.slice(file.indexOf("/") + 1);
     const allowed = new Set(VENDORED.test(inSite) && !file.startsWith("_") ? reviewed[inSite] : []);
-    for (const line of (await readFile(path.join(outDir, file), "utf8")).split("\n")) {
+    for (const written of (await readFile(path.join(outDir, file), "utf8")).split("\n")) {
+      // A policy may name a model running on the visitor's own computer: exactly MODEL_PROVIDERS' addresses, nowhere else.
+      const line = written.replace(/connect-src [^;]*/g, (sources) => sources.split(" ").filter((source) => !MODEL_PROVIDERS.includes(source)).join(" "));
       for (const match of line.matchAll(FORBIDDEN)) {
         const context = line.slice(Math.max(0, match.index - 40), match.index + match[0].length + 40);
         if (!allowed.has(context)) {
@@ -691,6 +719,7 @@ export async function build({ outDir = path.join(REPO_ROOT, "dist"), originsFile
     }
   }
   await signedData({ outDir, repoRoot, origins, keysDir });
+  await writeStateCopy(path.join(outDir, "juniper-coverage"), path.join(outDir, "hours-wallet"));
   await put(path.join(outDir, "hours-wallet", "examples", "counterfeit-statement.json"), await counterfeit({ repoRoot, origins, keysDir }));
   await workers({ outDir, repoRoot, origins, keysDir });
   for (const site of HOSTED_SITES) {

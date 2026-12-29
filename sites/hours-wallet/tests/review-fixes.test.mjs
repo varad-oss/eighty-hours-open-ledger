@@ -270,8 +270,10 @@ test("C10 the page's deadline_ms reaches the question: after it, the next partne
   engine.onConsent = async () => "allow";
   const notices = [];
   engine.onNotice = (n) => notices.push(n);
-  await engine.runTurn("go");
-  assert.match(toolMessages(model)[1].content, /deadline was reached/);
+  // The question ends at its deadline, in words the member can use, and nothing more is asked of anyone.
+  await assert.rejects(engine.runTurn("go"), /did not finish within/);
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  assert.equal(web.to(`${BYOK}/chat/completions`).length, 1);
 });
 
 test("C10 a REST toolbox request that never answers stops at the limit and says so", async () => {

@@ -26,9 +26,10 @@ async function makeSite({ declare = true, errors = [MISSING], repair = false } =
   const site = path.join(root, "riverbend-health");
   await cp(BASE_SITE, site, { recursive: true, filter: (source) => !source.includes(`${path.sep}node_modules`) });
   const hocon = (await readFile(path.join(BASE_SITE, "riverbend_health.hocon"), "utf8")).replace(
-    '"tools": ["exemption_clerk"]',
-    repair ? '"tools": ["exemption_clerk"]' : '"tools": ["exemption_clerk", "verification_desk"]',
+    /, "exemption_clerk"\]/,
+    repair ? '$&' : ', "exemption_clerk", "verification_desk"]',
   );
+  assert.equal(hocon.includes('"verification_desk"'), !repair);
   await writeFile(path.join(site, "broken_net.hocon"), hocon);
   const manifest = JSON.parse(await readFile(path.join(site, "agent-manifest.json"), "utf8"));
   manifest.networks.push({ ...manifest.networks[0], name: "broken_net", hocon: "./broken_net.network.json" });

@@ -106,19 +106,21 @@ A few questions to the real model on the live site are recorded in [`docs/eviden
 
 ### Fixes to the runtime, offered back
 
-Ten patches in [`patches/wallet/`](patches/wallet/README.md), each written so it can be offered upstream. No pull request
+Eight patches in [`patches/wallet/`](patches/wallet/README.md), each written so it can be offered upstream. No pull request
 has been opened yet.
 
-1. `0001`: every action that is not a read asks first and shows the destination; no answer means no.
-2. `0002`: partner and MCP requests time out, and an action with an unknown outcome is not sent again in that turn.
-3. `0003`: a page can set lower limits on calls, depth and time, and reaching one is shown.
-4. `0004`: a page can offer a free assistant with no key; the visitor's own key never goes to it.
-5. `0005`: time spent reading a consent card does not count against the question's deadline.
-6. `0006`: review fixes, among them consent by full origin, hidden characters shown, and partners that give answers only.
-7. `0007`: the chat no longer sends the runtime's demo token.
-8. `0008`: a partner's own code and REST tools are not run, and only the front agent gets the page's tools.
-9. `0009`: the page chooses the chat's `sly_data`, and the connection's daily limit is explained.
-10. `0010`: the shared daily allowance running out is explained.
+The runtime is the challenge repository's own, at commit `c108374` (28 December 2026).
+
+- `0001`: every action that is not a read asks first and shows the destination; no answer means no.
+- `0002`: partner and MCP requests time out, and an action with an unknown outcome is not sent again in that turn.
+- `0003`: a page can set lower limits on calls, depth and time, and reaching one is shown.
+- `0004`: a page can offer a free assistant with no key; the visitor's own key never goes to it.
+- `0006`: review fixes, among them consent by full origin, hidden characters shown, and partners that give answers only.
+- `0008`: a partner's own code and REST tools are not run in this page.
+- `0009`: the page chooses the chat's `sly_data`, and the connection's daily limit is explained.
+- `0010`: the shared daily allowance running out is explained.
+
+Two more, `0005` and `0007`, were dropped because the upstream runtime now does the same.
 
 ## The four judging criteria
 

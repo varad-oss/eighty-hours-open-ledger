@@ -18,7 +18,9 @@ The agentified site is a copy of the original site with these additions:
   agent-mcp.json              generated from the manifest; do not edit by hand
   .well-known/                generated discovery files (see "How others find the site")
   bridge/action-bridge.html   written by the build; other agent sites load the page in a hidden frame
-  bridge/agent-manifest.json  written by the build; the bridge's own manifest, with no action module
+  bridge/agent-manifest.json  written by the build; the bridge's own manifest, naming bridge-actions.js if the site has it
+  bridge/bridge-actions.js    optional: the reads, and any write, shared with other agent sites (templates/bridge/bridge-actions.js)
+  bridge/write-window.js      optional: a shared write, made in a window on this site (templates/bridge/write-window.js)
   runtime/                    copied unchanged from the skill's runtime/
   tests/                      templates/tests/, filled in for this site
 ```
@@ -28,6 +30,33 @@ The agentified site is a copy of the original site with these additions:
 Copy the skill's `runtime/` folder without changes. `runtime/README.md` lists how it
 differs from nsdeploy's runtime. If a site needs a runtime change, report it instead of
 editing the copy.
+
+## Update an existing site
+
+A site keeps the runtime it was made with, so a fix in the skill reaches it only when you
+copy it again:
+
+1. Compare `<out>/runtime` with the skill's `runtime/`. If the owner has edited the copy,
+   tell the user which edits the new copy would lose, and ask before you go on.
+2. Delete `<out>/runtime`, then copy the skill's `runtime/` there. Do not copy over the old
+   folder: files the skill has removed would stay.
+3. Keep the site's `.network.json` as it is. The current runtime runs network files built
+   before toolbox agents, and gives each agent every action it may call.
+4. Compare the site's `site.js` with the skill's `templates/site.js`, and carry over the
+   template's changes outside `GREETING`, `DIALOGS` and `reviewDetails`, which the site
+   filled in. Some fixes are there, such as not asking for a key on a publisher-funded
+   site.
+5. Run the site's tests and try it ("Serving and trying it" below). Do not run
+   `build_network.mjs --check` unless you also change the HOCON and build again. For a
+   network made before toolbox agents, it lists errors that ask for `website_<action>`
+   tools on each agent. Fixing them is the rebuild below.
+
+Build the network again only when you change the HOCON or want to choose the actions per
+agent. The current `build_network.mjs` then asks each agent to list its `website_<action>`
+tools ("Each agent's website actions" in `network_design.md`). Before you build, tell the
+user what it costs: a site whose runtime is older than toolbox agents can no longer call
+this network if an agent lists an action that `bridge/bridge-actions.js` shares. Its
+runtime stops with "Duplicate website tool".
 
 ## The manifest
 
@@ -40,7 +69,7 @@ editing the copy.
 | `networks[0].sample_queries` | Public metadata for people and other sites. The runtime UI does not show them. |
 | `brand` | The name in the chat header. |
 | `theme.primary` | Set inline as `--ns-primary` on the mount, so it overrides the CSS value. |
-| `llm_router.base_url`, `.byok_router`, `.mock` | Default router for BYOK. The template uses hosted Otari, `https://api.otari.ai/api/v1`, to match the model in `templates/network.hocon`. If you change one, change the other. `mock: false` for a real site. |
+| `llm_router.base_url`, `.byok_router`, `.mock` | Default router for BYOK. The template uses hosted Otari, `https://api.otari.ai/api/v1`, to match the model in `templates/network.hocon`. If you change one, change the other. `mock: false` for a real site. `publisher_funded: true` marks `base_url` as a default router the site pays for (spec §4, "Default inference"). The runtime calls it with no key and no `Authorization` header, and the panel says the site pays. When a visitor adds a key, chat switches to `byok_router`, and the visitor's key is never sent to `base_url`, by the chat or by the settings panel. Partner networks this site calls also run on `base_url`, so the site pays for their model calls too. Ignored when `mock` is true. To set one up, see "Paying for visitors' model calls". |
 | `peer_policy`, `allowed_peers` | `"mode": "closed"`. List the origin of each partner site and MCP server in `allowed_peers`: the runtime refuses every other origin that this site's network asks for. A partner's network is checked against the partner's own `allowed_peers` (`runtime/engine.js`, `_assertAllowedPeer`), so a visitor here can also get a card for a site that a partner calls. |
 | `deployment.mode` | Must be `"static"`. |
 | `actions.version`, `.module`, `.bridge`, `.agentTools` | `1`, the actions module path, `"./bridge/action-bridge.html"` (the page other agent sites load, written by the build), and the action names that become `website_*` tools. |
@@ -206,7 +235,7 @@ for one site but sends no CORS header, so other sites cannot call it.
 
 Open http://127.0.0.1:8080/, expand **⚙ AI model settings**, and paste an API key for
 the site's default provider. Or select **Connect with OpenRouter** to sign in to
-OpenRouter instead of pasting a key. For another provider, select it in the panel, which fills
+OpenRouter instead of pasting a key, or **Connect with Otari** to sign in to otari.ai. For another provider, select it in the panel, which fills
 in its provider URL and model, or enter both under **Advanced settings (optional)**. Then
 select **Save and start**. There, fill in the provider URL before the model, or type a
 setup name: the runtime names the setup from both fields when the model is typed
@@ -312,7 +341,74 @@ Use HTTPS in production: the visitor's key is stored in the browser for this ori
 any script on the page can read it (spec section 4). Load no third-party scripts. The
 spec also asks for a restrictive Content-Security-Policy on the page. If you send one,
 allow the LLM router in `connect-src` and each partner's origin in `connect-src` and
-`frame-src`, then check the chat in a browser.
+`frame-src`, then check the chat in a browser. The runtime works with Trusted Types
+(`require-trusted-types-for 'script'`). If the policy also lists the Trusted Types
+policies it allows, add the runtime's one, `agentify-website`:
+
+```text
+Content-Security-Policy: require-trusted-types-for 'script'; trusted-types agentify-website
+```
+
+Site code that writes or parses HTML uses the same policy: pass the HTML through
+`trustedHtml` from `runtime/trusted-types.js`, as the bridge template's `readPage` does.
+Import it by that one URL, such as `../runtime/trusted-types.js` from `js/` or `bridge/`,
+with no `?v=` query: a second copy of the module cannot create the policy again.
+
+## Paying for visitors' model calls
+
+By default, each visitor pays for the chat's model calls with their own key. The site can
+pay instead, so visitors chat without a key (spec section 4, "Default inference"). A
+static page cannot hide a key, so the site needs a small proxy on a server it controls,
+such as a Cloudflare Worker. The proxy holds the site's provider key. The site itself
+stays static: the proxy is a separate service. In `agent-manifest.json`:
+
+```json
+"llm_router": {
+  "base_url": "https://<your proxy>/v1",
+  "publisher_funded": true,
+  "mock": false,
+  "byok_router": "https://api.otari.ai/api/v1"
+}
+```
+
+The runtime then calls `base_url` with no key, and the first line of ⚙ AI model settings
+says the site pays. A visitor who adds their own key moves to `byok_router`, and their
+key is never sent to `base_url`. Keep `byok_router` a different URL from `base_url`,
+because the runtime sends a visitor's key to `byok_router`. The build refuses a manifest
+where they match.
+
+The proxy must:
+
+- Accept `POST <base_url>/chat/completions` in the OpenAI format, with no `Authorization`
+  header. The body has `model`, `messages` and `stream: true`, and `tools` when the agent
+  has tools. Stream the provider's reply back unchanged.
+- Add the site's key from a server secret and forward the call to the provider. Never
+  forward an `Authorization` header that comes from the browser.
+- Answer the browser's CORS preflight (`OPTIONS`) and allow the site's origin, `POST` and
+  the `Content-Type` header. Send `Access-Control-Allow-Origin` on error replies too, or
+  the chat only says that it could not connect.
+
+`GET <base_url>/models` is optional.
+
+Anyone can call the proxy, because its URL is public in `agent-manifest.json`. Checking
+the `Origin` header stops other web pages, but not scripts. So the proxy needs its own
+limits:
+
+- A hard spending cap, best also set on the provider key itself.
+- A limit per visitor, for example per IP address. A proxy on the site's own origin also
+  gets the site's cookies, so it can limit per signed-in visitor.
+- Only the models named in the network file. A partner network this site calls runs on
+  the same router with this site's front-agent model, so the site pays for it too.
+- A `max_tokens` that the proxy sets, because the runtime sends none, and a limit on the
+  size of each request.
+- When a limit is reached, a reply with a status such as 429, `Content-Type: text/plain`
+  and a short message. The chat shows that message as written, for example "Today's free
+  allowance on this site is used up. To keep going, add your own key in ⚙ AI model
+  settings."
+
+To check it, open the site in a browser with no saved key. The first line of ⚙ AI model
+settings should say "paid for by this site, no key needed", and the chat should answer.
+The proxy's log should show the calls with no `Authorization` header.
 
 ## How others find the site
 
@@ -322,7 +418,7 @@ such as the [NANDA Index](https://nandaindex.org/) and the
 which takes pull requests. Both publish the site, so leave them to the user or ask first.
 
 Other agent sites can call this network. They run it in their own visitor's browser, on
-that visitor's key, and get no `website_*` tools. See `linking.md`.
+that visitor's key, and get only the actions this site's bridge shares. See `linking.md`.
 
 - **Network URL.** The network's address is the folder that holds `agent-manifest.json`,
   then the network name, for example `https://pizza.example/little_oven_assistant` (spec

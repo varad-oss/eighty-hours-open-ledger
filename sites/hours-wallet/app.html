@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ohl-wallet-proxy.example.workers.dev http://127.0.0.1:8081 http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8086 https://juniper-coverage.pages.dev https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://juniper-state.pages.dev https://hours-wallet.pages.dev https://api.otari.ai https://openrouter.ai; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ohl-wallet-proxy.example.workers.dev http://127.0.0.1:8081 http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8086 https://juniper-coverage.pages.dev https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://juniper-state.pages.dev https://hours-wallet.pages.dev https://api.otari.ai https://eu.api.otari.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com https://api.mistral.ai https://api.deepseek.com https://api.together.xyz https://api.x.ai https://router.huggingface.co http://localhost:11434 http://localhost:1234; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Hours Wallet (fictional demo)</title>
   <meta name="description" content="Read your notice, collect signed volunteer hours and fill in the state's report. A fictional demonstration.">
   <meta name="color-scheme" content="dark">
@@ -20,7 +20,7 @@
 <body class="app">
 <p id="live" class="vh" role="status" aria-live="polite"></p>
 <a class="skip" href="#wallet" id="skip-link" data-i18n="skip">Skip to your wallet</a>
-<div class="made-up" role="note"><p data-i18n="fiction.short">A fictional demonstration. It cannot decide anyone's coverage.</p></div>
+<div class="made-up" role="note"><p data-i18n="fiction.short">A fictional demonstration. It cannot decide anyone's coverage.</p><nav class="as" aria-label="View as" data-i18n-label="as.label"><span data-i18n="as.label">View as</span><a href="app.html" aria-current="page" data-i18n="as.maria">Volunteer</a><a href="http://127.0.0.1:8082/coordinators.html" data-i18n="as.charity">Charity</a><a href="http://127.0.0.1:8081/desk.html" data-i18n="as.officer">Caseworker</a></nav></div>
 <header class="bar">
   <div class="bar-in">
     <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#mark"/></svg><span data-i18n="brand">Hours Wallet</span></a>
@@ -52,7 +52,7 @@
       <section id="step-notice" class="notice-entry" aria-labelledby="notice-h">
         <h2 id="notice-h" tabindex="-1" data-i18n="notice.title">Your notice</h2>
         <div id="notice-form" class="stack">
-          <p data-i18n="notice.intro">A fixed set of rules reads the month, the reply date and your case number. No AI is used.</p>
+          <p data-i18n="notice.intro">A fixed set of rules reads the month, the reply date and your case number. No AI is used. Reading it also gets the state's current rules and form from its coverage office. That sends nothing about you.</p>
           <div class="field">
             <label for="notice-text" data-i18n="notice.label">Notice text</label>
             <textarea id="notice-text" rows="6" autocomplete="off" spellcheck="false" data-i18n-placeholder="notice.placeholder" placeholder="Paste your notice here"></textarea>

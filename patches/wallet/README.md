@@ -3,7 +3,7 @@
 Written for the wallet, and carried by every site with an assistant (`hours-wallet`, `juniper-coverage`,
 `tri-river-food`, `riverbend-health`, `helping-hands-hub`), so all five carry the patched runtime; all but the counterfeit hub (whose page holds a labelled injection) have the free route, and none sends the runtime's
 made-up token. Each site's `runtime/` is the agentify-website runtime (`.claude/skills/agentify-website/runtime`, never
-edited here) plus the ten patches in this folder, applied in file-name order by `scripts/sync-runtime.mjs`, which knows
+edited here; it is the upstream repository's commit `c108374` of 28 December 2026) plus the eight patches in this folder, applied in file-name order by `scripts/sync-runtime.mjs`, which knows
 each site's patches by its folder name:
 
     node scripts/sync-runtime.mjs sites/<site>          # rebuild
@@ -16,6 +16,10 @@ changes carries a `Changed by Open Ledger` line.
 
 Each patch is a plain `git diff` against the previous stage, so a reviewer can read them one at a time and each can be
 offered upstream on its own. Paths are relative to the runtime folder.
+
+Numbers 0005 and 0007 are not used any more. We had patched two things that the upstream runtime has since fixed itself, so
+those patches were dropped when we moved to `c108374`: the question's deadline no longer runs while the member reads a card
+(0005), and the chat no longer sends a made-up token (0007).
 
 ## 0001 write confirmation
 
@@ -78,6 +82,9 @@ a whole number of at least 1 is cut down to the runtime maximum. A negative, zer
 object is ignored and the maximum stands. A partner's manifest is never read for any of this. A bound, a deadline and a
 step limit reached without an answer are each shown to the member (`engine.onNotice`).
 
+Since the upgrade, upstream's own deadline clock also stops a model call that is still running when the time is up. This
+patch keeps that, and says the page's own limit in the message.
+
 **Risk.** Low. Without a `limits` block nothing changes.
 
 **Upstream.** Yes.
@@ -102,25 +109,9 @@ fields: `keyless` for this runtime, `publisher_funded` for other readers of the 
 
 **Risk.** Medium. The free route sends the conversation to the page's proxy (`workers/wallet-proxy`), which sends it on to
 the model provider; the member should be told (the chat intro says it is free and limited each month). The wallet's proxy
-address is a placeholder until it is deployed. The model call itself has no client-side timeout (the proxy limits the
-upstream call to 60 s).
+address is a placeholder until it is deployed.
 
 **Upstream.** Yes, as an opt-in manifest field. Suitable once the proxy contract is documented.
-
-## 0005 deadline pause
-
-**Gap.** The per-question deadline (90 s) ran on while the member read a confirmation or consent card, so a careful reader
-lost the answer: the step after the card was refused with "the query deadline was reached".
-
-**Change.** The engine keeps the time it has been waiting for the member (a confirmation dialog, a partner or MCP consent
-card, the link prompt; cards queued behind one another count once) and moves the question's deadline on by exactly that. The
-time the model, partners and actions take still counts. It is measured by this browser's clock around the page's own hooks:
-no manifest, partner network or MCP server can set or start it.
-
-**Risk.** Low. A card left open keeps the question waiting for as long as the member leaves it; nothing runs meanwhile except
-tool calls the same reply already started.
-
-**Upstream.** Yes.
 
 ## 0006 review fixes
 
@@ -149,19 +140,6 @@ its own onward peers (`allowed_peers` in its manifest), each behind a card that 
 **Upstream.** The key, consent, card and form fixes, yes. "Partners give answers only" is the wallet's choice and would
 need to be an option.
 
-## 0007 the chat sends no sly_data
-
-**Gap.** The runtime's chat put `sly_data: { backend_token: "demo-customer-token-123" }` on every turn (`ui.js`). It is a
-fixed demo string, but it is sent data this page has no use for, and the runtime's REST toolbox would send it as a
-`Authorization: Bearer` header.
-
-**Change.** The chat turn passes no `sly_data` at all.
-
-**Risk.** None for the wallet: none of its networks reads `sly_data`. A page whose tools expect that token would have to
-supply its own.
-
-**Upstream.** Yes: a demo value should come from the page, not from the runtime.
-
 ## 0008 partner answers only
 
 **Gap.** A partner network is downloaded and run in this page. Its manifest could name a coded-tool bundle, which the
@@ -173,7 +151,8 @@ of the page's own network, the helper that reads partner replies included, was g
 **Change.**
 - A partner gives answers only: its coded tools and REST (`toolbox`) tools are not offered and, if asked for anyway, not
   run (checked again at call time). Its bundle address is never set, so nothing is fetched and no worker starts.
-- Only the front agent of the page's own network is offered `website_*` tools, and only it is told about them.
+- In the page's own network an agent is offered the `website_*` tools its own `tools` list names (the upstream rule), and
+  only the front agent is, when no agent names any. The wallet's helper that reads partner replies names none.
 - A partner that is already in the call chain is still not offered; asking for it anyway now says it is already in the
   chain, not that there is no such tool (this is what the cycle drill shows).
 
@@ -184,7 +163,7 @@ tools are unchanged: each call still asks (0001). A page whose helper agents use
 
 ## 0009 page sly_data and daily limit
 
-**Gap.** Patch 0007 removed the runtime's fake token but left a page no way to give `sly_data` of its own. The free
+**Gap.** A page had no way to give the chat `sly_data` of its own. The free
 assistant's server now also limits each connection per day, and the runtime had no words for that refusal.
 
 **Change.**
@@ -213,4 +192,3 @@ the refusal when it is used up.
   partner's never run. The REST toolbox GET has the timeout; the coded-tool bundle fetch does not.
 - The bridge page that a site serves for others (`serveActionBridge`) is not changed. The wallet serves none, and since
   0006 does not open a partner's.
-- Model calls (`LlmClient.chat`) are not given a timeout, because a streamed answer can legitimately run long.

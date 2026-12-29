@@ -67,6 +67,7 @@
   "= ` For Ollama, the base URL is usually http://localhost:11434/v1. Allow ${origin} in O"
  ],
  "runtime/ui.js": [
+  "s address is its host and path, such as localhost:8081/marrow_point_harbor_tours,",
   "      const loopback = [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"].includes",
   "      const loopback = [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"].includes(parsed.hostn",
   " cookie, so they follow nsDeploy across localhost ports.\"",

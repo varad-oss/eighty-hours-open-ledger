@@ -162,7 +162,7 @@ function uniqueByNonce(statements) {
  * What the wallet needs from its surroundings.
  *
  * @typedef {object} WalletOptions
- * @property {{ profile: string, juniperOrigin: string, stateEndpoint: string, allowedPeers: readonly string[] }} config - Where the neighbours are.
+ * @property {{ profile: string, juniperOrigin: string, stateEndpoint: string, allowedPeers: readonly string[], stateCopy?: string }} config - Where the neighbours are, and where this wallet keeps its own copy of the state's public files.
  * @property {import("./vault.js").Vault} vault - The member's saved facts.
  * @property {typeof fetch} [fetchImpl] - Used for every request. Default the global `fetch`.
  * @property {() => Date} [now] - The clock. Default the real time.
@@ -184,6 +184,12 @@ export class Wallet {
 
   /** @type {any} */
   #manifest = null;
+
+  /** Where the state's public files are read from: the state's site, or this wallet's own copy of them. */
+  #stateBase = "";
+
+  /** Whether the files in use are this wallet's own copy, so that nobody was contacted yet. */
+  #ownCopy = false;
 
   /** @type {{ program: string, bundle: any, hash: string, changed: boolean, firstLoad: boolean } | null} */
   #rules = null;
@@ -242,6 +248,9 @@ export class Wallet {
   async syncFromVault() {
     await this.vault.refresh();
     this.#bump();
+    if (this.#ownCopy && this.noticeSummary() !== null) {
+      await this.loadTrust(); // The member read a notice in the other tab.
+    }
   }
 
   /** Stop every request that is waiting and forget what was derived (another tab deleted the data). */
@@ -292,7 +301,8 @@ export class Wallet {
    * @returns {Promise<string>} The body text. Throws Error for a refused origin, a non-2xx answer or a body that is too large.
    */
   async #getText(url) {
-    if (!this.isAllowedPeer(url)) {
+    const own = typeof this.#config.stateCopy === "string" && url.startsWith(this.#config.stateCopy);
+    if (!own && !this.isAllowedPeer(url)) {
       throw new Error("origin_not_allowed");
     }
     const response = await this.#fetch(url, { method: "GET", credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer", signal: this.#signal() });
@@ -347,16 +357,23 @@ export class Wallet {
    * Load Juniper's manifest, trust anchors, rules and form. Anything missing or malformed leaves the
    * wallet unable to count a statement (it fails closed). Never throws.
    *
+   * With `ownCopy` the files are the copy this wallet is published with (scripts/sync-state-copy.mjs), so no other site
+   * is contacted. The same checks run on them. The page starts that way, and asks the state itself once the member
+   * reads a notice (readNotice), which the page says next to the button.
+   *
+   * @param {{ ownCopy?: boolean }} [options] - Which files to use.
    * @returns {Promise<{ ok: boolean, reason?: string }>} The trust status.
    */
-  async loadTrust() {
+  async loadTrust({ ownCopy = false } = {}) {
     this.#bump();
     this.#anchors = null;
     this.#rules = null;
     this.#formTemplate = null;
-    const base = `${this.#config.juniperOrigin}/`;
+    this.#ownCopy = ownCopy && typeof this.#config.stateCopy === "string";
+    const base = this.#ownCopy ? this.#config.stateCopy : `${this.#config.juniperOrigin}/`;
+    this.#stateBase = base;
     try {
-      this.#manifest = await this.#getJson(`${base}agent-manifest.json`);
+      this.#manifest = await this.#getJson(`${base}${this.#ownCopy ? "manifest" : "agent-manifest"}.json`);
       const path = this.#manifest?.trust?.anchors?.[this.#config.profile];
       const anchors = await this.#getJson(new URL(path, base).href);
       const shape = validateAnchors(anchors);
@@ -407,7 +424,7 @@ export class Wallet {
       return;
     }
     try {
-      const text = await this.#getText(new URL(entry.path, `${this.#config.juniperOrigin}/`).href);
+      const text = await this.#getText(new URL(entry.path, this.#stateBase).href);
       const integrity = `sha256-${base64(await sha256Bytes(text))}`;
       if (integrity !== entry.integrity) {
         return;
@@ -420,7 +437,8 @@ export class Wallet {
         return;
       }
       this.#rules = { program, bundle: loaded.bundle, hash: loaded.hash, changed: loaded.changed, firstLoad: pinned === undefined };
-      if (pinned === undefined) {
+      // Only rules the state itself gave are remembered as the ones the member saw.
+      if (pinned === undefined && !this.#ownCopy) {
         await this.vault.set("rules_pin", { ...pins, [program]: loaded.hash });
       }
     } catch {
@@ -432,7 +450,7 @@ export class Wallet {
   async #loadForm() {
     const entry = this.#manifest?.form;
     try {
-      const text = await this.#getText(new URL(entry.path, `${this.#config.juniperOrigin}/`).href);
+      const text = await this.#getText(new URL(entry.path, this.#stateBase).href);
       this.#formTemplate = `sha256-${base64(await sha256Bytes(text))}` === entry.integrity ? text : null;
     } catch {
       this.#formTemplate = null;
@@ -489,7 +507,9 @@ export class Wallet {
       }
     });
     this.#bump();
-    if (parsed.program !== this.#rules?.program) {
+    if (this.#ownCopy) {
+      await this.loadTrust();
+    } else if (parsed.program !== this.#rules?.program) {
       await this.#loadRules(/** @type {string} */ (parsed.program));
     }
     return { ok: true, missing: [] };

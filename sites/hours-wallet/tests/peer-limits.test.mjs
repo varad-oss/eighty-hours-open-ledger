@@ -159,7 +159,7 @@ test("Ruling 28: of the wallet's four agents only the front one is offered the p
   const ctx = engine._makeCtx({ network: engine.top.network, base: engine.top.base, manifest: engine.top.manifest, llm: engine.top.llm, slyData: {}, chain: [], isTop: true });
   /** @type {Record<string, number>} */
   const offered = {};
-  for (const agent of wallet.tools) {
+  for (const agent of wallet.tools.filter((/** @type {any} */ t) => !t.toolbox)) {
     const { toolByName } = await buildToolTable(ctx, engine.top.network.getAgentSpec(agent.name), [], null);
     offered[agent.name] = [...toolByName.keys()].filter((n) => n.startsWith("website_")).length;
   }

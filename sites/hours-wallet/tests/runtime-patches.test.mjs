@@ -804,7 +804,7 @@ function serveProxy({ reply = () => sseReply({ content: "A stub reply, not a rea
 test("0004 selectTopRouter: keyless only when the page's own manifest says so and the router is exactly that one", () => {
   const { selectTopRouter } = engineModule;
   const manifest = { llm_router: KEYLESS };
-  assert.deepEqual(selectTopRouter(manifest, "", "", ""), { baseUrl: PROXY, mock: false, upgradedToByok: false, keyless: true });
+  assert.deepEqual(selectTopRouter(manifest, "", "", ""), { baseUrl: PROXY, mock: false, publisherFunded: false, upgradedToByok: false, keyless: true });
   assert.equal(selectTopRouter(manifest, `${PROXY}/`, "", "").keyless, true, "the same router written with a trailing slash");
   assert.equal(selectTopRouter(manifest, "", "demo", "").keyless, true, "the placeholder key is no key");
   assert.equal(selectTopRouter({ llm_router: { ...KEYLESS, keyless: undefined } }, "", "", "").keyless, false);
@@ -986,10 +986,10 @@ async function differences(a, b) {
   return bad.sort();
 }
 
-test("the wallet's runtime equals the skill's runtime plus patches/wallet, in order, and the patches are the ten named ones", async () => {
+test("the wallet's runtime equals the skill's runtime plus patches/wallet, in order, and the patches are the eight named ones", async () => {
   const patchDir = path.join(REPO, "patches", "wallet");
   const names = (await readdir(patchDir)).filter((n) => n.endsWith(".patch")).sort();
-  assert.deepEqual(names, ["0001-write-confirmation.patch", "0002-fetch-timeout.patch", "0003-configurable-bounds.patch", "0004-keyless-default.patch", "0005-deadline-pause.patch", "0006-review-fixes.patch", "0007-no-chat-sly-data.patch", "0008-partner-answers-only.patch", "0009-page-sly-data-and-daily-limit.patch", "0010-shared-daily-allowance.patch"]);
+  assert.deepEqual(names, ["0001-write-confirmation.patch", "0002-fetch-timeout.patch", "0003-configurable-bounds.patch", "0004-keyless-default.patch", "0006-review-fixes.patch", "0008-partner-answers-only.patch", "0009-page-sly-data-and-daily-limit.patch", "0010-shared-daily-allowance.patch"]);
   const scratch = await mkdtemp(path.join(tmpdir(), "ohl-wallet-sync-"));
   try {
     await syncRuntime(scratch, { patchDir });

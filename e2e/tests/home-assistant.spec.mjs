@@ -63,3 +63,45 @@ test("the first screen does not load the assistant", async ({ page }) => {
   await page.waitForTimeout(1500);
   expect(early.filter((url) => url.includes("/runtime/"))).toEqual([]);
 });
+
+test("opening the home page and its assistant contacts no other site before the visitor acts", async ({ page }) => {
+  /** @type {string[]} */
+  const elsewhere = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (/^https?:$/.test(url.protocol) && url.origin !== WORLD.wallet.origin) {
+      elsewhere.push(request.url());
+    }
+  });
+  await page.goto(HOME);
+  await page.locator(".ai").scrollIntoViewIfNeeded();
+  await expect(page.locator("#ns-input")).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(elsewhere).toEqual([]);
+});
+
+test("asked about the state's file with no notice read, the assistant is told the box is in the wallet", async ({ page }) => {
+  const seen = await freeAssistant(page, asksFor("website_vault_read", {}));
+  await page.goto(HOME);
+  await page.locator(".ai").scrollIntoViewIfNeeded();
+  await page.locator("#ns-input").fill("What does the state have on file about me?");
+  await page.locator("#ns-send").click();
+  await expect(page.locator("#ns-msgs")).toContainText("Done.");
+  const told = JSON.stringify(seen.upstream.at(-1)?.body.messages);
+  expect(told).toContain("has no notice box");
+  expect(told).toContain("Start with your notice");
+});
+
+test("the demonstration's three points of view are one press apart, in both directions", async ({ page }) => {
+  const as = page.getByRole("navigation", { name: "View as" });
+  await page.goto(HOME);
+  await as.getByRole("link", { name: "Caseworker" }).click();
+  await expect(page).toHaveURL(/desk/);
+  await expect(as.locator("[aria-current]")).toHaveText("Caseworker");
+  await as.getByRole("link", { name: "Charity" }).click();
+  await expect(page).toHaveURL(/coordinators/);
+  await expect(as.locator("[aria-current]")).toHaveText("Charity");
+  await as.getByRole("link", { name: "Volunteer" }).click();
+  await expect(page).toHaveURL(/app/);
+  await expect(as.locator("[aria-current]")).toHaveText("Volunteer");
+});

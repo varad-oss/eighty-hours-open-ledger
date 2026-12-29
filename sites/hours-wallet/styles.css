@@ -17,7 +17,7 @@
 .shell { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); }
 .app .bar { position: absolute; inset: 0 0 auto; }
 .app .bar-in { max-width: none; padding: var(--s4) clamp(1.5rem, 4vw, 4rem) var(--s4) 1.875rem; }
-.app .made-up { position: absolute; top: 1.6rem; left: 15.5rem; padding-left: clamp(1.5rem, 4vw, 4rem); z-index: 1; }
+.app .made-up { position: absolute; top: 1.2rem; left: 15.5rem; right: 13rem; padding-inline: clamp(1.5rem, 4vw, 4rem) 0; margin: 0; z-index: 1; }
 .rail { position: sticky; top: 0; height: 100dvh; padding: 5.5rem 1.125rem var(--s5); border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
 .rail a { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: 0 var(--s3); border-radius: var(--corner); color: var(--ink-soft); font-size: 0.9688rem; font-weight: 500; text-decoration: none; transition: background-color var(--quick), color var(--quick); }
 .rail a:hover { color: var(--ink); }
@@ -213,7 +213,7 @@ fieldset.pantry .pair { align-items: end; }
   .stage-back { position: relative; inset: auto; order: 1; }
   .stage-view { position: relative; height: min(56svh, 100vw); }
   .stage > section { min-height: 0; width: 100%; padding-block: 2rem 3rem; }
-  .stage > .hero { padding-block: 11rem 0; }
+  .stage > .hero { padding-block: 13rem 0; }
   .stage > .try { order: 2; }
 }
 
@@ -316,7 +316,7 @@ fieldset.pantry .pair { align-items: end; }
   .tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; }
   html:has(.tabs) { scroll-padding-bottom: 6rem; }
   .split, .sides li { grid-template-columns: minmax(0, 1fr); }
-  .home .bar { inset-block-start: 2.6rem; }
+  .home .bar { inset-block-start: 5rem; }
   .how { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "phone" "steps"; }
   .phone { position: relative; top: 0; height: 32rem; margin-block: var(--s7) var(--s6); }
   .path { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--s4); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }

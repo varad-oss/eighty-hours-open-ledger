@@ -135,6 +135,11 @@ export async function main(argv, sitesDir = DEFAULT_SITES_DIR) {
       console.error("FAIL juniper-coverage: committed trust anchors are stale");
       failed += 1;
     }
+    console.log("== hours-wallet: sync-state-copy --check (the wallet's copy of the state's public files is current)");
+    if ((await runNode(path.join(REPO_ROOT, "scripts", "sync-state-copy.mjs"), ["--check"])) !== 0) {
+      console.error("FAIL hours-wallet: its copy of the state's files is stale");
+      failed += 1;
+    }
   }
   for (const name of sites) {
     const siteDir = path.join(sitesDir, name);

@@ -210,9 +210,9 @@ test("no shipped script has a way to contact a site that the record does not wat
   // The sandbox worker names the request APIs in order to delete them.
   const unwatched = /XMLHttpRequest|sendBeacon|\bWebSocket\b|\bEventSource\b|new Image\b|importScripts/;
   // Ways to open a frame, a window or another page, and the only files that may use them: the runtime's partner-action
-  // bridge (window.open is watched; the frame is blocked by the page's frame-src 'none') and the sign-in redirect.
+  // bridge (window.open is watched; the frame is blocked by the page's frame-src 'none') and the two sign-in redirects.
   const opening = /createElement\(\s*["'](iframe|script|img|link|object|embed)["']|\.src\s*=|location\.(assign|replace)\(|location(\.href)?\s*=[^=]/;
-  const may = new Set(["runtime/action-transport.js", "runtime/openrouter-connect.js"]);
+  const may = new Set(["runtime/action-transport.js", "runtime/openrouter-connect.js", "runtime/otari-connect.js"]);
   for (const file of files) {
     const source = await readFile(new URL(file, site), "utf8");
     if (file !== "runtime/sandbox-worker.js") {

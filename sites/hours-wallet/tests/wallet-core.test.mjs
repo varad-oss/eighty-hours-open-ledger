@@ -248,3 +248,28 @@ test("a trust list that was changed after the wallet was built is refused: nothi
   assert.deepEqual(wallet.trustStatus(), { ok: false, reason: "anchors_changed" });
   assert.deepEqual(wallet.issuers(), []);
 });
+
+test("the page starts from its own copy of the state's files and contacts nobody until a notice is read", async () => {
+  const stateCopy = new URL("../state/", import.meta.url).href;
+  /** @type {string[]} */
+  const asked = [];
+  const fetchImpl = async (/** @type {any} */ url, /** @type {any} */ init) => {
+    if (String(url).startsWith(stateCopy)) {
+      return new Response(await readFile(new URL(String(url)), "utf8"));
+    }
+    asked.push(String(url));
+    return world.fetchImpl(url, init);
+  };
+  const vault = new Vault(new MemoryBackend());
+  const wallet = new Wallet({ config: { ...LOCAL_CONFIG, stateCopy }, vault, fetchImpl, now: () => FIXED_NOW });
+  await wallet.init();
+  assert.deepEqual(await wallet.loadTrust({ ownCopy: true }), { ok: true });
+  assert.equal(wallet.rulesStatus().loaded, true);
+  assert.equal(wallet.issuers().length > 0, true);
+  assert.equal(vault.get("rules_pin"), undefined, "rules the state did not give are not remembered as seen");
+  assert.deepEqual(asked, []);
+  await wallet.readNotice(NOTICE);
+  assert.deepEqual(wallet.trustStatus(), { ok: true });
+  assert.ok(asked.some((url) => url === `${LOCAL_CONFIG.juniperOrigin}/agent-manifest.json`), asked.join(" "));
+  assert.equal(typeof vault.get("rules_pin").medicaid, "string");
+});

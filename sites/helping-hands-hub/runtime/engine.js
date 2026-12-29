@@ -6,12 +6,12 @@
 // fetch-and-run-locally bridge that turns a peer URL into a runnable Session.
 
 import { parseHocon } from "./hocon.js";
-import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatMessageType } from "./kernel.js";
+import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatMessageType, filterSlyData, allowedUpstreamSly } from "./kernel.js";
 import { LlmClient, sameHost } from "./llm.js";
 import { ToolSandbox } from "./sandbox.js";
 import { TraceBus } from "./trace.js";
 import { fetchManifest, fetchText, resolveUrl, RemoteRegistry, timedFetch, DEFAULT_FETCH_TIMEOUT_MS } from "./remote.js";
-import { runAgent } from "./runner.js";
+import { DeadlineClock, runAgent, toolFailure } from "./runner.js";
 import { McpClient } from "./mcp.js";
 import { fallbackModel, normalizeModelName } from "./model.js";
 import { interactionMessage } from "./cruse.js";
@@ -74,13 +74,24 @@ function sameRouter(left, right) {
 export async function isPublishedMockRouter(router, fetchImpl = fetch, options = {}) {
   try {
     const url = new URL(router);
-    const manifest = await timedFetch(`${url.origin}/agent-manifest.json`, { cache: "no-store" }, { ms: options.ms, fetchImpl, read: async (response) => (response.ok ? response.json() : null) });
+    const manifest = await timedFetch(`${url.origin}/agent-manifest.json`, { cache: "no-store", credentials: "omit" }, { ms: options.ms, fetchImpl, read: async (response) => (response.ok ? response.json() : null) });
     if (!manifest) return false;
     const declared = manifest?.llm_router || {};
     return declared.mock === true && sameRouter(router, declared.base_url);
   } catch {
     return false;
   }
+}
+
+/**
+ * True when `url` is the router this site's manifest says the site pays for
+ * (`llm_router.publisher_funded`, spec §4). A visitor's key is never sent to it,
+ * by the chat or by the settings panel.
+ */
+export function isPublisherFundedRouter(manifest, url) {
+  const declared = manifest?.llm_router || {};
+  return declared.publisher_funded === true && declared.mock !== true && !!url && !!declared.base_url
+    && sameRouter(String(url).replace(/\/$/, ""), declared.base_url);
 }
 
 // Open Ledger 0004. A page may offer a router that needs no key, and only its OWN manifest can say so: it marks
@@ -101,29 +112,33 @@ export function selectTopRouter(manifest, routerOverride, byokKey, modelOverride
     && typeof declared.base_url === "string" && declared.base_url.trim() !== "";
   if (keylessDeclared) {
     if (!hasRealKey && (!requested || sameRouter(requested, declared.base_url))) {
-      return { baseUrl: declared.base_url, mock: false, upgradedToByok: false, keyless: true };
+      return { baseUrl: declared.base_url, mock: false, publisherFunded: declared.publisher_funded === true, upgradedToByok: false, keyless: true };
     }
     // Open Ledger 0006: by host, so no scheme, port, case or trailing dot brings the member's key to the free server.
     if (hasRealKey && (!requested || sameHost(requested, declared.base_url))) {
       if (!declared.byok_router) {
         throw new Error("A real API key is configured, but this site publishes no AI provider route.");
       }
-      return { baseUrl: declared.byok_router, mock: false, upgradedToByok: true, keyless: false };
+      return { baseUrl: declared.byok_router, mock: false, publisherFunded: false, upgradedToByok: true, keyless: false };
     }
   }
   const requestedMock = requested && declared.mock === true && sameRouter(requested, declared.base_url);
+  // A publisher-funded default router is paid for by the site and takes no
+  // visitor key (spec §4, "Default inference"). A visitor's own key never goes to it.
+  const publisherFunded = declared.publisher_funded === true && declared.mock !== true;
+  const requestedPublisherFunded = requested && publisherFunded && sameRouter(requested, declared.base_url);
 
-  if ((hasRealKey || hasExplicitModel) && (!requested || requestedMock)) {
+  if ((hasRealKey || hasExplicitModel) && (!requested || requestedMock || requestedPublisherFunded)) {
     if (!declared.byok_router) {
       throw new Error("A real API key is configured, but this site publishes no AI provider route.");
     }
     requested = declared.byok_router;
-    return { baseUrl: requested, mock: false, upgradedToByok: true, keyless: false };
+    return { baseUrl: requested, mock: false, publisherFunded: false, upgradedToByok: true, keyless: false };
   }
   if (requested) {
-    return { baseUrl: requested, mock: declared.mock === true && sameRouter(requested, declared.base_url), upgradedToByok: false, keyless: false };
+    return { baseUrl: requested, mock: declared.mock === true && sameRouter(requested, declared.base_url), publisherFunded: !!requestedPublisherFunded, upgradedToByok: false, keyless: false };
   }
-  return { baseUrl: declared.base_url || "", mock: declared.mock === true, upgradedToByok: false, keyless: false };
+  return { baseUrl: declared.base_url || "", mock: declared.mock === true, publisherFunded, upgradedToByok: false, keyless: false };
 }
 
 export function manifestAllowsPeer(target, manifest, runtimeAllowedPeers = new Set()) {
@@ -146,33 +161,7 @@ export function selectPeerRouter(callerRouter) {
     throw new Error("The caller has no active LLM router to use for this peer network.");
   }
   // keyless comes only from the top page's own selection above, never from the partner's manifest.
-  return { baseUrl: callerRouter.baseUrl, mock: callerRouter.mock === true, keyless: callerRouter.keyless === true };
-}
-
-// Changed by Open Ledger (patches/wallet/0005): the per-question deadline does not run while the member is
-// reading. It counts only the time a card or dialog of this engine is waiting for its answer, by this browser's
-// clock. Nothing a manifest or a partner says reaches it.
-class MemberClock {
-  #waiting = 0;
-  #since = 0;
-  #total = 0;
-
-  // Milliseconds spent waiting for the member so far, the wait in progress included.
-  waitedMs() {
-    return this.#total + (this.#waiting > 0 ? Date.now() - this.#since : 0);
-  }
-
-  // Run `ask` with the clock stopped. Waits that overlap (cards queued behind one another) are counted once.
-  async whileWaiting(ask) {
-    if (this.#waiting === 0) this.#since = Date.now();
-    this.#waiting += 1;
-    try {
-      return await ask();
-    } finally {
-      this.#waiting -= 1;
-      if (this.#waiting === 0) this.#total += Date.now() - this.#since;
-    }
-  }
+  return { baseUrl: callerRouter.baseUrl, mock: callerRouter.mock === true, publisherFunded: callerRouter.publisherFunded === true, keyless: callerRouter.keyless === true };
 }
 
 export class Engine {
@@ -190,13 +179,15 @@ export class Engine {
     this.top = null; // {network, base, bundleUrl, manifest, llm}
     this.agentRunner = null; // set by enableLangChain(); neuro-san-web owns the loop
     this.history = []; // top-level conversation turns ([{role,content}]) across runs
+    // Private context kept for this chat: the keys the front agent's
+    // allow.to_upstream.sly_data names. In memory only, never in history or storage.
+    this.slyData = {};
     this.consent = new Map(); // peerOrigin -> "always" (remembered approvals)
-    this.consentTail = Promise.resolve(); // serialize modal decisions for parallel tools
-    this.memberClock = new MemberClock(); // Open Ledger 0005: time spent waiting for the member
+    this.consentTail = Promise.resolve(); // one visitor dialog at a time (askVisitor)
     this.onConsent = null; // UI hook: async (info) => "allow"|"always"|"decline"; none means decline
     this.onNotice = null; // UI hook: ({kind, message}) => void, for timeouts, limits and unknown outcomes
     this.onLinkRequired = null; // UI hook: async ({reference,...}) => peer URL|null
-    this.runtimeAllowedPeers = new Set(); // user-entered, validated link origins
+    this.runtimeAllowedPeers = new Set(); // origins of links the publisher bound in links.json
     this.streamSequence = 0;
     this.actions = new ActionRegistry();
     this.actionPresentations = new Map();
@@ -206,9 +197,25 @@ export class Engine {
     this.keylessLLM = false;
   }
 
+  // Keep the fields the front agent sent up this turn for the next turns. As neuro-san's
+  // client does, they are merged in and never removed, until a new chat. Returns the
+  // fields that are new or changed, for the chat to show the visitor.
+  keepSlyData(upstream) {
+    const changes = [];
+    for (const [key, value] of Object.entries(upstream)) {
+      // "__proto__" would change the object's prototype instead of adding a field.
+      if (key === "__proto__") continue;
+      if (JSON.stringify(this.slyData[key]) === JSON.stringify(value)) continue;
+      this.slyData[key] = cloneData(value);
+      changes.push({ key, value: cloneData(value) });
+    }
+    return changes;
+  }
+
   // Clear the multi-turn conversation history (start a new chat).
   resetHistory() {
     this.history = [];
+    this.slyData = {};
     this.actionPresentations.clear();
     this.actionSubmissions.clear();
   }
@@ -220,28 +227,48 @@ export class Engine {
     try { this.onNotice?.({ kind, message }); } catch { /* a notice must never stop a turn */ }
   }
 
+  // Ask the visitor something during a message: a consent card, the website-action
+  // confirmation or the link prompt. The time one is open is the visitor's, not the
+  // agents': it moves the message's deadline on by as long, and the deadline's clock
+  // stops meanwhile, so a model call that runs during it is not stopped for it. They are
+  // shown one at a time, in the order asked, so no time is counted twice.
+  askVisitor(ask, composition = null) {
+    const run = async () => {
+      const shownAt = Date.now();
+      composition?.clock?.pause();
+      try {
+        return await ask();
+      } finally {
+        if (Number.isFinite(composition?.deadline)) composition.deadline += Date.now() - shownAt;
+        composition?.clock?.resume();
+      }
+    };
+    const pending = this.consentTail.then(run, run);
+    this.consentTail = pending.then(() => undefined, () => undefined);
+    return pending;
+  }
+
   // Ask the member first, for every action that is not a read. No hook, or any answer other than exactly
   // true, is a no.
   async confirmActions(items) {
     if (typeof this.onActionConfirm !== "function") return false;
-    return (await this.memberClock.whileWaiting(() => this.onActionConfirm(items))) === true;
+    return (await this.onActionConfirm(items)) === true;
   }
 
   // Ask the user to approve contacting another hosted network or calling an MCP tool. No hook is a no.
   // Only a partner network may be remembered as "always", and never a write or an MCP call.
-  async requestConsent(info) {
+  async requestConsent(info, composition = null) {
     const rememberable = info?.kind === "network" && info.write !== true && info.noRemember !== true;
-    const decide = async () => {
+    return this.askVisitor(async () => {
       if (rememberable && this.consent.get(info.peerOrigin) === "always") return "allow";
       if (typeof this.onConsent !== "function") return "decline";
       const decision = await this.onConsent(info);
       if (decision === "always" && rememberable) { this.consent.set(info.peerOrigin, "always"); return "allow"; }
-      return decision === "allow" || decision === "always" ? "allow" : "decline";
-    };
-    const pending = this.consentTail.then(decide, decide);
-    this.consentTail = pending.then(() => undefined, () => undefined);
-    // Open Ledger 0005: a card queued behind another is waiting for the member too.
-    return this.memberClock.whileWaiting(() => pending);
+      if (decision === "allow" || decision === "always") return "allow";
+      // An unknown hook answer must not open a cross-site call.
+      if (decision !== "decline") console.warn(`onConsent answered ${JSON.stringify(decision)}; treated as "decline"`);
+      return "decline";
+    }, composition);
   }
 
   // How every request of this engine waits: the limit, and a notice naming the host when it is reached.
@@ -287,6 +314,7 @@ export class Engine {
       this.trace.note("action_catalog", { count: this.actions.catalog({ base, network: network.name }).length,
         issues: this.actions.discoveryIssues });
       this.mockLLM = llm.mock; // true when using the deterministic mock router
+      this.publisherFundedLLM = llm.publisherFunded; // true when the site pays and no key is needed
       this.keylessLLM = llm.keyless === true; // true when calling the page's free router with no key
       this.byokRouter = manifest.llm_router?.byok_router || ""; // real-LLM proxy for BYOK keys
       this.trace.end(span, {
@@ -324,14 +352,16 @@ export class Engine {
     // contribute network definitions only and can never redirect execution or keys.
     let routerBase;
     let mock;
+    let publisherFunded;
     let keyless = false;
     if (isTop) {
       const selected = selectTopRouter(manifest, this.routerOverride, this.byokKey, this.modelOverride);
       routerBase = selected.baseUrl;
       mock = selected.mock;
+      publisherFunded = selected.publisherFunded === true;
       keyless = selected.keyless === true;
       this.routerOverride = selected.upgradedToByok ? routerBase : this.routerOverride;
-      this.userRouter = { baseUrl: routerBase, mock, keyless };
+      this.userRouter = { baseUrl: routerBase, mock, publisherFunded, keyless };
     } else {
       // A peer contributes its network definition, not its execution environment.
       // It always runs in this browser with the top caller's active router, even
@@ -339,10 +369,12 @@ export class Engine {
       const selected = selectPeerRouter(this.userRouter);
       routerBase = selected.baseUrl;
       mock = selected.mock;
+      publisherFunded = selected.publisherFunded;
       keyless = selected.keyless === true;
     }
     const own = this.top?.manifest?.llm_router;
-    const llm = new LlmClient({ baseUrl: routerBase, apiKey: keyless ? "" : this.byokKey, trace: this.trace, mock, keyless, freeRouter: own?.keyless === true ? own.base_url : "" });
+    // A publisher-funded or keyless router gets no visitor key, even when one is saved.
+    const llm = new LlmClient({ baseUrl: routerBase, apiKey: publisherFunded || keyless ? "" : this.byokKey, trace: this.trace, mock, publisherFunded, keyless, freeRouter: own?.keyless === true ? own.base_url : "" });
     return { network, bundleUrl, integrity, llm, hoconUrl, validation };
   }
 
@@ -358,7 +390,7 @@ export class Engine {
 
   async _loadPublishedLinks(base, networkName, { isTop = false } = {}) {
     try {
-      const doc = await timedFetch(resolveUrl(base, "/links.json"), { cache: "no-store" }, {
+      const doc = await timedFetch(resolveUrl(base, "/links.json"), { cache: "no-store", credentials: "omit" }, {
         ...this.netOptions(), read: async (resp) => (resp.ok ? resp.json() : null),
       });
       return doc?.networks?.[networkName] || {};
@@ -376,6 +408,10 @@ export class Engine {
   _storedLink(base, networkName, reference) {
     try { return localStorage.getItem(this._linkKey(base, networkName, reference)) || ""; }
     catch { return ""; }
+  }
+
+  _forgetLink(base, networkName, reference) {
+    try { localStorage.removeItem(this._linkKey(base, networkName, reference)); } catch {}
   }
 
   async _persistLink(base, networkName, reference, target) {
@@ -420,24 +456,41 @@ export class Engine {
     return `${origin}/${entry.name}`;
   }
 
-  async resolveLink(reference, network, base, parentSpan) {
-    const published = network.getLink(reference);
-    const stored = published ? "" : this._storedLink(base, network.name, reference);
-    let target = published || stored;
+  async resolveLink(reference, network, base, parentSpan, composition = null, manifest = null) {
+    const published = network.config.links?.[reference] || null; // links.json as compiled; setLink() never changes it
+    const known = network.getLink(reference);
+    const stored = known ? "" : this._storedLink(base, network.name, reference);
+    let target = known || stored;
     let needsValidation = false;
     if (!target) {
       if (typeof this.onLinkRequired !== "function") {
         throw new Error(`Agent-network link '${reference}' is unresolved. Supply a peer nsDeploy URL.`);
       }
-      // Open Ledger 0005: the member is being asked, so the question's deadline waits.
-      target = await this.memberClock.whileWaiting(() => this.onLinkRequired({
+      target = await this.askVisitor(() => this.onLinkRequired({
         reference,
         sourceNetwork: network.name,
         sourceOrigin: base,
         parentSpan,
-      }));
+      }), composition);
       if (!target) return null;
       needsValidation = true;
+    }
+    // A link the visitor typed or saved earlier must pass the asking network's policy before the site is contacted.
+    let publishedOrigin = null;
+    try { publishedOrigin = published && new URL(published, `${base}/`).origin; } catch {}
+    const isPublished = !!publishedOrigin && publishedOrigin === normOrigin(String(target).trim());
+    if (!isPublished) {
+      let origin = null;
+      try { origin = new URL(String(target).trim()).origin; } catch {}
+      if (origin) {
+        try {
+          this._assertAllowedPeer(origin, manifest);
+        } catch (err) {
+          // A saved link the policy now refuses is dropped, so the next message asks for a link again.
+          if (!needsValidation) this._forgetLink(base, network.name, reference);
+          throw err;
+        }
+      }
     }
     let normalized = target;
     if (needsValidation) {
@@ -451,10 +504,10 @@ export class Engine {
         throw new Error(`Stored link '${reference}' is not a valid http(s) URL.`);
       }
     }
-    // Open Ledger 0006: only the member (who typed it) or this page's own files may widen the list of sites that may
-    // be contacted. A partner's network or links file cannot.
+    // Open Ledger 0006: only this page's own files may widen the list of sites that may be contacted. A partner's
+    // network or links file cannot, and nothing a partner lists is saved in this browser.
     const mine = needsValidation || !!stored || base === this.top?.base;
-    if (mine) this.runtimeAllowedPeers.add(new URL(normalized).origin);
+    if (isPublished && base === this.top?.base) this.runtimeAllowedPeers.add(new URL(normalized).origin);
     network.setLink(reference, normalized);
     if (mine) await this._persistLink(base, network.name, reference, normalized);
     this.trace.note("link", {
@@ -485,12 +538,12 @@ export class Engine {
       isTop: !!isTop,
       frontMan: network.findFrontMan(),
       onAnswerDelta: isTop ? (t) => self.onAnswerDelta?.(t) : undefined,
-      resolveRemote: (ref, callChain, parentSpan) => self.resolveRemote(ref, callChain || chain, parentSpan, manifest),
+      resolveRemote: (ref, callChain, parentSpan) => self.resolveRemote(ref, callChain || chain, parentSpan, manifest, base),
       resolveMcp: (ref, parentSpan) => self.resolveMcp(ref, parentSpan, slyData, manifest),
-      resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan),
-      requestConsent: (info) => self.requestConsent(info),
-      checkPeer: (ref, callChain) => self.checkPeer(ref, callChain || chain, manifest),
-      confirmWebsiteActions: (items) => self.confirmActions(items),
+      resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan, composition, manifest),
+      requestConsent: (info) => self.requestConsent(info, composition),
+      checkPeer: (ref, callChain) => self.checkPeer(ref, callChain || chain, manifest, base),
+      confirmWebsiteActions: (items) => self.askVisitor(() => self.confirmActions(items), composition),
       notify: (kind, message) => self.notify(kind, message),
       // LangChain.js AgentRunner intrinsic (neuro-san-web owns the loop)
       // The bundled LangChain runner expects an HTTP OpenAI-compatible endpoint.
@@ -499,7 +552,8 @@ export class Engine {
       routerBaseUrl: llm.baseUrl,
       fetchTimeoutMs: self.limits.fetchTimeoutMs,
       mock: llm.mock,
-      apiKey: self.keylessLLM ? "" : self.byokKey,
+      publisherFunded: llm.publisherFunded,
+      apiKey: llm.publisherFunded || self.keylessLLM ? "" : self.byokKey,
       // A partner network runs on the visitor's model, or on this site's front-agent model
       // when the visitor picked none, and within this site's step limit. So a partner
       // network cannot choose how much the visitor pays.
@@ -522,25 +576,30 @@ export class Engine {
     return normalizeModelName(this.topFrontSpec()?.llm_config?.model_name || "");
   }
 
+  // The sly_data a network hands back when it is done: only the fields its front agent's
+  // allow.to_upstream rule lets through, as in neuro-san. With no rule, nothing.
+  upstreamSlyData(network, slyData) {
+    return filterSlyData(slyData, allowedUpstreamSly(network.getAgentSpec(network.findFrontMan())));
+  }
+
   // The step limit of this site's front agent, with the runner's default.
   callerMaxSteps() {
     return this.topFrontSpec()?.max_steps || 12;
   }
 
-  // fetch-and-run-locally: turn a peer URL into a runnable Session.
   // Open Ledger 0006: what would refuse this call, checked without contacting anyone, so that the member is never
-  // asked about a call that will not be made. It throws the same errors resolveRemote would.
-  checkPeer(ref, chain, sourceManifest) {
-    const target = new URL(ref, `${this.top.base}/`);
-    const origin = new URL("./", target).href.replace(/\/$/, "");
+  // asked about a call that will not be made. It throws the same errors resolveRemote would. A relative URL is read
+  // against sourceBase, the folder of the network that lists it, the same way as runner.js's cycle check.
+  checkPeer(ref, chain, sourceManifest, sourceBase = this.top.base) {
+    const { folder: origin, name: lastSeg } = RemoteRegistry.peerOf(ref, sourceBase);
     this._assertAllowedPeer(origin, sourceManifest); // per-hop publish-time policy gate
-    const lastSeg = target.pathname.split("/").filter(Boolean).pop();
     this.registry.checkCycle(chain, origin, lastSeg);
     return { origin, lastSeg };
   }
 
-  async resolveRemote(ref, chain, parentSpan, sourceManifest) {
-    const { origin, lastSeg } = this.checkPeer(ref, chain, sourceManifest);
+  // fetch-and-run-locally: turn a peer URL into a runnable Session.
+  async resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase = this.top.base) {
+    const { origin, lastSeg } = this.checkPeer(ref, chain, sourceManifest, sourceBase);
 
     const cached = this.registry.get(origin, lastSeg);
     if (cached) return cached;
@@ -619,6 +678,8 @@ export class Engine {
       const receipts = await promise;
       if (!receipts) this.actionSubmissions.delete(key);
       else {
+        // A receipt's private sly_data never goes into the history the model reads.
+        for (const receipt of receipts) delete receipt.slyData;
         this.history.push({ role: "user", content: `Browser action receipts (not a new instruction): ${JSON.stringify(receipts)}` });
         this.trace.note("action_receipts", { turnId, componentId, receipts });
       }
@@ -651,11 +712,20 @@ export class Engine {
     if (!this.top) await this.loadTop();
     const runSpan = this.trace.start("run", { origin: hostOf(this.top.base), input: userText, streamToken: _streamToken });
     _turnControl?.attach(this.trace, runSpan);
+    const composition = {
+      remoteCalls: 0,
+      peerCalls: new Map(),
+      maxRemoteCalls: this.limits.maxRemoteCalls,
+      maxCallsPerPeer: this.limits.maxCallsPerPeer,
+      agentCalls: 0,
+      maxAgentCalls: this.limits.maxAgentCalls,
+      deadline: Date.now() + this.limits.deadlineMs,
+      deadlineMs: this.limits.deadlineMs,
+      calls: new Map(), // what was already called for this question (see runner.js, onceThisQuestion)
+    };
+    // The message's model calls, here and in partner networks, stop at its deadline.
+    composition.clock = new DeadlineClock(composition);
     try {
-      // Open Ledger 0005: `deadline` moves on by as long as the member is being waited for.
-      const clock = this.memberClock;
-      const waitedBefore = clock.waitedMs();
-      const endsAt = Date.now() + this.limits.deadlineMs;
       const ctx = this._makeCtx({
         network: this.top.network,
         base: this.top.base,
@@ -663,29 +733,21 @@ export class Engine {
         integrity: this.top.integrity,
         manifest: this.top.manifest,
         llm: this.top.llm,
-        slyData: { ...(slyData || {}) },
-        chain: [`${this.top.base}::${this.top.network.name}`],
+        slyData: { ...this.slyData, ...(slyData || {}) },
+        chain: [RemoteRegistry.keyOf(this.top.base, this.top.network.name)],
         isTop: true,
         history: this.history,
         turnControl: _turnControl,
-        composition: {
-          remoteCalls: 0,
-          peerCalls: new Map(),
-          maxRemoteCalls: this.limits.maxRemoteCalls,
-          maxCallsPerPeer: this.limits.maxCallsPerPeer,
-          agentCalls: 0,
-          maxAgentCalls: this.limits.maxAgentCalls,
-          get deadline() {
-            return endsAt + (clock.waitedMs() - waitedBefore);
-          },
-          deadlineMs: this.limits.deadlineMs,
-          calls: new Map(), // what was already called for this question (see runner.js, onceThisQuestion)
-        },
+        composition,
       });
       const message = interactionMessage(userText, interaction);
       const result = await runAgent(ctx, this.top.network.findFrontMan(), message, runSpan, ctx_chain(ctx, this.top));
       _turnControl?.close();
       result.turnId = runSpan;
+      // The page is this network's client, so it gets the fields the front agent sends up.
+      const upstream = this.upstreamSlyData(this.top.network, ctx.slyData);
+      if (Object.keys(upstream).length) result.slyData = upstream;
+      result.privateData = this.keepSlyData(upstream);
       this.rememberActionPresentation(result);
       // Persist this turn so the next turn has conversation context.
       this.history.push({ role: "user", content: message });
@@ -700,12 +762,14 @@ export class Engine {
       _turnControl?.close();
       this.trace.fail(runSpan, err);
       throw err;
+    } finally {
+      composition.clock.end();
     }
   }
 }
 
 function ctx_chain(ctx, top) {
-  return [`${top.base}::${top.network.name}`];
+  return [RemoteRegistry.keyOf(top.base, top.network.name)];
 }
 
 // A peer network made runnable locally, exposed through the uniform Session API.
@@ -740,7 +804,7 @@ class Session {
       brand: this.brand,
     });
     try {
-      const invocationChain = [...chain, `${this.base}::${this.network.name}`];
+      const invocationChain = [...chain, RemoteRegistry.keyOf(this.base, this.network.name)];
       const ctx = this.engine._makeCtx({
         network: this.network,
         base: this.base,
@@ -755,10 +819,14 @@ class Session {
       });
       const result = await runAgent(ctx, this.network.findFrontMan(), request.user_message.text, span, invocationChain);
       trace.end(span, { responsePreview: result.text.slice(0, 300), type: ChatMessageType.AGENT });
-      return result;
+      // The sly_data goes back apart from the answer, because the caller turns the answer
+      // into the text its model reads.
+      return { result, slyData: this.engine.upstreamSlyData(this.network, ctx.slyData) };
     } catch (err) {
       trace.fail(span, err);
-      return `Error from ${hostOf(this.base)}: ${err.message}`;
+      // The calling agent's tool call fails too, so its events say tool.failed. The agent
+      // still reads "Error from <host>: ...": the partner's network failed while it ran.
+      throw toolFailure(`Error from ${hostOf(this.base)}: ${err.message}`, err);
     }
   }
 }

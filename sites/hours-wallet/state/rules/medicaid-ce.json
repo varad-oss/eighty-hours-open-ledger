@@ -1,0 +1,25 @@
+{
+  "_note": "illustrative categories — align with the rule text before publication; fictional state Juniper",
+  "counted_activity_types": ["work", "community_service", "work_program", "education_half_time"],
+  "evidence_standard": {
+    "documentation_required_from": "2028-01-01",
+    "self_attestation_allowed_through": "2027-12-31"
+  },
+  "exemption_categories": [
+    "medically_frail",
+    "caregiver_of_young_child",
+    "pregnant_or_postpartum",
+    "in_treatment_program",
+    "other_statutory"
+  ],
+  "income_alternative": {
+    "hourly_rate": 7.25,
+    "monthly_threshold": 580,
+    "multiplier": 80
+  },
+  "name": "Medicaid community engagement (fictional state Juniper)",
+  "program": "medicaid",
+  "requirement_hours_per_month": 80,
+  "v": "rules-bundle.v1",
+  "version": "2026-11-19"
+}

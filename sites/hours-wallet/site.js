@@ -51,7 +51,7 @@ export class AssistantMount {
     },
     vault_write: {
       title: "Save this on this device?",
-      sentence: "The assistant wants to save what you typed in the chat on this device. Saving sends nothing, but what you typed has already gone to the AI server. Check what is saved, below.",
+      sentence: "The assistant wants to save what you typed in the chat on this device. Saving sends nothing about you, but what you typed has already gone to the AI server. Saving a notice also gets the state's current rules and form. Check what is saved, below.",
       confirm: "Save",
       decline: "Do not save",
     },

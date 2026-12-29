@@ -29,6 +29,9 @@ In the commands below, `SKILL_DIR` is the folder that contains this file.
 
 ## Workflow
 
+To give a site that already has an assistant the current runtime, follow "Update an existing
+site" in `references/bundle_and_hosting.md` instead of the steps below.
+
 ### 1. Inventory the site
 
 Read every page and script. Fill in the inventory table from
@@ -45,7 +48,11 @@ For a public URL without source, follow `references/live_url_mode.md` first.
 
 **Checkpoint.** Show the user the inventory and the proposed design (agents, tools,
 the effect of each action, the "not supported" list, and each partner site it will ask,
-with what it asks and what it can answer from here) and ask them to confirm. Pay
+with what it asks and what it can answer from here) and ask them to confirm. For each
+read the site will share with other sites, also ask whether it returns only what the
+public page shows: if so, suggest `"*"` in its `callerOrigins`, and if not, if the owner
+is unsure, or with no answer, keep exact origins ("Share reads" in
+`references/linking.md`). Pay
 attention to which actions are `irreversible`, since `read` and `write` tools run without
 a dialog. Skip the checkpoint only if the user said to proceed without asking.
 
@@ -53,14 +60,19 @@ a dialog. Skip the checkpoint only if the user said to proceed without asking.
 
 Follow `references/network_design.md`. The defaults are:
 
-- one front agent that owns all `website_*` tools; add a specialist only for separate
-  knowledge, a separate system, or a separate workflow;
+- one front agent that lists all `website_*` tools; add a specialist only for separate
+  knowledge, a separate system, a separate workflow, or to keep actions that cannot be
+  undone away from the front agent ("How many agents" in `references/network_design.md`);
+- each action in `actions.agentTools` listed as `website_<action>` in the `tools` of each
+  agent that calls it: an agent gets no other website actions ("Each agent's website
+  actions" in `references/network_design.md`);
 - plain delegation with a `request` parameter, not AAOSA;
 - no `demo_mode`; facts only from tool results; a list of what the site cannot do;
 - shared rules in `commondefs.replacement_strings`, with CRUSE rules on the front agent only;
 - sample queries the site can really answer, plus one it must decline;
-- other agent websites can run every site's network: keep the template's `{peer_rules}`
-  (`references/linking.md`);
+- other agent websites can run every site's network, with only the reads, and any
+  writes, its `bridge/bridge-actions.js` shares with them ("Share reads" and "Share
+  writes" in `references/linking.md`);
 - a partner site with an agent network is a tool named by its full network URL, never a
   link slot.
 
@@ -100,9 +112,12 @@ Follow `references/site_actions.md`:
 
 Copy `templates/network.hocon` to `<out>/<network>.hocon`, and
 `templates/agent-manifest.json` and `templates/links.json` to `<out>/`. The build writes
-the `bridge/` folder that other agent sites load; do not edit it. If the site calls
+`bridge/action-bridge.html` and `bridge/agent-manifest.json`, which other agent sites
+load; do not edit those two. If the site calls
 partner sites, follow "Call a partner site" in `references/linking.md`; otherwise delete
-the template's partner parts. Replace every `<...>` and `TODO`. The network name is the
+the template's partner parts. List each action in `actions.agentTools` as
+`website_<action>` in the `tools` of each agent that calls it, like the template's
+`website_<read_action>`. Replace every `<...>` and `TODO`. The network name is the
 `.hocon` file name and must be the same everywhere. Use the protocol name in
 `runtime/README.md` for `<protocol_name>`. Then build:
 
@@ -117,7 +132,9 @@ unused or unlisted `website_*` tools, manifest mismatches, a missing or misplace
 bridge, partner URLs the runtime would refuse, and partners with no consent-card label.
 It also writes the discovery files, which copy parts of the manifest: `agent-mcp.json`,
 `.well-known/<protocol_name>.json` and `.well-known/<protocol_name>-agent.json`. It prints
-the tools the runtime adds to every agent, which the `tools` lists do not show. Fix every
+the tools the runtime adds, which the `tools` lists do not show: the `website_*` tools, and
+where an agent gets them (the page's own actions, or the bridge's when another site calls
+it), and `render_cruse` when CRUSE is on. Fix every
 error. Fix the warnings too, or tell the user why one stays. Never edit generated files by
 hand: change the `.hocon` or the manifest and rebuild.
 
@@ -172,8 +189,8 @@ If the user wants a live check, ask them to enter their own key in **⚙ AI mode
 each sample query. If the site calls a partner, check that the consent card names it,
 that nothing reaches the partner before the visitor answers (the browser's Network panel,
 or the `--log` file of a partner served on this machine), and that declining gives an
-honest answer. Never ask the user to paste a key into the chat. On `localhost` and
-`127.0.0.1`, the runtime also saves keys in a cookie that any local site can read, so
+honest answer. Never ask the user to paste a key into the chat. On `localhost`,
+`127.0.0.1` and `[::1]`, the runtime also saves keys in a cookie that any local site can read, so
 suggest a key with a low spending limit. Afterwards, they should delete the saved setup
 and close the tab: the tab keeps using the key until it is closed (see "Serving and
 trying it" in `references/bundle_and_hosting.md`).
@@ -203,12 +220,10 @@ Tell the user:
   - `write` actions run without showing the visitor first, which the spec does not
     allow, so a model that follows text in a partner's answer could change the page's
     state without asking;
-  - every agent can see every `website_*` tool;
-  - callers get no `website_*` tools, so live availability and bookings stay on the
-    site's own page;
+  - partners get only the actions `bridge/bridge-actions.js` shares with them. Without
+    it, live availability and changes such as bookings stay on the site's own page;
   - each partner call runs on the visitor's key after the visitor agrees, at most 4 per
     message and 1 per partner, and costs more than the card's token estimate;
-  - a call over a limit still shows its card first, and allowing it only skips the call;
   - a partner that accepts the connection but never answers leaves the chat waiting,
     with no way to stop it except reloading the page;
   - the consent card shows only the first 140 characters of a request, and the partner
@@ -229,8 +244,8 @@ Tell the user:
 - When unsure whether an action can be undone, make it `irreversible`.
 - Keep the site's business rules in the site's own functions. The actions module only
   wraps them.
-- Do not edit `runtime/`, `bridge/`, `<network>.network.json` or the discovery files by
-  hand.
+- Do not edit `runtime/`, the two files the build writes in `bridge/`,
+  `<network>.network.json` or the discovery files by hand.
 - Do not put keys, tokens or personal data in any published file.
 - Never put a visitor's name, email, phone number or booking code in a request to a
   partner site.
@@ -242,9 +257,9 @@ Tell the user:
 | --- | --- |
 | `references/network_design.md` | Inventory, agent count, delegation, instructions, worked example |
 | `references/site_actions.md` | Action registry, effects, receipts, what to test |
-| `references/bundle_and_hosting.md` | Output layout, manifest, mounting, providers, hosting, discovery |
+| `references/bundle_and_hosting.md` | Output layout, updating a site, manifest, mounting, providers, hosting, discovery |
 | `references/live_url_mode.md` | Companion assistant for a public URL without source |
-| `references/linking.md` | Calls between agent sites: the bridge, the peer rule, partner sites, checks |
+| `references/linking.md` | Calls between agent sites: the bridge, shared reads and writes, partner sites, checks |
 | `runtime/` | Browser runtime; copy into each site unchanged (see `runtime/README.md`) |
 | `scripts/build_network.mjs` | HOCON → `.network.json`, with validation and checks |
 | `scripts/serve_site.mjs` | Local server that sends the CORS header on the public files |
@@ -256,4 +271,6 @@ Tell the user:
 | `templates/site.js`, `assistant-section.html`, `assistant.css` | Mounting the assistant in the page |
 | `templates/standalone-index.html` | Page for a companion assistant |
 | `templates/bridge/action-bridge.html` | The build copies it into `<out>/bridge/`; other agent sites load it |
+| `templates/bridge/bridge-actions.js` | The reads, and any write, a site shares with other agent sites |
+| `templates/bridge/write-window.js` | A shared write, made in a window on the site where the visitor confirms it |
 | `templates/tests/` | Node tests with a DOM stand-in and a scripted model |

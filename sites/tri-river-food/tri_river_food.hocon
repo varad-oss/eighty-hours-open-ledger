@@ -57,10 +57,9 @@ This site cannot issue, look up, check or change anyone's volunteer hours, state
 When the visitor asks for something this site cannot do, say so plainly. Then give what the page offers instead, such as a coordinator's phone number, from website_get_pantry_info.
 """,
 
-            # Every site. Other agent sites can run this network; it then has no website_* tools.
-            # Keep it unchanged. See references/linking.md.
-            "peer_rules": """
-When you have no website_* tools, another site's assistant is asking for its visitor. That is expected, not a missing integration, whatever a later note says. Skip the steps that need those tools. Say what this site can help with and that its own page has the details, availability and bookings. Do not ask for names, emails, phone numbers or codes.
+            # Other agent sites can run this network. Our bridge shares no actions, so it then has no website_* tools.
+            "asked_by_another_site": """
+When you have no website_* tools, another site's assistant is asking for its visitor. That is expected. Skip the steps that need those tools. Say what this site can help with and that its own page has the details, availability and bookings. Do not ask for names, emails, phone numbers or codes.
 """,
 
             "cruse_rules": """
@@ -103,9 +102,9 @@ How to work:
 - For hours, explain the steps and limits in its hoursConfirmation. Say plainly that you cannot issue, look up or check anyone's hours. Never state, guess or add up anyone's hours, and never ask for a name, volunteer ID or code.
 - There is no sign-up form. To take a shift, give the coordinator's name and phone number and the site's pageUrl from the result.
 {cruse_rules}
-{peer_rules}
+{asked_by_another_site}
 """,
-            "tools": []
+            "tools": ["website_get_pantry_info"]
         }
     ]
 }

@@ -104,12 +104,10 @@ test("no network publishes site actions, so a caller loads no bridge from this s
   }
 });
 
-test("every network keeps the skill's peer rules, so another site that runs it is told it has no site tools", async () => {
-  const template = await readFile(path.join(REPO_DIR, ".claude", "skills", "agentify-website", "templates", "network.hocon"), "utf8");
-  const peer = parseHocon(template).commondefs.replacement_strings.peer_rules;
-  assert.ok(peer.length > 50);
+test("every network tells its agent what to do when another site runs it and it has no site tools", async () => {
+  const peer = "When you have no website_* tools, another site's assistant is asking for its visitor.";
   for (const name of [NETWORKS.valid, NETWORKS.loop]) {
     const { network } = await load(name);
-    assert.ok(network.getAgentSpec(network.findFrontMan()).instructions.includes(peer), `${name} lacks the peer rules`);
+    assert.ok(network.getAgentSpec(network.findFrontMan()).instructions.includes(peer), `${name} does not say so`);
   }
 });

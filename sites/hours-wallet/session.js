@@ -130,7 +130,7 @@ function watchInference(events, freeRouter) {
 export function getSession() {
   booting ??= (async () => {
     const manifest = await (await fetch(new URL("./agent-manifest.json", import.meta.url))).json();
-    const config = buildConfig({ hostname: location.hostname, allowedPeers: manifest.allowed_peers });
+    const config = { ...buildConfig({ hostname: location.hostname, allowedPeers: manifest.allowed_peers }), stateCopy: new URL("./state/", import.meta.url).href };
     const vault = await openVault();
     const wallet = new Wallet({ config, vault, fetchImpl: globalThis.fetch.bind(globalThis) });
     await wallet.init();
@@ -139,7 +139,8 @@ export function getSession() {
     const i18n = new I18n(dicts, typeof saved === "string" ? saved : navigator.language?.toLowerCase().startsWith("es") ? "es" : "en");
     const events = new EventTarget();
     watchInference(events, manifest.llm_router?.keyless === true && typeof manifest.llm_router.base_url === "string" ? manifest.llm_router.base_url : "");
-    await wallet.loadTrust();
+    // No other site is contacted before the member reads a notice here.
+    await wallet.loadTrust({ ownCopy: wallet.noticeSummary() === null });
     const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("hours-wallet") : null;
     /** @type {Session} */
     const session = {

@@ -14,8 +14,9 @@ import { memberSalt, subjectCommitment } from "@ohl/ledger/attest";
 import { sha256Bytes } from "@ohl/ledger/crypto";
 
 import { DEMO_IDENTITY } from "../../sites/hours-wallet/config.js";
-import { build, deploy } from "../deploy.mjs";
+import { build, deploy, MODEL_PROVIDERS } from "../deploy.mjs";
 import { HOSTED_SITES } from "../origins.mjs";
+import { checkStateCopy } from "../sync-state-copy.mjs";
 
 const run = promisify(execFile);
 const REPO = path.resolve(import.meta.dirname, "..", "..");
@@ -97,11 +98,12 @@ test("no built file mentions this computer, a placeholder, a private note or pla
   const reviewed = JSON.parse(await readFile(path.join(REPO, "deploy", "reviewed-local-mentions.json"), "utf8"));
   for (const name of Object.keys(reviewed)) {
     assert.match(name, /^(runtime|ledger|third_party|design\/fonts)\//, "only vendored code may be on the reviewed list");
-    assert.ok(reviewed[name].every((/** @type {string} */ s) => !/private_note|example\.workers\.dev|127\.0\.0\.1:80[89]\d|localhost:80[89]\d/.test(s)), name);
+    assert.ok(reviewed[name].every((/** @type {string} */ s) => s.includes("marrow_point_harbor_tours") /* the upstream runtime's own comment */ || !/private_note|example\.workers\.dev|127\.0\.0\.1:80[89]\d|localhost:80[89]\d/.test(s)), name);
   }
   const seen = [];
   for (const file of await files(out)) {
-    const body = await text(file);
+    // A policy names the visitor's own computer for a local model, at exactly these two ports.
+    const body = (await text(file)).replace(/connect-src [^;]*/g, (s) => s.replace(/ http:\/\/localhost:(11434|1234)(?= |$)/g, ""));
     const inSite = file.slice(file.indexOf("/") + 1);
     for (const line of body.split("\n")) {
       for (const match of line.matchAll(/127\.0\.0\.1|localhost|LOCALHOST|Localhost|http:\/\/(?!www\.w3\.org\/)|example\.workers\.dev|private_note/g)) {
@@ -132,11 +134,11 @@ test("every manifest, link list and CSP names the configured origins and no plac
   assert.ok(hocon.includes(`${SITES["riverbend-health"]}/riverbend_health`));
   const index = await text("hours-wallet", "app.html");
   const meta = /content="(default-src[^"]*)"/.exec(index)?.[1] ?? "";
-  assert.deepEqual(directives(meta)["connect-src"].sort(), ["'self'", WORKERS["wallet-proxy"], SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"], WALLET, "https://api.otari.ai", "https://openrouter.ai"].sort());
+  assert.deepEqual(directives(meta)["connect-src"].sort(), ["'self'", WORKERS["wallet-proxy"], SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"], WALLET, ...MODEL_PROVIDERS].sort());
 });
 
 test("each built _headers: HSTS everywhere, CORS only on public files, a strict CSP on every page", async () => {
-  const origins = new Set([...Object.values(SITES), ...Object.values(WORKERS), "https://api.otari.ai", "https://openrouter.ai", "https://router.helping-hands-hub.example"]);
+  const origins = new Set([...Object.values(SITES), ...Object.values(WORKERS), ...MODEL_PROVIDERS, "https://router.helping-hands-hub.example"]);
   const publicPattern = /^\/(agent-manifest\.json|links\.json|agent-mcp\.json|[a-z_]+\.network\.json|[a-z_]+\.hocon|(\.well-known|rules|forms|trust|vouchers)\/\*)$/;
   for (const site of HOSTED_SITES) {
     const rules = parseHeaders(await text(site, "_headers"));
@@ -433,4 +435,27 @@ test("deploy, logged in: workers first, then each Pages project, only through wr
   const failing = fake((line) => ({ status: line.includes("wrangler deploy") ? 1 : 0, output: "boom" }));
   await assert.rejects(deploy({ outDir: out, run: failing.run }), /failed/);
   assert.equal(failing.calls.length, 3, "it stops at the first failure");
+});
+
+test("every AI service the settings panel offers is in the wallet's own policy, and only this computer's model ports are plain http", async () => {
+  const { API_KEY_PROVIDERS } = await import(pathToFileURL(path.join(REPO, "sites", "hours-wallet", "runtime", "ui.js")).href);
+  const offered = API_KEY_PROVIDERS.map((/** @type {{ router: string }} */ provider) => new URL(provider.router).origin);
+  assert.ok(offered.length >= 6, offered.join(" "));
+  for (const origin of offered) {
+    assert.ok(MODEL_PROVIDERS.includes(origin), origin);
+  }
+  assert.deepEqual(MODEL_PROVIDERS.filter((o) => !o.startsWith("https://")), ["http://localhost:11434", "http://localhost:1234"]);
+  for (const page of ["index.html", "app.html"]) {
+    const html = await readFile(path.join(REPO, "sites", "hours-wallet", page), "utf8");
+    const sources = directives(/content="(default-src[^"]*)"/.exec(html)?.[1] ?? "")["connect-src"];
+    for (const origin of MODEL_PROVIDERS) {
+      assert.ok(sources.includes(origin), `${page}: ${origin}`);
+    }
+  }
+});
+
+test("the wallet's hosted copy of the state's files is the hosted state's own", async () => {
+  assert.deepEqual(await checkStateCopy(path.join(out, "juniper-coverage"), path.join(out, "hours-wallet")), []);
+  const copy = await json("hours-wallet", "state/manifest.json");
+  assert.deepEqual(Object.keys(copy.trust.anchors), ["hosted"]);
 });

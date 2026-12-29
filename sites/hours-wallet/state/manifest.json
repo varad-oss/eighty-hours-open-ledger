@@ -1,0 +1,32 @@
+{
+  "copied_from": "The State of Juniper's coverage office (fictional): its agent-manifest.json",
+  "trust": {
+    "anchors": {
+      "local": "./trust/anchors.local.json",
+      "hosted": "./trust/anchors.hosted.json"
+    },
+    "verify_page": "./verify.html"
+  },
+  "rules": {
+    "medicaid": {
+      "path": "./rules/medicaid-ce.json",
+      "program": "medicaid",
+      "version": "2026-11-19",
+      "status": "published",
+      "bundle_hash": "052df95394892584dcf7f8d85c32c4a8f9a172332eed291ab91e006b03882947",
+      "integrity": "sha256-U7Rr1SybO4mwn7L40LKRDPP22dXouKlbd4u512C4Ex0="
+    },
+    "snap": {
+      "path": "./rules/snap-abawd.json",
+      "program": "snap",
+      "version": "2026-11-19",
+      "status": "stub",
+      "bundle_hash": "b8927490a930ffac717f29af70493dec04533a706c661e470b156d3ec9bf9cb9",
+      "integrity": "sha256-PiIkYqFk1J60Rw/P7CW44L0s1eWrH/6Gp/NCsTVmUFU="
+    }
+  },
+  "form": {
+    "path": "./forms/community-engagement-report.html.txt",
+    "integrity": "sha256-Es60HdrTgAOpk4PnjljfTw8aSFXBv1bgyhLNUfk8a00="
+  }
+}

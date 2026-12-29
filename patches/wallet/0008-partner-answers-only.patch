@@ -1,5 +1,37 @@
+diff --git a/engine.js b/engine.js
+index 1e4d608..dc71de2 100644
+--- a/engine.js
++++ b/engine.js
+@@ -1,5 +1,5 @@
+ // Changed by agentic-web. See README.md in this folder for what changed.
+-// Changed by Open Ledger (patches/wallet/0001-0004): see patches/wallet/README.md.
++// Changed by Open Ledger (patches/wallet/0001-0004, 0008): see patches/wallet/README.md.
+ // engine.js — top-level orchestration: load a published network from an origin,
+ // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
+ // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
+@@ -344,8 +344,9 @@ export class Engine {
+     if (validation.errors && validation.errors.length) {
+       throw new Error(`Network '${network.name}' (${hostOf(base)}) failed validation: ${validation.errors.join("; ")}`);
+     }
+-    const bundleUrl = manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null;
+-    const integrity = manifest.coded_tools?.integrity || null; // optional SRI digest
++    // Open Ledger 0008: only this page's own code is ever loaded. A partner's bundle is never fetched or run.
++    const bundleUrl = isTop && manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null;
++    const integrity = (isTop && manifest.coded_tools?.integrity) || null; // optional SRI digest
+     // LLM routing boundary. The top site chooses the active router. Peer manifests
+     // contribute network definitions only and can never redirect execution or keys.
+     let routerBase;
+@@ -620,7 +621,7 @@ export class Engine {
+       const fetchedUrls = {
+         manifest: `${base}/agent-manifest.json`,
+         hocon: resolveUrl(base, entry.hocon),
+-        toolBundle: manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null,
++        toolBundle: null, // Open Ledger 0008: a partner's code is not loaded
+       };
+       // Open Ledger 0006: a partner gives answers only. Its site actions are never looked for or run, so no bridge
+       // frame or window is opened and nothing about them can hold up the answer.
 diff --git a/runner.js b/runner.js
-index 4cc77d5..7a4bb2f 100644
+index e2e6e53..accebe5 100644
 --- a/runner.js
 +++ b/runner.js
 @@ -1,6 +1,6 @@
@@ -29,7 +61,7 @@ index 4cc77d5..7a4bb2f 100644
  // Open Ledger 0001. Only an exact "allow" is a yes. A missing hook, a missing answer or any other word is a no.
  function consentGranted(decision) {
    return decision === "allow";
-@@ -195,6 +207,10 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
+@@ -332,6 +344,10 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
    for (const ref of spec.tools || []) {
      const c = network.classifyTool(ref);
      if (c.kind === "missing") continue;
@@ -40,7 +72,7 @@ index 4cc77d5..7a4bb2f 100644
  
      if (c.kind === "mcp") {
        // Discovering third-party MCP tools requires a tools/list call. Gate that
-@@ -237,6 +253,9 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
+@@ -374,6 +390,9 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
            parent: parentSpan, origin: ctx.displayOrigin, target: ref,
            reason: "already visited in this request",
          });
@@ -50,18 +82,24 @@ index 4cc77d5..7a4bb2f 100644
          continue;
        }
        // Do NOT contact the peer here. Advertise a generic schema and defer the
-@@ -265,7 +284,9 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
-   // Irreversible operations also require the host's confirmation callback.
-   // Only the visitor's own site gets them. A partner network runs on this page, and a
-   // partner's actions would reach this page's confirmation dialog.
--  const callable = new Set(ctx.isTop ? ctx.manifest?.actions?.agentTools || [] : []);
-+  // Open Ledger 0008: and of this site's agents only the front one. A helper agent reads what partners say, so it
-+  // is given nothing that can read or change the visitor's data.
-+  const callable = new Set(ctx.isTop && spec.name === ctx.frontMan ? ctx.manifest?.actions?.agentTools || [] : []);
-   for (const action of ctx.actions?.catalog({ base: ctx.baseOrigin, network: network.name }) || []) {
-     if (!callable.has(action.name) || action.availability !== "local-only"
-       || (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function")) continue;
-@@ -324,6 +345,7 @@ function entryAllowsParallel(entry) {
+@@ -416,10 +435,12 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
+       toolSchemas.push(schemaFor(name, c.spec.function));
+     }
+   }
+-  // A network file built before toolbox agents names none. Each of its agents then gets
+-  // every action websiteToolRefusal allows, as older runtimes gave them, so a partner that
+-  // has not rebuilt keeps its actions.
+-  if (!namesWebsiteToolbox(network)) {
++  // A network file built before toolbox agents names none. Its agents then get the actions
++  // websiteToolRefusal allows, as older runtimes gave them.
++  // Open Ledger 0008: only on the visitor's own site, and there only the front agent. A helper agent reads what
++  // partners say, so it is given nothing that can read or change the visitor's data. A network that names toolbox
++  // agents says for itself which agent gets which action.
++  if (ctx.isTop && spec.name === ctx.frontMan && !namesWebsiteToolbox(network)) {
+     for (const action of actions.values()) {
+       if (websiteToolRefusal(ctx, action)) continue;
+       const name = `website_${action.name}`;
+@@ -523,6 +544,7 @@ function entryAllowsParallel(entry) {
  function toolKind(entry) {
    if (!entry) return "unknown";
    return {
@@ -69,7 +107,7 @@ index 4cc77d5..7a4bb2f 100644
      agent: "agent",
      coded: "coded (sandbox)",
      toolbox: "REST (backend)",
-@@ -395,6 +417,10 @@ export async function executeToolCalls(ctx, calls, parentSpan, chain, { maxConcu
+@@ -606,6 +628,10 @@ export async function executeToolCalls(ctx, calls, parentSpan, chain, { maxConcu
  export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
    const { trace } = ctx;
  
@@ -80,7 +118,7 @@ index 4cc77d5..7a4bb2f 100644
    if (entry.kind === "presentation") {
      if (!ctx.presentationOutput) throw new Error("No presentation output is available for this invocation.");
      const normalized = normalizePresentation(args.presentation, ctx.invocation);
-@@ -509,7 +535,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+@@ -732,7 +758,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
      const label = entry.label || host;
      const parsed = parseExternalAgent(entry.url, ctx.baseOrigin);
      const target = `${parsed.origin}::${parsed.agentName}`;
@@ -89,46 +127,14 @@ index 4cc77d5..7a4bb2f 100644
      const skip = (reason) => {
        ctx.trace.note("composition_limit", {
          parent: parentSpan, origin: ctx.displayOrigin, target: entry.url,
-@@ -609,7 +635,9 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
-   const websiteContext = proposalCatalog.length || !catalog.length
-     ? actionContext(proposalCatalog)
+@@ -846,7 +872,9 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
+     : !catalog.length ? ""
+     : !agentHasWebsiteTools(ctx, ctx.network, ctx.network.getAgentSpec(agentName)) ? ""
      : "\nWebsite operations are connected as website_* tools. CRUSE forms remain available to collect missing details in one step. Return an ordinary form without submit.actions; its submitted values arrive as CRUSE interaction data on the next turn. Then call the appropriate website tool using those values. A form submission only supplies answers; checkout still requires the tool's browser confirmation. Do not report a missing integration.\n";
 -  const context = presentationContext + (presentationContext && ctx.actions ? websiteContext : "");
 +  // Open Ledger 0008: a helper agent of this page has no website_* tools, so it is not told about any.
-+  const helper = ctx.isTop && agentName !== ctx.frontMan;
++  const helper = ctx.isTop && agentName !== ctx.frontMan && !namesWebsiteToolbox(ctx.network);
 +  const context = presentationContext + (presentationContext && ctx.actions && !helper ? websiteContext : "");
    const network = Object.create(ctx.network);
    network.getAgentSpec = (name) => {
      const spec = ctx.network.getAgentSpec(name);
-diff --git a/engine.js b/engine.js
-index 6ec76ff..e6d3d7b 100644
---- a/engine.js
-+++ b/engine.js
-@@ -1,5 +1,5 @@
- // Changed by agentic-web. See README.md in this folder for what changed.
--// Changed by Open Ledger (patches/wallet/0001-0004): see patches/wallet/README.md.
-+// Changed by Open Ledger (patches/wallet/0001-0004, 0008): see patches/wallet/README.md.
- // engine.js — top-level orchestration: load a published network from an origin,
- // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
- // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
-@@ -316,8 +316,9 @@ export class Engine {
-     if (validation.errors && validation.errors.length) {
-       throw new Error(`Network '${network.name}' (${hostOf(base)}) failed validation: ${validation.errors.join("; ")}`);
-     }
--    const bundleUrl = manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null;
--    const integrity = manifest.coded_tools?.integrity || null; // optional SRI digest
-+    // Open Ledger 0008: only this page's own code is ever loaded. A partner's bundle is never fetched or run.
-+    const bundleUrl = isTop && manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null;
-+    const integrity = (isTop && manifest.coded_tools?.integrity) || null; // optional SRI digest
-     // LLM routing boundary. The top site chooses the active router. Peer manifests
-     // contribute network definitions only and can never redirect execution or keys.
-     let routerBase;
-@@ -561,7 +562,7 @@ export class Engine {
-       const fetchedUrls = {
-         manifest: `${base}/agent-manifest.json`,
-         hocon: resolveUrl(base, entry.hocon),
--        toolBundle: manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null,
-+        toolBundle: null, // Open Ledger 0008: a partner's code is not loaded
-       };
-       // Open Ledger 0006: a partner gives answers only. Its site actions are never looked for or run, so no bridge
-       // frame or window is opened and nothing about them can hold up the answer.

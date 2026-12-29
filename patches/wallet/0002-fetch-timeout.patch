@@ -1,9 +1,5 @@
-Open Ledger wallet runtime patch 0002-fetch-timeout
-Every request to a partner, a link or an MCP server stops at a limit, and an unknown outcome is never retried.
-See patches/wallet/README.md.
-
 diff --git a/engine.js b/engine.js
-index c7ba5c7..df5922c 100644
+index e049b83..e685545 100644
 --- a/engine.js
 +++ b/engine.js
 @@ -10,7 +10,7 @@ import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatM
@@ -12,7 +8,7 @@ index c7ba5c7..df5922c 100644
  import { TraceBus } from "./trace.js";
 -import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js";
 +import { fetchManifest, fetchText, resolveUrl, RemoteRegistry, timedFetch, DEFAULT_FETCH_TIMEOUT_MS } from "./remote.js";
- import { runAgent } from "./runner.js";
+ import { DeadlineClock, runAgent, toolFailure } from "./runner.js";
  import { McpClient } from "./mcp.js";
  import { fallbackModel, normalizeModelName } from "./model.js";
 @@ -21,6 +21,17 @@ import { ActionRegistry, actionBindings, cloneData } from "./actions.js";
@@ -41,15 +37,15 @@ index c7ba5c7..df5922c 100644
 +export async function isPublishedMockRouter(router, fetchImpl = fetch, options = {}) {
    try {
      const url = new URL(router);
--    const response = await fetchImpl(`${url.origin}/agent-manifest.json`, { cache: "no-store" });
+-    const response = await fetchImpl(`${url.origin}/agent-manifest.json`, { cache: "no-store", credentials: "omit" });
 -    if (!response.ok) return false;
 -    const manifest = await response.json();
-+    const manifest = await timedFetch(`${url.origin}/agent-manifest.json`, { cache: "no-store" }, { ms: options.ms, fetchImpl, read: async (response) => (response.ok ? response.json() : null) });
++    const manifest = await timedFetch(`${url.origin}/agent-manifest.json`, { cache: "no-store", credentials: "omit" }, { ms: options.ms, fetchImpl, read: async (response) => (response.ok ? response.json() : null) });
 +    if (!manifest) return false;
      const declared = manifest?.llm_router || {};
      return declared.mock === true && sameRouter(router, declared.base_url);
    } catch {
-@@ -95,7 +105,9 @@ export function selectPeerRouter(callerRouter) {
+@@ -110,7 +120,9 @@ export function selectPeerRouter(callerRouter) {
  }
  
  export class Engine {
@@ -60,8 +56,8 @@ index c7ba5c7..df5922c 100644
      this.originUrl = (originUrl || (typeof location !== "undefined" ? location.origin : "")).replace(/\/$/, "");
      this.trace = trace || new TraceBus();
      this.sandboxWorkerUrl = sandboxWorkerUrl || "/runtime/sandbox-worker.js";
-@@ -157,6 +169,11 @@ export class Engine {
-     return pending;
+@@ -212,6 +224,11 @@ export class Engine {
+     }, composition);
    }
  
 +  // How every request of this engine waits: the limit, and a notice naming the host when it is reached.
@@ -72,7 +68,7 @@ index c7ba5c7..df5922c 100644
    // Load the prebuilt LangChain.js AgentRunner bundle and use it as the loop.
    async enableLangChain() {
      const mod = await import("./generated/agent-runner.bundle.js");
-@@ -168,15 +185,16 @@ export class Engine {
+@@ -223,15 +240,16 @@ export class Engine {
    async loadTop() {
      const span = this.trace.start("compile", { origin: hostOf(this.originUrl), what: "top network" });
      try {
@@ -91,7 +87,7 @@ index c7ba5c7..df5922c 100644
          const oldRouter = this.routerOverride;
          this.routerOverride = manifest.llm_router?.byok_router || "";
          this.trace.note("router_correction", {
-@@ -209,9 +227,9 @@ export class Engine {
+@@ -265,9 +283,9 @@ export class Engine {
  
    async _compile(base, manifest, entry, { isTop = false } = {}) {
      const hoconUrl = resolveUrl(base, entry.hocon);
@@ -103,17 +99,17 @@ index c7ba5c7..df5922c 100644
      config.links = { ...(config.links || {}), ...publishedLinks };
      const network = new AgentNetwork(config, entry.name || entry.hocon);
      // Validation gate: a network with structural errors must never run. (Warnings
-@@ -255,13 +273,15 @@ export class Engine {
+@@ -315,13 +333,15 @@ export class Engine {
      }
    }
  
 -  async _loadPublishedLinks(base, networkName) {
 +  async _loadPublishedLinks(base, networkName, { isTop = false } = {}) {
      try {
--      const resp = await fetch(resolveUrl(base, "/links.json"), { cache: "no-store" });
+-      const resp = await fetch(resolveUrl(base, "/links.json"), { cache: "no-store", credentials: "omit" });
 -      if (!resp.ok) return {};
 -      const doc = await resp.json();
-+      const doc = await timedFetch(resolveUrl(base, "/links.json"), { cache: "no-store" }, {
++      const doc = await timedFetch(resolveUrl(base, "/links.json"), { cache: "no-store", credentials: "omit" }, {
 +        ...this.netOptions(), read: async (resp) => (resp.ok ? resp.json() : null),
 +      });
        return doc?.networks?.[networkName] || {};
@@ -124,7 +120,7 @@ index c7ba5c7..df5922c 100644
        return {};
      }
    }
-@@ -279,11 +299,11 @@ export class Engine {
+@@ -343,11 +363,11 @@ export class Engine {
      try { localStorage.setItem(this._linkKey(base, networkName, reference), target); } catch {}
      if (this.top?.manifest?.deployment?.mode === "static") return;
      try {
@@ -138,7 +134,7 @@ index c7ba5c7..df5922c 100644
      } catch {
        // Static hosts have no mutable endpoint; browser-local persistence remains.
      }
-@@ -298,7 +318,7 @@ export class Engine {
+@@ -362,7 +382,7 @@ export class Engine {
      }
      const requested = parsed.pathname.endsWith("/") ? "" : parsed.pathname.split("/").filter(Boolean).pop() || "";
      const origin = (requested ? new URL("./", parsed).href : `${parsed.origin}${parsed.pathname}`).replace(/\/$/, "");
@@ -147,15 +143,15 @@ index c7ba5c7..df5922c 100644
      const networks = manifest.networks || [];
      const norm = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
      let entry = requested ? networks.find((item) => item.name === requested) : null;
-@@ -387,6 +407,7 @@ export class Engine {
+@@ -469,6 +489,7 @@ export class Engine {
        // Static bundles use the dependency-free manual loop for browser://mock.
        externalRunner: llm.baseUrl === "browser://mock" ? null : self.agentRunner,
        routerBaseUrl: llm.baseUrl,
 +      fetchTimeoutMs: self.limits.fetchTimeoutMs,
        mock: llm.mock,
-       apiKey: self.byokKey,
-       // A partner network runs on the visitor's model, or on this site's front-agent model
-@@ -434,7 +455,7 @@ export class Engine {
+       publisherFunded: llm.publisherFunded,
+       apiKey: llm.publisherFunded ? "" : self.byokKey,
+@@ -523,7 +544,7 @@ export class Engine {
      });
      let session;
      try {
@@ -164,7 +160,7 @@ index c7ba5c7..df5922c 100644
        // Fail closed: only run the exact published network that was requested —
        // never silently fall back to a different (e.g. networks[0]) network.
        const entry = manifest.networks.find((n) => n.name === lastSeg);
-@@ -467,7 +488,7 @@ export class Engine {
+@@ -556,7 +577,7 @@ export class Engine {
      let client = this._mcpClients.get(url);
      if (!client) {
        const headers = (slyData && slyData.http_headers && slyData.http_headers[url]) || {};
@@ -174,10 +170,10 @@ index c7ba5c7..df5922c 100644
      }
      return client;
 diff --git a/mcp.js b/mcp.js
-index 7375088..042200e 100644
+index 50f28bf..195dfcf 100644
 --- a/mcp.js
 +++ b/mcp.js
-@@ -7,11 +7,18 @@
+@@ -8,11 +8,18 @@
  // the hosted server (or a proxy) must allow the browser origin. Per-server auth
  // headers can be supplied via sly_data.http_headers[serverUrl].
  
@@ -197,7 +193,7 @@ index 7375088..042200e 100644
      this.trace = trace;
      this.headers = headers || {};
      this.onProgress = onProgress;
-@@ -24,6 +31,7 @@ export class McpClient {
+@@ -25,6 +32,7 @@ export class McpClient {
      const span = this.trace?.start("mcp_call", {
        parent: parentSpan, peerOrigin: hostOf(this.url), url: this.url, method, args: params,
      });
@@ -205,11 +201,11 @@ index 7375088..042200e 100644
      try {
        const body = { jsonrpc: "2.0", method, params: params || {} };
        if (!notification) body.id = ++this.rpcId;
-@@ -35,34 +43,45 @@ export class McpClient {
-       };
+@@ -37,34 +45,45 @@ export class McpClient {
        if (this.sessionId) headers["Mcp-Session-Id"] = this.sessionId;
  
--      const resp = await fetch(this.url, { method: "POST", headers, body: JSON.stringify(body) });
+       // The peer policy saw only this.url, so a redirect fails instead of reaching another origin.
+-      const resp = await fetch(this.url, { method: "POST", headers, body: JSON.stringify(body), redirect: "error" });
 -      const sid = resp.headers.get("Mcp-Session-Id");
 -      if (sid) this.sessionId = sid;
 -      if (notification) { this.trace?.end(span, { status: "ok", notification: true }); return null; }
@@ -231,7 +227,7 @@ index 7375088..042200e 100644
 -          message,
 -        });
 -        this.onProgress?.({ method: notice.method, progress, message, params });
-+      const json = await timedFetch(this.url, { method: "POST", headers, body: JSON.stringify(body) }, {
++      const json = await timedFetch(this.url, { method: "POST", headers, body: JSON.stringify(body), redirect: "error" }, {
 +        ms: this.timeoutMs,
 +        onTimeout: this.onTimeout,
 +        read: async (resp) => {
@@ -273,7 +269,7 @@ index 7375088..042200e 100644
        throw err;
      }
    }
-@@ -77,6 +96,8 @@ export class McpClient {
+@@ -79,6 +98,8 @@ export class McpClient {
        }, { parentSpan });
        await this._rpc("notifications/initialized", {}, { parentSpan, notification: true });
      })();
@@ -283,10 +279,10 @@ index 7375088..042200e 100644
    }
  
 diff --git a/remote.js b/remote.js
-index e22f6f1..79d0b49 100644
+index 8f18a83..d09c6b6 100644
 --- a/remote.js
 +++ b/remote.js
-@@ -3,19 +3,90 @@
+@@ -4,19 +4,92 @@
  // locally. This is the "fetch-and-run-locally" cross-origin composition model:
  // there is no agent server — the caller's browser runs the peer's published files.
  
@@ -363,10 +359,11 @@ index e22f6f1..79d0b49 100644
 +export async function fetchManifest(originUrl, options = {}) {
    const base = originUrl.replace(/\/$/, "");
    const url = `${base}/agent-manifest.json`;
--  const resp = await fetch(url);
+-  const resp = await fetch(url, { credentials: "omit" }); // public file: send no cookies
 -  if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
 -  const manifest = await resp.json();
-+  const manifest = await timedFetch(url, {}, { ...options, read: async (resp) => {
++  const manifest = await timedFetch(url, { credentials: "omit" }, { // public file: send no cookies
++    ...options, read: async (resp) => {
 +    if (!resp.ok) throw new Error(`manifest fetch ${resp.status} for ${url}`);
 +    return resp.json();
 +  } });
@@ -374,11 +371,12 @@ index e22f6f1..79d0b49 100644
  }
  
 -export async function fetchText(url) {
--  const resp = await fetch(url);
+-  const resp = await fetch(url, { credentials: "omit" }); // public file: send no cookies
 -  if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
 -  return resp.text();
 +export async function fetchText(url, options = {}) {
-+  return timedFetch(url, {}, { ...options, read: async (resp) => {
++  return timedFetch(url, { credentials: "omit" }, { // public file: send no cookies
++    ...options, read: async (resp) => {
 +    if (!resp.ok) throw new Error(`fetch ${resp.status} for ${url}`);
 +    return resp.text();
 +  } });
@@ -386,18 +384,19 @@ index e22f6f1..79d0b49 100644
  
  // Resolve a relative path against an origin base.
 diff --git a/runner.js b/runner.js
-index 7adbb57..a64ae25 100644
+index 23b1f47..c60088e 100644
 --- a/runner.js
 +++ b/runner.js
-@@ -15,6 +15,7 @@ import { actionContext, proposalRefs } from "./actions.js";
+@@ -15,7 +15,7 @@ import { actionContext, pickSlyData, proposalRefs } from "./actions.js";
  import { parseAgentResponse, agentPresentationContext, normalizePresentation, consolidateIntakePresentations } from "./cruse.js";
  import { applyPendingSteering, runInterruptibleModelCall } from "./turn-control.js";
  import { assertModelForRouter, effectiveModel } from "./model.js";
-+import { timedFetch } from "./remote.js";
+-import { RemoteRegistry } from "./remote.js";
++import { RemoteRegistry, timedFetch } from "./remote.js";
  
  let invocationSequence = 0;
  
-@@ -675,10 +676,13 @@ async function dispatchRest(ctx, entry, args, parentSpan) {
+@@ -933,10 +933,13 @@ async function dispatchRest(ctx, entry, args, parentSpan) {
      method, url, headers: token ? { Authorization: "Bearer <redacted>" } : {},
    });
    try {

@@ -97,6 +97,11 @@ main { overflow-x: clip; }
 .bar .btn { color: var(--on-action); padding-inline: 1.1rem; }
 .made-up { max-width: var(--wide); margin: auto; padding: var(--s3) var(--gutter) 0; font-size: 0.875rem; color: var(--ink-soft); }
 .made-up p { max-width: none; }
+/* the demonstration's three points of view, on the page of each */
+.made-up:has(.as) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s5); }
+.as { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.as a { color: var(--ink); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.as a[aria-current] { color: var(--ink-soft); text-decoration: none; }
 
 .wrap { max-width: var(--wide); margin: auto; padding: 0 var(--gutter); }
 .band { padding: var(--s8) 0; }

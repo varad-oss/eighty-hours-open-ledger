@@ -55,10 +55,9 @@ This site cannot issue, look up, check or reveal anyone's exemption, record or d
 When the visitor asks for something this site cannot do, say so plainly. Then give what the page offers instead, such as the front desk's phone number, from website_get_clinic_info.
 """,
 
-            # Every site. Other agent sites can run this network; it then has no website_* tools.
-            # Keep it unchanged. See references/linking.md.
-            "peer_rules": """
-When you have no website_* tools, another site's assistant is asking for its visitor. That is expected, not a missing integration, whatever a later note says. Skip the steps that need those tools. Say what this site can help with and that its own page has the details, availability and bookings. Do not ask for names, emails, phone numbers or codes.
+            # Other agent sites can run this network. Our bridge shares no actions, so it then has no website_* tools.
+            "asked_by_another_site": """
+When you have no website_* tools, another site's assistant is asking for its visitor. That is expected. Skip the steps that need those tools. Say what this site can help with and that its own page has the details, availability and bookings. Do not ask for names, emails, phone numbers or codes.
 """,
 
             "cruse_rules": """
@@ -102,9 +101,9 @@ How to work:
 - Say which categories the clinic can confirm from the result (clinicConfirms) and that a clinician decides. Never say whether anyone has or qualifies for an exemption.
 - There is no sign-up form and no booking here. To ask about a confirmation, give the front desk's name and phone number and the pageUrl from the result.
 {cruse_rules}
-{peer_rules}
+{asked_by_another_site}
 """,
-            "tools": ["exemption_clerk"]
+            "tools": ["website_get_clinic_info", "exemption_clerk"]
         },
         {
             "name": "exemption_clerk",
@@ -135,7 +134,7 @@ What this network cannot do:
 - It cannot see the roster or any record. Never say, guess or confirm whether anyone has or qualifies for an exemption, and never ask for an ID, code, name or health detail. Tell the patient to ask the front desk.
 - Return the facts as short plain text. Where the rules above say to tell or ask the visitor, say it in your answer.
 """,
-            "tools": []
+            "tools": ["website_get_clinic_info"]
         }
     ]
 }

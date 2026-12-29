@@ -13,12 +13,20 @@
 // (irreversible).
 import { getSession, peekSession } from "./session.js";
 
+/** @returns {string} Where the member puts a notice: the box is in the wallet, and the home page only links to it. */
+const where = () =>
+  typeof document === "object" && document.getElementById("notice-text") !== null
+    ? "The member can paste it into the notice box on this page, or press Use the sample notice to try the demonstration."
+    : "This is the home page, which has no notice box. Tell the member to press Start with your notice (it opens the wallet), then paste the notice there or press Use the sample notice.";
+
 /** The fixed wording of each reason the wallet gives a refusal. */
 const REFUSALS = Object.freeze({
   origin_not_allowed: "That website is not one this wallet is allowed to contact.",
   issuer_not_recognized: "The state does not recognize that organization.",
   trust_unavailable: "The state's list of trusted organizations is not loaded, so nothing can be checked.",
-  needs_notice: "The member has not read a notice yet.",
+  get needs_notice() {
+    return `The member has not read a notice yet. ${where()}`;
+  },
   needs_code: "The member must type their ID and code into the form on the page first.",
   needs_name: "The member must type their name on the page first.",
   needs_form: "The form has not been filled in yet.",
@@ -223,7 +231,7 @@ class SiteActions {
     // Said in words, next to the facts: with the flag alone the model asked members to paste a letter the page had read.
     const note = view.notice_read
       ? "The page has read the member's notice (their letter). Explain it from these facts and with notice_reader; do not ask for it."
-      : "The page has not read a notice yet. The member can paste it into the notice box on the page.";
+      : `No notice has been read yet, so nothing is on file here about the member. ${where()}`;
     return { ok: true, ...view, note };
   }
 

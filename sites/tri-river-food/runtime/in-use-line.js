@@ -33,6 +33,10 @@ export class InUseLine {
     if (setup.mock) return "In use: the demo mock, no real model";
     // Open Ledger 0004: the page's free assistant, called with no key.
     if (setup.keyless) return "In use: the free assistant, no key needed (limited each month)";
+    // A publisher-funded router is paid for by the site, so there is no key to show.
+    if (setup.publisherFunded) {
+      return `In use: ${InUseLine.modelLabel(setup.model, setup.siteModel)} · paid for by this site, no key needed`;
+    }
     const key = String(setup.key || "").trim();
     if (!key || key === "demo") return "In use: no key yet";
     const parts = [

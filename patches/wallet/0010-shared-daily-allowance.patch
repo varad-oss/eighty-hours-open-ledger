@@ -1,8 +1,8 @@
 diff --git a/llm.js b/llm.js
-index a739868..4d1b052 100644
+index 0d59bb0..e272e17 100644
 --- a/llm.js
 +++ b/llm.js
-@@ -67,6 +67,9 @@ export function keylessProblem(status, body, retryAfter, host) {
+@@ -68,6 +68,9 @@ export function keylessProblem(status, body, retryAfter, host) {
      // Open Ledger 0009: the proxy's daily limit for one connection (one IP address).
      case "client_daily_capped":
        return `The free assistant has reached today's limit for your connection. It starts again at midnight UTC. ${own}`;

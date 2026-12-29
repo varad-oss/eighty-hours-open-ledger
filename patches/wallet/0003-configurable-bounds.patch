@@ -1,9 +1,5 @@
-Open Ledger wallet runtime patch 0003-configurable-bounds
-A page's manifest may lower the runtime's bounds, never raise them, and reaching one is shown.
-See patches/wallet/README.md.
-
 diff --git a/engine.js b/engine.js
-index df5922c..43339b4 100644
+index e685545..66b2b9d 100644
 --- a/engine.js
 +++ b/engine.js
 @@ -32,6 +32,27 @@ export function resolveFetchTimeout(manifestValue, optionValue) {
@@ -34,7 +30,7 @@ index df5922c..43339b4 100644
  function normOrigin(url) {
    try { return new URL(url).origin; } catch { return String(url || ""); }
  }
-@@ -107,7 +128,7 @@ export function selectPeerRouter(callerRouter) {
+@@ -122,7 +143,7 @@ export function selectPeerRouter(callerRouter) {
  export class Engine {
    constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride, fetchTimeoutMs } = {}) {
      this.fetchTimeoutOption = fetchTimeoutMs;
@@ -43,7 +39,7 @@ index df5922c..43339b4 100644
      this.originUrl = (originUrl || (typeof location !== "undefined" ? location.origin : "")).replace(/\/$/, "");
      this.trace = trace || new TraceBus();
      this.sandboxWorkerUrl = sandboxWorkerUrl || "/runtime/sandbox-worker.js";
-@@ -187,7 +208,9 @@ export class Engine {
+@@ -242,7 +263,9 @@ export class Engine {
      try {
        const { manifest, base } = await fetchManifest(this.originUrl, this.netOptions());
        const entry = manifest.networks[0];
@@ -54,38 +50,57 @@ index df5922c..43339b4 100644
        // Set manifest early so resolveRemote/resolveMcp policy checks have it.
        this.top = { manifest, base };
        const hasConfiguredModel = !!String(this.modelOverride || "").trim();
-@@ -565,11 +588,13 @@ export class Engine {
-         composition: {
-           remoteCalls: 0,
-           peerCalls: new Map(),
--          maxRemoteCalls: 4,
--          maxCallsPerPeer: 1,
-+          maxRemoteCalls: this.limits.maxRemoteCalls,
-+          maxCallsPerPeer: this.limits.maxCallsPerPeer,
-           agentCalls: 0,
--          maxAgentCalls: 24,
--          deadline: Date.now() + 90_000,
-+          maxAgentCalls: this.limits.maxAgentCalls,
-+          deadline: Date.now() + this.limits.deadlineMs,
-+          deadlineMs: this.limits.deadlineMs,
-+          calls: new Map(), // what was already called for this question (see runner.js, onceThisQuestion)
-         },
-       });
-       const message = interactionMessage(userText, interaction);
+@@ -643,11 +666,13 @@ export class Engine {
+     const composition = {
+       remoteCalls: 0,
+       peerCalls: new Map(),
+-      maxRemoteCalls: 4,
+-      maxCallsPerPeer: 1,
++      maxRemoteCalls: this.limits.maxRemoteCalls,
++      maxCallsPerPeer: this.limits.maxCallsPerPeer,
+       agentCalls: 0,
+-      maxAgentCalls: 24,
+-      deadline: Date.now() + 90_000,
++      maxAgentCalls: this.limits.maxAgentCalls,
++      deadline: Date.now() + this.limits.deadlineMs,
++      deadlineMs: this.limits.deadlineMs,
++      calls: new Map(), // what was already called for this question (see runner.js, onceThisQuestion)
+     };
+     // The message's model calls, here and in partner networks, stop at its deadline.
+     composition.clock = new DeadlineClock(composition);
 diff --git a/runner.js b/runner.js
-index a64ae25..b098f45 100644
+index c60088e..3127f1a 100644
 --- a/runner.js
 +++ b/runner.js
-@@ -110,7 +110,7 @@ export function consumeRemoteBudget(composition, targetKey, now = Date.now()) {
+@@ -123,7 +123,7 @@ export function releaseRemoteBudget(composition, targetKey) {
  
  export function consumeAgentBudget(composition, now = Date.now()) {
    if (!composition) return null;
--  if (now >= composition.deadline) return "the 90-second query deadline was reached";
-+  if (now >= composition.deadline) return `the ${Math.round((composition.deadlineMs || 90_000) / 1000)}-second query deadline was reached`;
+-  if (timeIsUp(composition, now)) return "the 90-second query deadline was reached";
++  if (timeIsUp(composition, now)) return `the ${Math.round((composition.deadlineMs || 90_000) / 1000)}-second query deadline was reached`;
    if (composition.agentCalls >= composition.maxAgentCalls) {
      return `the per-query limit of ${composition.maxAgentCalls} agent invocations was reached`;
    }
-@@ -499,6 +499,8 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+@@ -139,7 +139,8 @@ function timeIsUp(composition, now) {
+ }
+ 
+ // What the visitor reads when a message's 90 seconds run out before its agents finish.
+-export const OUT_OF_TIME = "The agents did not finish within the 90 seconds each message gets. Try again, or if your AI model is slow, choose a faster one in ⚙ AI model settings.";
++export const outOfTime = (ms = 90_000) => `The agents did not finish within the ${Math.round(ms / 1000)} seconds each message gets. Try again, or if your AI model is slow, choose a faster one in ⚙ AI model settings.`;
++export const OUT_OF_TIME = outOfTime();
+ 
+ // The message's deadline as a signal for its model calls, on this site and in partner
+ // networks. It aborts when the agents' 90 seconds are up, so a model call still running
+@@ -164,7 +165,7 @@ export class DeadlineClock {
+     if (this.ended || this.signal.aborted) return;
+     const left = this.composition.deadline - Date.now();
+     if (left > 0) this.timer = setTimeout(() => this.resume(), left);
+-    else this.controller.abort(new DOMException(OUT_OF_TIME, "TimeoutError"));
++    else this.controller.abort(new DOMException(outOfTime(this.composition.deadlineMs), "TimeoutError"));
+   }
+ 
+   // Stop the clock, as while the visitor has a dialog open. Its time stands where it
+@@ -712,6 +713,8 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
          parent: parentSpan, origin: ctx.displayOrigin, target: entry.url,
          reason: budgetReason, remoteCalls: ctx.composition?.remoteCalls,
        });
@@ -93,8 +108,8 @@ index a64ae25..b098f45 100644
 +      if (!/already consulted/.test(budgetReason)) notify(ctx, "limit", `Skipped ${entry.label || host}: ${budgetReason}.`);
        return `Skipped ${entry.label || host}: ${budgetReason}. Continue with available results and do not retry it.`;
      }
-     // Approved — only now fetch-and-run the peer network.
-@@ -540,6 +542,7 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
+     if (requiresThirdPartyApproval(entry.url, ctx.baseOrigin)) {
+@@ -785,6 +788,7 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
        parent: parentSpan, origin: ctx.displayOrigin, agent: agentName,
        reason: budgetReason, agentCalls: ctx.composition?.agentCalls,
      });
@@ -102,31 +117,38 @@ index a64ae25..b098f45 100644
      return parseAgentResponse(`Skipped ${agentName}: ${budgetReason}. Continue with available results and do not retry it.`, source);
    }
    // Check here so both runners fail closed before tool discovery or a model call.
-@@ -613,6 +616,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+@@ -863,7 +867,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
      const maxSteps = Math.min(spec.max_steps || network.config.max_steps || 12, ctx.maxSteps || Infinity);
  
      let finalText = "";
+-    let answered = false;
 +    let finished = false;
      for (let step = 0; step < maxSteps; step++) {
        if (isTopFrontMan) {
          applyPendingSteering(ctx.turnControl, (text) => messages.push({ role: "user", content: text }));
-@@ -631,6 +635,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+@@ -882,7 +886,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
        }
        if (res.toolCalls.length === 0) {
          finalText = res.content;
+-        answered = true;
 +        finished = true;
          break;
        }
        messages.push({ role: "assistant", content: res.content || null, tool_calls: res.toolCalls });
-@@ -647,6 +652,11 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+@@ -898,12 +902,11 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+         trace.note("tool_result", { parent: agentSpan, origin, tool: result.name, preview: result.content.slice(0, 200), type: ChatMessageType.AGENT_TOOL_RESULT });
        }
      }
- 
+-    // A model that called tools on every step never answered. Fail, so the caller does
+-    // not take an empty answer for one.
+-    if (!answered) {
+-      throw new Error(`Agent ${agentName} used all ${maxSteps} of its steps on tool calls and gave no answer.`);
 +    if (!finished && !finalText) {
 +      // Out of steps with no answer. Say so, rather than showing an empty reply.
 +      finalText = `I stopped before finishing: this site's step limit of ${maxSteps} was reached. Please ask again, more simply.`;
 +      notify(ctx, "limit", `${agentName} reached the step limit of ${maxSteps} without a final answer.`);
-+    }
+     }
+-
      trace.end(agentSpan, { answerChars: finalText.length });
      return finalText;
    } catch (err) {

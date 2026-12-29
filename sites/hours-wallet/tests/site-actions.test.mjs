@@ -107,7 +107,7 @@ test("the whole flow through the actions reaches 84 verified hours, and nothing 
   };
   const before = await call("vault_read");
   assert.equal(before.notice_read, false);
-  assert.match(before.note, /not read a notice.*notice box/);
+  assert.match(before.note, /No notice has been read yet.*notice box on this page/);
   assert.equal((await call("vault_write", { field: "notice_text", value: NOTICE })).ok, true);
   assert.match((await call("vault_read")).note, /has read the member's notice.*do not ask for it/);
   assert.equal((await call("vault_write", { field: "legal_name", value: "Maria Alvarez" })).ok, true);

@@ -153,7 +153,7 @@ export async function askReadiness({ engine, org, month, lang = "en", onStep = (
   try {
     const session = await engine.resolveRemote(`${org.origin}/${org.network}`, chain, null, top.manifest);
     add({ step: "downloaded", host, agent: words(session.network.findFrontMan(), 60) });
-    const result = await session.invoke(
+    const { result } = await session.invoke(
       { user_message: { type: "HUMAN", text: question(month, lang) }, sly_data: {} },
       { chain, composition: { remoteCalls: 1, peerCalls: new Map(), maxRemoteCalls: limits.maxRemoteCalls, maxCallsPerPeer: limits.maxCallsPerPeer, agentCalls: 0, maxAgentCalls: limits.maxAgentCalls, deadline: Date.now() + limits.deadlineMs, deadlineMs: limits.deadlineMs, calls: new Map() } },
     );
