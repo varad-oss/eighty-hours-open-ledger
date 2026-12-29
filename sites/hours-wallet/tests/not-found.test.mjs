@@ -13,11 +13,11 @@ test("404.html is published by the build", () => {
 });
 
 test("404.html is a plain page that says it was not found, says it is fictional and links home", () => {
-  assert.match(html, /^<!doctype html>\n<html lang="en">/);
+  assert.match(html, /^<!doctype html>\n<html lang="en" /);
   assert.equal(html.match(/<h1>/g)?.length, 1);
   assert.match(html, /<h1>Page not found<\/h1>/);
   assert.match(html, /<title>[^<]*fictional[^<]*<\/title>/);
-  assert.match(html, /href="\/">Go to /);
+  assert.match(html, /href="\/app\.html">Open the wallet</);
   assert.doesNotMatch(html, /<script|\son[a-z]+=|https?:\/\//i);
 });
 

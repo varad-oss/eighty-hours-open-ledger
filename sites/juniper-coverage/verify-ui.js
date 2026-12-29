@@ -28,10 +28,10 @@ const MARKS = Object.freeze({
   true: ["✓", "passed"],
   false: ["✗", "failed"],
   pending: ["…", "waiting"],
-  not_checked: ["–", "not checked here"],
+  not_checked: ["-", "not checked here"],
   // A genuine statement that a newer one replaced: not a failure, and it still does not count.
   replaced: ["!", "replaced"],
-  not_run: ["–", "not run"],
+  not_run: ["-", "not run"],
 });
 
 /**

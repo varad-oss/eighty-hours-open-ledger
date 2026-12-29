@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-copy="member">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <!-- This page calls no model router and no state service: it can reach only itself, the three organizations (to ask them to repeat a request, in the local demo) and the counterfeit test site (for the drills). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8085 https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://helping-hands-hub.pages.dev; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8082 http://127.0.0.1:8083 http://127.0.0.1:8085 https://tri-river-food.pages.dev https://riverbend-health.pages.dev https://helping-hands-hub.pages.dev; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Proof panel: Hours Wallet (fictional demo)</title>
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="netlog.js"></script>
   <script type="module" src="proof.js"></script>
@@ -16,61 +18,61 @@
 <p id="live" class="vh" role="status" aria-live="polite"></p>
 <a class="skip" href="#proof" id="skip-link" data-i18n="proof.skip">Skip to the proof panel</a>
 
-<div class="fiction" role="note">
-  <p><strong data-i18n="fiction.title">Everyone here is made up.</strong> <span data-i18n="fiction.body">The State of Juniper, its offices, the pantries, the clinic and Maria are fictional. This is a demonstration, not an official government service, and it cannot decide anyone's coverage.</span></p>
-</div>
-
-<header class="top">
-  <p class="brand" data-i18n="brand">Hours Wallet</p>
-  <div class="lang" role="group" aria-labelledby="lang-label">
-    <span id="lang-label" class="vh" data-i18n="lang.label">Language</span>
-    <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="true">English</button>
-    <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="false">Español</button>
+<div class="made-up" role="note"><p data-i18n="fiction.short">A fictional demonstration. It cannot decide anyone's coverage.</p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#mark"/></svg><span data-i18n="brand">Hours Wallet</span></a>
+    <nav aria-label="Main"><a href="./#how" data-i18n="pub.nav.how">How it works</a><a href="rights.html" data-i18n="pub.nav.rights">Your rights</a></nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="false">Español</button>
+    </div>
+    <a class="btn primary" href="app.html" data-i18n="pub.nav.open">Open the wallet</a>
   </div>
 </header>
 
-<main id="proof" class="proof" tabindex="-1">
-  <header class="proof-head">
-    <h1 data-i18n="proof.title">Proof panel</h1>
+<main id="proof" class="wrap proof" tabindex="-1">
+  <header class="page-head stack">
+    <h1 data-i18n="proof.title">What this site sent</h1>
     <p class="lead" data-i18n="proof.lead">For a doubtful reader. The lists below come from what this tab did and from the wallet's published files, not from a prepared example.</p>
-    <p><a class="btn" href="./" data-i18n="proof.back">Back to your wallet</a></p>
+    <p><a class="btn" href="app.html" data-i18n="proof.back">Back to your wallet</a></p>
   </header>
 
-  <section class="step" id="proof-router" aria-labelledby="router-h">
+  <section class="band stack" id="proof-router" aria-labelledby="router-h">
     <h2 id="router-h" data-i18n="proof.router.title">Where the chat goes</h2>
     <div data-body></div>
   </section>
 
-  <section class="step" id="proof-requests" aria-labelledby="requests-h">
+  <section class="band stack" id="proof-requests" aria-labelledby="requests-h">
     <h2 id="requests-h" data-i18n="proof.requests.title">What left this browser</h2>
     <p data-i18n="proof.requests.intro">Every request this tab's wallet made, recorded where it was made. Names of the fields only, never their values.</p>
     <div data-body></div>
   </section>
 
-  <section class="step" id="proof-received" aria-labelledby="received-h">
+  <section class="band stack" id="proof-received" aria-labelledby="received-h">
     <h2 id="received-h" data-i18n="proof.received.title">What an organization received</h2>
     <p data-i18n="proof.received.intro">When you ask for a signed statement, the organization is sent four fields.</p>
     <div data-body></div>
   </section>
 
-  <section class="step" id="proof-asks" aria-labelledby="asks-h">
+  <section class="band stack" id="proof-asks" aria-labelledby="asks-h">
     <h2 id="asks-h" data-i18n="proof.asks.title">What you were asked, and your answers</h2>
     <div data-body></div>
   </section>
 
-  <section class="step" id="proof-sly" aria-labelledby="sly-h">
+  <section class="band stack" id="proof-sly" aria-labelledby="sly-h">
     <h2 id="sly-h" data-i18n="proof.sly.title">What may go to a partner site</h2>
     <div data-body></div>
   </section>
 
-  <section class="step" id="proof-drills" aria-labelledby="drills-h">
+  <section class="band stack" id="proof-drills" aria-labelledby="drills-h">
     <h2 id="drills-h" data-i18n="proof.drills.title">Error drills</h2>
     <p data-i18n="proof.drills.intro">Each button runs the assistant runtime's own checks against the real files of Helping Hands Hub, a labeled counterfeit test site. A script stands in for the AI model: no model is called.</p>
     <p class="quiet" data-i18n="proof.drills.change">For a drill only, the counterfeit is added to the wallet's published list of partners and, except in the last drill, to its allowed sites. The wallet page itself never does this.</p>
     <div data-body></div>
   </section>
 
-  <section class="step" id="proof-limits" aria-labelledby="limits-h">
+  <section class="band stack" id="proof-limits" aria-labelledby="limits-h">
     <h2 id="limits-h" data-i18n="proof.limits.title">What this list does not cover</h2>
     <ul>
       <li data-i18n="proof.limits.own">This list is written by the page's own code. Your browser's developer tools show its network traffic independently.</li>
@@ -82,8 +84,6 @@
   </section>
 </main>
 
-<footer class="foot">
-  <p data-i18n="foot.fiction">Hours Wallet is a fictional demonstration. All organizations and people are made up. Not an official government service.</p>
-</footer>
+<footer class="foot"><div class="wrap"><p data-i18n="foot.fiction">Hours Wallet is a fictional demonstration. All organizations and people are made up. Not an official government service.</p></div></footer>
 </body>
 </html>

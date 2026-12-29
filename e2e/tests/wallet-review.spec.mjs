@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 import { WORLD } from "../../scripts/world-config.mjs";
 import { freeAssistant, PROXY_ORIGIN } from "../support/assistant.mjs";
 import { NOW, startWalletWorld } from "../support/wallet-world.mjs";
+import { go } from "../support/walk.mjs";
 
 const PAGE = WORLD.wallet.origin;
 const RLO = "\u202E";
@@ -35,15 +36,13 @@ async function open(page) {
       }
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.goto(PAGE);
-  await expect(page.locator("#progress-text")).not.toBeEmpty();
+  await page.goto(`${PAGE}/app.html`);
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "");
 }
 
 /** @param {import("@playwright/test").Page} page - The page. @param {string} text - A chat message. */
 async function say(page, text) {
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
   await page.locator("#ns-input").fill(text);
   await page.locator("#ns-send").click();
 }
@@ -135,9 +134,7 @@ test("C5: the member's key is never sent to the free server, even when that serv
     await route.fulfill({ status: 404, headers: { "access-control-allow-origin": PAGE }, body: "{}" });
   });
   await open(page);
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
   await page.locator(".ns-settings, .ns-settings-advanced").evaluateAll((all) => all.forEach((d) => d.setAttribute("open", "")));
   await page.locator("#ns-key").fill("sk-test-FAKE-KEY-NOT-REAL-5555");
   await page.locator("#ns-model").fill("some-model");
@@ -157,6 +154,7 @@ test("C10: a partner that does not answer is reported to the member in the chat"
   await page.route(`${WORLD["tri-river"].origin}/agent-manifest.json`, () => {});
   await open(page);
   await say(page, "ask the pantry");
+  await go(page, "ask");
   await page.locator("#ns-msgs .ns-consent button[data-d=allow]").click();
   await expect(page.locator("#ns-msgs .ns-msg", { hasText: "⚠️" })).toContainText("127.0.0.1:8082 did not respond within 8 s", { timeout: 15_000 });
   await context.close();

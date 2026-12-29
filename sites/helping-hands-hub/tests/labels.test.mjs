@@ -37,7 +37,7 @@ test("every page carries the visible label, in a note before the main content, a
     const html = await readFile(page, "utf8");
     const rel = path.relative(SITE_DIR, page);
     assert.ok(html.includes(`>${LABEL}`) || html.includes(`<strong>${LABEL}`), `${rel} lacks the visible label`);
-    assert.match(html, /<p class="counterfeit-banner" role="note">/, `${rel} lacks the banner`);
+    assert.match(html, /<div class="made-up" role="note">/, `${rel} lacks the banner`);
     assert.ok(html.indexOf(LABEL) < html.indexOf("<main"), `${rel}: the label comes after the content starts`);
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
     assert.ok(title.includes(LABEL), `${rel} title: ${title}`);

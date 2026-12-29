@@ -1,68 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-copy="state">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:8082 http://127.0.0.1:8083 https://riverbend-health.pages.dev https://tri-river-food.pages.dev; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' http://127.0.0.1:8082 http://127.0.0.1:8083 https://riverbend-health.pages.dev https://tri-river-food.pages.dev; base-uri 'none'; form-action 'none'">
   <title>Caseworker verification (fictional)</title>
   <meta name="description" content="Check, in your own browser, a statement from a community engagement form's QR code. Fictional State of Juniper, demo data.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="verify.js"></script>
 </head>
 <body class="verify">
 <a class="skip" href="#main">Skip to the content</a>
-<p class="fiction-banner" role="note"><strong>Fictional state, demo data.</strong> The State of Juniper is invented for a demonstration. No real agency, person or case is involved.</p>
-<header class="site-header">
-  <a class="brand" href="./">Juniper Coverage Office</a>
-  <nav aria-label="Main">
-    <a href="./">Home</a>
-    <a href="./#rules">The rules</a>
-    <a href="verify.html" aria-current="page">Caseworker verification</a>
-  </nav>
+<div class="made-up" role="note"><p><strong>Fictional state, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#bank"/></svg>Juniper Coverage Office</a>
+    <nav aria-label="Main">
+      <a href="rules.html">Rules and form</a>
+      <a href="organizations.html">Organizations</a>
+      <a href="desk.html" aria-current="page">Caseworker desk</a>
+      <a href="stress.html">Tests we failed</a>
+    </nav>
+  </div>
 </header>
 <main id="main" tabindex="-1">
-  <h1>Verify a community engagement statement</h1>
-  <p class="lead">Scan the QR code printed on a member's form. This page then checks the statement it holds, in your own browser, in a few seconds. The statement names a contact at the organization if you want to ask them.</p>
+  <div class="page-head"><h1>Check one statement</h1>
+  <p class="lead">Scan the code printed on a member's form. This page checks the statement in it, in your own browser. It names a contact at the organization if you want to ask them.</p>
+  <p><a href="desk.html">Check a whole report instead</a></p></div>
   <noscript><p class="problem">This page needs JavaScript to check a statement. Nothing can be confirmed without it.</p></noscript>
 
   <section id="summary" class="summary" data-state="working" aria-live="polite" aria-labelledby="result-h">
     <h2 id="result-h">Result</h2>
-    <p id="headline" class="headline">Checking the statement&hellip;</p>
+    <div class="body">
+    <p id="headline" class="headline">Checking the statement…</p>
     <p id="result-note" class="result-note" hidden></p>
     <ol id="checks" class="checks"></ol>
+    </div>
   </section>
 
   <section class="case" aria-labelledby="case-h">
     <h2 id="case-h">Does it belong to this member?</h2>
+    <div class="body">
     <p>Type the case reference printed on the form. The statement holds only a scrambled form of it, so a match shows that it was made for this reference and not another one. The organization did not check the case reference against the volunteer.</p>
     <p class="case-row">
       <label for="case-ref">Case reference</label>
       <input id="case-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64">
-      <button id="check-case" type="button">Check this case reference</button>
+      <button id="check-case" type="button" class="btn">Check this case reference</button>
     </p>
+    </div>
   </section>
 
   <section class="case" aria-labelledby="count-h">
     <h2 id="count-h">Count the hours for this case</h2>
+    <div class="body">
     <p>Do this once the whole result is confirmed. This browser then remembers that these hours were used, so the same volunteer's hours cannot count for a second case here, and it adds up the hours for each case.</p>
     <p class="case-row">
-      <button id="count" type="button" disabled>Count this statement for this case</button>
-      <button id="forget" type="button" class="quiet">Forget everything counted here</button>
+      <button id="count" type="button" class="btn primary" disabled>Count this statement for this case</button>
+      <button id="forget" type="button" class="btn quiet-btn">Forget everything counted here</button>
     </p>
     <p id="count-out" class="count-out" role="status"></p>
+    </div>
   </section>
 
   <section id="claim-box" class="claim" data-trust="none" aria-labelledby="claim-h">
     <h2 id="claim-h">What the statement says</h2>
-    <p class="note">These details are what the statement claims. They can be relied on only when the whole result above is confirmed.</p>
+    <div class="body">
+    <p class="quiet">These details are what the statement claims. They can be relied on only when the whole result above is confirmed.</p>
     <dl id="claim"></dl>
+    </div>
   </section>
 
   <section class="drill" aria-labelledby="drill-h">
     <h2 id="drill-h">Drill: an organization that signs more hours than it can host</h2>
+    <div class="body">
     <p>This button builds a made-up test organization in your browser, with throwaway keys. It is not in Juniper's list, and nothing here touches a scanned statement. Test vouchers say it can host 100 hours in October 2026. It signs two statements of 80 hours each, then signs a total of 80. The same checks read its published log, add up 160 and refuse.</p>
-    <p><button id="run-drill" type="button">Run the capacity drill</button></p>
+    <p><button id="run-drill" type="button" class="btn">Run the capacity drill</button></p>
     <div id="drill-summary" class="summary" data-state="empty" aria-live="polite">
       <p id="drill-headline" class="headline">The drill has not run.</p>
       <ol id="drill-checks" class="checks"></ol>
@@ -70,10 +87,12 @@
     <div id="drill-claim-box" class="claim" data-trust="none">
       <dl id="drill-claim"></dl>
     </div>
+    </div>
   </section>
 
   <section aria-labelledby="how-h">
     <h2 id="how-h">What this page checks, and what it sends</h2>
+    <div class="body">
     <p>It goes through eight checks and names each one: the issuer's <code>signature</code>; that the organization is registered and vouched for (<code>binding</code>); that the statement is in the log the issuer publishes and no newer statement replaced it (<code>log_inclusion</code>); that the hours added up from that log are within the capacity vouched for the issuer and for its network (<code>capacity_issuer</code>, <code>capacity_umbrella</code>); the <code>period</code>; reuse (<code>replay</code>, which one scan cannot check); and that this statement's hours are within the monthly limit (<code>plausibility</code>). Then it checks the case reference.</p>
     <p>The page asks only for Juniper's list of trusted organizations from this website, and for the public key and published log of organizations on that list. It does not send the statement, the case reference or anything from this link to anyone. There are no cookies and no analytics. The statement stays in your browser. Only if you press "Count this statement for this case", this browser stores a scrambled form of the case reference with the organization, the month and the hours, and what it saw of the organization's log.</p>
     <p>A passing result means a recognized organization signed the statement for that case reference, it is the current one in the organization's published log, and the logged hours are within what others vouched the organization can host. It does not decide eligibility: that stays with the caseworker.</p>
@@ -83,10 +102,9 @@
       <li>The organization did not check the case reference against the volunteer. A volunteer could give their code and hours to another person's case; only one statement per volunteer and month passes at any time, and an organization replaces it only a few times.</li>
       <li>It does not catch hours that are false but within the vouched capacity, or an organization that shows different logs to different people.</li>
     </ul>
+    </div>
   </section>
 </main>
-<footer class="site-footer">
-  <p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p>
-</footer>
+<footer class="foot"><div class="wrap"><p>The State of Juniper is invented for a demonstration. No real agency, person or case is involved.</p><p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p></div></footer>
 </body>
 </html>

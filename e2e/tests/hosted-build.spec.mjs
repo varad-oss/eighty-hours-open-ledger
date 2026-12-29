@@ -6,7 +6,7 @@ import { handleProxy } from "../../workers/wallet-proxy/src/proxy.js";
 import { InMemoryStore } from "../../workers/wallet-proxy/src/store.js";
 import { hostedRehearsal, SITES, WORKERS } from "../support/hosted.mjs";
 import { NOW } from "../support/wallet-world.mjs";
-import { ready, walk } from "../support/walk.mjs";
+import { go, ready, walk } from "../support/walk.mjs";
 
 /** @type {Awaited<ReturnType<typeof hostedRehearsal>>} */
 let hosted;
@@ -45,7 +45,7 @@ async function visit(browser, url) {
 }
 
 test("the hosted build does the whole flow under its own CSP and CORS headers", async ({ browser }) => {
-  const { context, page, errors, outside } = await visit(browser, `${SITES["hours-wallet"]}/`);
+  const { context, page, errors, outside } = await visit(browser, `${SITES["hours-wallet"]}/app`);
   await ready(page);
   await walk(page, { stateOrigin: WORKERS["juniper-state"] });
   expect(outside).toEqual([]);
@@ -54,16 +54,19 @@ test("the hosted build does the whole flow under its own CSP and CORS headers", 
 });
 
 test("the hosted counterfeit example is read and does not count", async ({ browser }) => {
-  const { context, page, outside } = await visit(browser, `${SITES["hours-wallet"]}/`);
+  const { context, page, outside } = await visit(browser, `${SITES["hours-wallet"]}/app`);
   await ready(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#paste-box summary").click();
   await page.locator("#paste-example").click();
   const card = page.locator("#cards .card").first();
   await expect(card).toHaveAttribute("data-state", "not_recognized");
-  await expect(page.locator("#ring-num")).toHaveText("0");
+  await expect(page.locator("#hours-num")).toHaveText("0");
   expect(outside).toEqual([]);
   await context.close();
 });
@@ -90,11 +93,9 @@ test("every hosted page loads with its assistant and nothing the CSP blocks", as
 });
 
 test("the hosted chat answers through the hosted proxy configuration, with no key in the browser", async ({ browser }) => {
-  const { context, page, errors, outside, requests } = await visit(browser, `${SITES["hours-wallet"]}/`);
+  const { context, page, errors, outside, requests } = await visit(browser, `${SITES["hours-wallet"]}/app`);
   await ready(page);
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
   await page.locator("#ns-input").fill("How many hours does the notice ask for?");
   await page.locator("#ns-send").click();
   await expect(page.locator("body")).toContainText("The notice asks for 80 hours.");

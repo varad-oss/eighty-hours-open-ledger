@@ -36,7 +36,7 @@ for (const lang of /** @type {const} */ (["en", "es"])) {
     const text = Object.values(d).join("\n");
     const forbidden = lang === "en"
       ? [/Everything stays on this device/i, /Nothing leaves this browser/i, /sends nothing to anyone/i, /never sees your signed statements/i, /no AI model sees it/i]
-      : [/Todo se queda en este dispositivo/i, /Nada sale de este navegador/i, /no env[ií]a nada a nadie/i, /nunca ve sus declaraciones/i, /ning[uú]n modelo de IA lo ve/i];
+      : [/Todo se queda en este dispositivo/i, /Nada sale de este navegador/i, /no env[ií]a nada a nadie/i, /nunca ve sus (declaraciones|constancias)/i, /ning[uú]n modelo de IA lo ve/i];
     for (const pattern of forbidden) {
       assert.doesNotMatch(text, pattern);
     }
@@ -49,7 +49,7 @@ for (const lang of /** @type {const} */ (["en", "es"])) {
 }
 
 test("the text in index.html and in site.js before the dictionaries load is the English dictionary's", async () => {
-  const html = await readFile(here("index.html"), "utf8");
+  const html = await readFile(here("app.html"), "utf8");
   for (const key of ["principle.body", "principle.local", "notice.name.hint", "chat.intro", "data.body", "data.confirm.text"]) {
     const found = new RegExp(`data-i18n="${key.replace(/\./g, "\\.")}"[^>]*>([^<]*)<`).exec(html);
     assert.equal(found?.[1], en[key], key);

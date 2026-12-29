@@ -96,7 +96,7 @@ test("build writes one folder per site, and nothing that is not for hosting", as
 test("no built file mentions this computer, a placeholder, a private note or plain http, outside the reviewed vendored lines", async () => {
   const reviewed = JSON.parse(await readFile(path.join(REPO, "deploy", "reviewed-local-mentions.json"), "utf8"));
   for (const name of Object.keys(reviewed)) {
-    assert.match(name, /^(runtime|ledger|third_party)\//, "only vendored code may be on the reviewed list");
+    assert.match(name, /^(runtime|ledger|third_party|design\/fonts)\//, "only vendored code may be on the reviewed list");
     assert.ok(reviewed[name].every((/** @type {string} */ s) => !/private_note|example\.workers\.dev|127\.0\.0\.1:80[89]\d|localhost:80[89]\d/.test(s)), name);
   }
   const seen = [];
@@ -130,7 +130,7 @@ test("every manifest, link list and CSP names the configured origins and no plac
   assert.deepEqual((await json("helping-hands-hub", "agent-manifest.json")).allowed_peers, [WALLET]);
   const hocon = await text("hours-wallet", "hours_wallet.hocon");
   assert.ok(hocon.includes(`${SITES["riverbend-health"]}/riverbend_health`));
-  const index = await text("hours-wallet", "index.html");
+  const index = await text("hours-wallet", "app.html");
   const meta = /content="(default-src[^"]*)"/.exec(index)?.[1] ?? "";
   assert.deepEqual(directives(meta)["connect-src"].sort(), ["'self'", WORKERS["wallet-proxy"], SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"], WALLET, "https://api.otari.ai", "https://openrouter.ai"].sort());
 });
@@ -253,7 +253,7 @@ test("every hosted assistant takes the free route at the configured proxy, its C
     assert.equal(manifest.llm_router.base_url, `${WORKERS["wallet-proxy"]}/v1`, site);
     assert.equal(manifest.llm_router.keyless, true, site);
     const rules = parseHeaders(await text(site, "_headers"));
-    assert.ok(directives(rules.get("/")?.["content-security-policy"] ?? "")["connect-src"]?.includes(WORKERS["wallet-proxy"]), `${site}: the CSP blocks the free assistant`);
+    assert.ok(directives(rules.get(site === "hours-wallet" ? "/app" : "/")?.["content-security-policy"] ?? "")["connect-src"]?.includes(WORKERS["wallet-proxy"]), `${site}: the CSP blocks the free assistant`);
   }
 });
 

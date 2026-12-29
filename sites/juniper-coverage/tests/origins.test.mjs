@@ -16,9 +16,11 @@ const ISSUER_PLACEHOLDERS = ["riverbend-health.pages.dev", "tri-river-food.pages
 const ROUTER = "api.otari.ai";
 /** The model proxy's committed placeholder, the free assistant's router in agent-manifest.json. */
 const PROXY = "ohl-wallet-proxy.example.workers.dev";
-const ALLOWED_HOSTS = new Set([SITE_PLACEHOLDER, WALLET_PLACEHOLDER, ...ISSUER_PLACEHOLDERS, ROUTER, PROXY, "127.0.0.1:8081", "127.0.0.1:8082", "127.0.0.1:8083", "127.0.0.1:8084", "localhost:8080", "127.0.0.1", "localhost"]);
-const ALLOWED_DOMAINS = new Set([SITE_PLACEHOLDER, WALLET_PLACEHOLDER, ...ISSUER_PLACEHOLDERS, ROUTER, PROXY]);
-const SKIP = new Set(["node_modules", "runtime", "ledger", "tests", ".dev-keys"]);
+const ALLOWED_HOSTS = new Set(["www.govinfo.gov", SITE_PLACEHOLDER, WALLET_PLACEHOLDER, ...ISSUER_PLACEHOLDERS, ROUTER, PROXY, "127.0.0.1:8081", "127.0.0.1:8082", "127.0.0.1:8083", "127.0.0.1:8084", "localhost:8080", "127.0.0.1", "localhost"]);
+/** The federal rule the organizations page quotes. */
+const RULE = "www.govinfo.gov";
+const ALLOWED_DOMAINS = new Set([RULE, SITE_PLACEHOLDER, WALLET_PLACEHOLDER, ...ISSUER_PLACEHOLDERS, ROUTER, PROXY]);
+const SKIP = new Set(["node_modules", "design", "runtime", "ledger", "tests", ".dev-keys"]);
 
 /**
  * @param {string} dir - A folder.

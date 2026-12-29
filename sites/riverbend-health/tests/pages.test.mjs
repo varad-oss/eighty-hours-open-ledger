@@ -37,7 +37,7 @@ function twelveHour(time) {
 
 test("the page is a complete, labelled document with one h1 and the fictional notice", async () => {
   const html = await readText("index.html");
-  assert.match(html, /^<!doctype html>\n<html lang="en">/);
+  assert.match(html, /^<!doctype html>\n<html lang="en"( data-copy="[a-z]+")?>/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   assert.match(html, /<title>[^<]*\(fictional\)[^<]*<\/title>/);
   assert.equal(html.match(/<h1\b/g)?.length, 1);

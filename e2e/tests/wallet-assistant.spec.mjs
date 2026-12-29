@@ -11,6 +11,7 @@ import { expect, test } from "@playwright/test";
 import { WORLD } from "../../scripts/world-config.mjs";
 import { asksFor, freeAssistant, PROXY_ORIGIN, UPSTREAM_CREDENTIAL } from "../support/assistant.mjs";
 import { NOW, startWalletWorld } from "../support/wallet-world.mjs";
+import { go } from "../support/walk.mjs";
 
 const SHOTS = fileURLToPath(new URL("../../docs/screenshots/wallet/", import.meta.url));
 const PAGE = WORLD.wallet.origin;
@@ -44,30 +45,32 @@ async function open(page, lang) {
       // Storage is blocked on some pages: nothing to clear.
     }
   }, lang);
-  await page.goto(PAGE);
-  await expect(page.locator("#ring-num")).toHaveText("0");
-  await expect(page.locator("#progress-text")).not.toBeEmpty();
+  await page.goto(`${PAGE}/app.html`);
+  await expect(page.locator("#hours-num")).toHaveText("0");
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "");
   return requests;
 }
 
 /** @param {import("@playwright/test").Page} page - The page. @returns {Promise<void>} The member is at step 4 with the demo codes typed. */
 async function toGap(page) {
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
 }
 
 /** @param {import("@playwright/test").Page} page - The page. @returns {Promise<void>} The chat is open (it sits in a "Ask a question (optional)" drawer). */
 async function openChat(page) {
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
 }
 
 /** @param {import("@playwright/test").Page} page - The page. @param {string} text - What the member types in the chat. @returns {Promise<void>} */
 async function say(page, text) {
   await openChat(page);
+  await go(page, "ask");
   await page.locator("#ns-input").fill(text);
   await page.locator("#ns-send").click();
 }
@@ -87,7 +90,7 @@ const DIALOG = "dialog.assistant-review";
 const asked = (requests) => requests.filter((r) => r.startsWith("POST ") && r.includes("127.0.0.1:8082")).length;
 
 test("the free assistant needs no key: no key badge, a true status and intro in both languages, and the key option stays", async ({ browser }) => {
-  for (const [lang, status, intro] of /** @type {const} */ ([["en", /free assistant is connected[\s\S]*limited each month/i, /free AI server and on to a model provider[\s\S]*monthly limit/], ["es", /asistente gratuito está conectado[\s\S]*límite cada mes/i, /servidor de IA gratuito[\s\S]*límite mensual/]])) {
+  for (const [lang, status, intro] of /** @type {const} */ ([["en", /free assistant is connected[\s\S]*limited each month/i, /free AI server and on to a model provider/], ["es", /asistente gratuito está conectado[\s\S]*límite cada mes/i, /servidor de IA gratuito/]])) {
     const context = await browser.newContext({ viewport: PHONE, locale: lang });
     const page = await context.newPage();
     await open(page, lang);
@@ -96,7 +99,7 @@ test("the free assistant needs no key: no key badge, a true status and intro in 
     // The first chat message is in the member's language and warns as the intro does.
     await expect(page.locator("#ns-msgs .ns-msg.bot").first()).toContainText(lang === "en" ? /do not type a code or your whole notice/ : /no escriba un código ni su aviso completo/);
     await expect(page.locator(".ns-llmbadge")).not.toContainText(/API key required/i);
-    await expect(page.locator(".ns-llmbadge")).toContainText(/Free assistant/i);
+    await expect(page.locator(".ns-llmbadge")).toContainText(/Free assistant|Asistente gratuito/i);
     await expect(page.locator("#ns-in-use")).toContainText(/free assistant/i);
     // The member's own key is still an option, and it goes to the own-key route, never to the free server.
     await expect(page.locator("#ns-router")).toHaveValue("https://api.otari.ai/api/v1");
@@ -129,6 +132,7 @@ for (const lang of /** @type {const} */ (["en", "es"])) {
     const before = asked(requests);
 
     // The page's own button asks first, in a card. Read what it says, then cancel it.
+    await go(page, "statements");
     await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
     const card = page.locator("#gap-consent .consent");
     await expect(card).toBeVisible();
@@ -170,7 +174,8 @@ for (const lang of /** @type {const} */ (["en", "es"])) {
     expect(asked(requests)).toBeGreaterThan(before);
     // Looked at after the turn has ended and the page has checked the new statement, not while either still runs:
     // the page's own busy state must not switch off the chat's button and drop focus to the top of the page.
-    await expect(page.locator("#ns-send")).toHaveText("Send");
+    await expect(page.locator("#ns-send")).toHaveText(lang === "en" ? "Send" : "Enviar");
+    await expect(page.locator(".ns-arole").first()).toHaveText(lang === "en" ? "your assistant" : "su asistente");
     await expect(page.locator("body.is-busy")).toHaveCount(0);
     await expect(page.locator("#agent-app :focus")).toHaveCount(1);
     await context.close();
@@ -183,6 +188,7 @@ test("the receipt request counts only the statements that count: one good statem
   await freeAssistant(page, asksFor("website_submit_verification", {}));
   await open(page, "en");
   await toGap(page);
+  await go(page, "statements");
   await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
   await expect(page.locator("#cards .card.is-counted")).toHaveCount(1);
@@ -190,6 +196,7 @@ test("the receipt request counts only the statements that count: one good statem
   await page.locator("#paste-example").click();
   await expect(page.locator('#cards .card[data-state="not_recognized"]')).toHaveCount(1);
   await expect(page.locator("#cards .card")).toHaveCount(2);
+  await go(page, "report");
   await page.locator("#form-fill").scrollIntoViewIfNeeded();
   await page.locator("#form-fill").click();
   await expect(page.locator("#form-paper")).not.toBeEmpty();
@@ -275,8 +282,9 @@ test("when the free server cannot be reached the page says so, in the banner and
     await expect(page.locator("#inference-banner")).toBeVisible();
     await expect(page.locator("#inference-text")).toHaveText(banner);
     await expect(page.locator("#ns-msgs")).toContainText(chat);
+    await go(page, "today");
     await page.locator("#notice-sample").click();
-    await expect(page.locator("#step-state")).toBeVisible();
+    await expect(page.locator("#today-body")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}assistant-unreachable-${lang}-phone.png` });
     await context.close();
   }
@@ -328,6 +336,7 @@ test("a member's own key goes to the own-key route and never to the free server"
   // The member opens the settings, pastes a key (a made-up one) and saves: the page reloads with it.
   await openChat(page);
   await page.locator(".ns-settings").first().evaluate((el) => { /** @type {HTMLDetailsElement} */ (el).open = true; });
+  await go(page, "ask");
   await page.locator("#ns-key").fill("member-own-test-credential-1234");
   await page.locator("#ns-apply").click();
   await expect(page.locator("#ns-in-use")).toContainText(/key ending/i);

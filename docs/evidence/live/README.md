@@ -28,3 +28,11 @@ Run on the live sites with buttons only: the whole flow, then both QR links open
 page said 52 hours, then 84 hours from 2 statements. The step 4 question to a pantry's assistant is live too, but its
 answer from the real model has only been tried locally: this connection's free daily share was used up, and the page said
 that the assistant could not answer and that the statement can still be asked for.
+
+## 29 December, after the redesign: a pantry's assistant with the real model
+
+The new sites, with buttons only: notice, two statements, 84 of 80 hours, the filled form, then the caseworker's desk, which
+said "84 hours confirmed for October 2026". Then "Is October 2026 ready? Ask its assistant", asked of Northgate twice in new
+browsers. Both times the pantry's published assistant called its own records tool and answered: about 19 and 17 seconds,
+two model calls, the first taking about 14 seconds. The page took its verdict from the records and showed the
+assistant's words apart ([screen](pantry-ready.png)).

@@ -53,7 +53,7 @@ export async function readJson(relative) {
  * @returns {Promise<any>} The stand-in document.
  */
 export async function installDocument() {
-  globalThis.document = StubDocument.fromHtml(await readText("index.html"), `${BASE}/`);
+  globalThis.document = StubDocument.fromHtml(await readText("app.html"), `${BASE}/`);
   globalThis.Option = StubOption;
   return globalThis.document;
 }

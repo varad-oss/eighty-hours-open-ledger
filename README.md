@@ -34,6 +34,12 @@ Every person, company, record and number here is invented. It is not a governmen
   verifier (version 2.1) with eight named checks.
 - Agent networks. The wallet shows a consent card before it contacts another site's network or calls an MCP tool. A
   pantry's network can ask its own organization, over MCP, whether a month's roster is posted.
+- For each person in the story, more than the statement itself: the member has a diary to compare with what was signed, a
+  thirteen-question exemption check, letters filled in from checked facts, calendar reminders and an encrypted backup;
+  the caseworker has [a desk](https://ohl-juniper-coverage.pages.dev/desk) that checks a whole report and gives one total;
+  the coordinator has [a page](https://ohl-tri-river-food.pages.dev/coordinators) that adds up a month's sign-in sheet
+  and lists the lines to fix.
+- `packages/design`: the shared look (type, colour, the seal drawn from each statement's signature), copied into every site.
 - `packages/stress`: a seeded evolutionary search that attacks the real issuer and verifier for false hours, next to
   random search and attacks written by hand. [What it found, and what it cannot find](https://ohl-juniper-coverage.pages.dev/stress).
 
@@ -86,8 +92,8 @@ runtime, cards and servers. The links are the Chromium records; phone-size copie
 | 6. Private context stays out of peers | The pantries receive four named fields. No other site receives the name, notice, chat or income; the case number goes only to the state | [log](docs/evidence/check-6-peer-log.chromium.json), [test of the `sly_data` filter](sites/hours-wallet/tests/peer-limits.test.mjs) |
 | 7. Visible errors | Invalid network, cycle, repeated call, origin not allowed, declined partner, request too long for the free assistant | [drills](docs/evidence/check-7-drills.chromium.json), [declined](docs/evidence/check-7-declined.chromium.json), [too long](docs/evidence/check-7-too-long.chromium.json) |
 
-**A partner's assistant, in the product and not only in the chat.** In step 4, "Is October 2026 ready? Ask its assistant"
-runs the pantry's own published network in the browser after one yes. Its `volunteer_desk` calls the pantry's MCP tool,
+**A partner's assistant, in the product and not only in the chat.** On the "Signed hours" page, "Is October 2026 ready? Ask its
+assistant" runs the pantry's own published network in the browser after one yes. Its `volunteer_desk` calls the pantry's MCP tool,
 and the page reads the verdict from what the tool answered, never from the model's sentence. A model that answers without
 checking gets no verdict. The code is [`pantry-check.js`](sites/hours-wallet/pantry-check.js); the browser test is
 [`wallet-pantry-ready.spec.mjs`](e2e/tests/wallet-pantry-ready.spec.mjs).
@@ -115,9 +121,11 @@ has been opened yet.
 - **Technological implementation.** Neuro SAN networks on five origins run in the browser (eight that load, one broken
   on purpose), with a recorded run for each of the seven checks above. Signatures, hours, capacity and rules are tested
   code, not model output.
-- **Design.** One page takes a member from the notice to a filled form and receipt with buttons alone, in English or
-  Spanish, and [still does with the free assistant used up](docs/evidence/rf5-capped.chromium.json). A caseworker has a
-  separate page, and the member agrees before anything about them goes to the state or an organization.
+- **Design.** A member goes from the notice to a filled form and receipt with buttons alone, in English or Spanish, and
+  [still does with the free assistant used up](docs/evidence/rf5-capped.chromium.json). "Today" always names the next
+  step. The signed statement is the one pale object on a dark page, and carries a seal drawn from its own signature, the
+  same for the member and the caseworker. The member agrees before anything about them goes to the state or an organization.
+  The scores we gave ourselves, and the gaps, are in [the quality review](docs/QUALITY_REVIEW.md).
 - **Potential impact.** It is for someone who must show 80 hours a month and has to collect proof from several places.
   The verification library (`packages/ledger`) and the patches are open (Apache-2.0). No member, caseworker or
   organization has tried it yet.
@@ -156,11 +164,11 @@ node e2e/support/wallet-world.mjs   # wallet, state worker, issuers, Juniper and
 open http://localhost:8080
 ```
 
-The page's "Fill in Maria's demo values" buttons use the fictional codes in `scripts/world-config.mjs`. Every step works
+Press "Use the sample notice" to start. The "Fill in Maria's demo values" buttons use the fictional codes in `scripts/world-config.mjs`. Every step works
 with buttons alone. The chat needs a model: every site's assistant offers a free one with no key, which works once the
 proxy is deployed; or add your own key on the page.
 
-The caseworker page has a labelled drill: a made-up organization, built in the browser, that signs more hours than it can
+The one-statement page (`verify.html`) has a labelled drill: a made-up organization, built in the browser, that signs more hours than it can
 host and is shown red on capacity.
 
 ## Check it

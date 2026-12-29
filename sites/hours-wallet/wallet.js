@@ -484,6 +484,8 @@ export class Wallet {
         delete d.state_records;
         delete d.consents;
         delete d.receipt;
+        delete d.declaration;
+        delete d.sent;
       }
     });
     this.#bump();
@@ -819,6 +821,8 @@ export class Wallet {
     const kind = att.kind === "exemption" ? "exemption" : "hours";
     return {
       nonce: att.nonce,
+      // For the seal on its card. Empty unless the signature passed, so a forged statement never gets one.
+      seal: verdict !== null && verdict.checks.some((/** @type {any} */ c) => c.id === "signature" && c.ok === true) && typeof statement.bundle.sig === "string" ? statement.bundle.sig : "",
       source: statement.source,
       state,
       counted,
@@ -827,6 +831,7 @@ export class Wallet {
       category: kind === "exemption" ? cleanText(att.exemption_category, 40) : "",
       activity: kind === "hours" ? cleanText(att.activity_type, 40).replaceAll("_", " ") : "",
       name: pinnedIssuer === null ? null : cleanText(pinnedIssuer.name, 80),
+      network: pinnedIssuer === null ? "" : pinnedIssuer.network,
       host: cleanText(origin.replace(/^https?:\/\//, ""), 60),
       period: { start: cleanText(start, 10), end: cleanText(end, 10) },
       contact: [cleanText(att.point_of_contact?.name, 40), cleanText(att.point_of_contact?.phone, 20)].filter((p) => p !== "").join(", "),

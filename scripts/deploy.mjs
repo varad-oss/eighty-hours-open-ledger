@@ -52,7 +52,7 @@ const PLACEHOLDERS = [
 
 const TEXT_FILE = /\.(html|js|mjs|css|json|hocon|txt)$/;
 /** Vendored code. It is copied byte for byte and checked against the reviewed list, never rewritten. */
-const VENDORED = /^(runtime|ledger|third_party)\//;
+const VENDORED = /^(runtime|ledger|third_party|design\/fonts)\//;
 // "localHost" (a variable in the runtime) is not an address, so the letters are matched as addresses are written.
 const FORBIDDEN = /127\.0\.0\.1|localhost|LOCALHOST|Localhost|http:\/\/(?!www\.w3\.org\/)|example\.workers\.dev|private_note/g;
 const REVIEWED_FILE = "deploy/reviewed-local-mentions.json";
@@ -211,7 +211,7 @@ function policyFor(rel, html, manifest) {
   const style = /<style[\s>]|\sstyle="/i.test(html) ? "'self' 'unsafe-inline'" : "'self'";
   const end = "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
   if (!/<script[^>]*\ssrc="(\.\/)?site\.js"/.test(html)) {
-    return `default-src 'none'; script-src 'self'; style-src ${style}; img-src 'self' data:; connect-src 'self'; ${end}`;
+    return `default-src 'none'; script-src 'self'; style-src ${style}; font-src 'self'; img-src 'self' data:; connect-src 'self'; ${end}`;
   }
   // A page with the assistant: it talks to this site's model server, the member's own provider and its named peers.
   const peers = manifest?.allowed_peers ?? [];
@@ -219,7 +219,7 @@ function policyFor(rel, html, manifest) {
   const connect = [...new Set(["'self'", ...routers, "https://openrouter.ai", ...peers])].join(" ");
   const frames = [...new Set(["'self'", ...peers])].join(" ");
   // The runtime adds its own <style> element and runs its sandbox worker.
-  return `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ${connect}; worker-src 'self' blob:; frame-src ${frames}; ${end}`;
+  return `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src ${connect}; worker-src 'self' blob:; frame-src ${frames}; ${end}`;
 }
 
 /**

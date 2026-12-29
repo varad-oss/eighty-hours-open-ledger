@@ -64,6 +64,15 @@ export function peekSession() {
 /** @type {Promise<Session> | null} */
 let booting = null;
 
+/** @returns {string | null} The language chosen on the public pages, if any. */
+function publicLang() {
+  try {
+    return globalThis.localStorage?.getItem("hours-wallet-lang") ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** @returns {Promise<Vault>} A vault over IndexedDB, or over memory when the browser blocks it. */
 async function openVault() {
   try {
@@ -125,7 +134,7 @@ export function getSession() {
     const wallet = new Wallet({ config, vault, fetchImpl: globalThis.fetch.bind(globalThis) });
     await wallet.init();
     const dicts = await loadDictionaries();
-    const saved = vault.get("lang");
+    const saved = vault.get("lang") ?? publicLang();
     const i18n = new I18n(dicts, typeof saved === "string" ? saved : navigator.language?.toLowerCase().startsWith("es") ? "es" : "en");
     const events = new EventTarget();
     watchInference(events, manifest.llm_router?.keyless === true && typeof manifest.llm_router.base_url === "string" ? manifest.llm_router.base_url : "");

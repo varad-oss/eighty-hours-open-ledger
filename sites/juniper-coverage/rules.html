@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-copy="state">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules and form: Juniper Coverage Office (fictional)</title>
+  <meta name="description" content="The fictional State of Juniper's Medicaid community engagement rules, exemptions and form.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="made-up" role="note"><p><strong>Fictional state, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#bank"/></svg>Juniper Coverage Office</a>
+    <nav aria-label="Main">
+      <a href="rules.html" aria-current="page">Rules and form</a>
+      <a href="organizations.html">Organizations</a>
+      <a href="desk.html">Caseworker desk</a>
+      <a href="stress.html">Tests we failed</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="page-head">
+    <h1 id="top-h">Rules and form</h1>
+    <p class="lead">What the community engagement rule asks for, who does not have to meet it, and the form to send.</p>
+    <p class="promise">The rules are published, and your own device runs them.</p>
+  </div>
+
+  <section id="rules" aria-labelledby="rules-h">
+    <h2 id="rules-h">Medicaid community engagement rules</h2>
+    <div class="body">
+    <p>The rules are a published file: <a href="rules/medicaid-ce.json">rules/medicaid-ce.json</a>, version <strong>2026-11-19</strong>. Its fingerprint is in the site's manifest, so anyone can tell whether it has changed. A member's own device, through the Hours Wallet app, reads the file and applies it to the member's own records. This office does not run the rules for anyone.</p>
+    <dl class="facts">
+      <dt>Requirement</dt><dd>80 hours a month of the activities below, or one exemption category, or the income alternative.</dd>
+      <dt>Income alternative</dt><dd>Earning at least $580 a month, which is $7.25 an hour for 80 hours.</dd>
+      <dt>Evidence</dt><dd>A member's own statement is allowed through December 31, 2027. From January 1, 2028, documents are required.</dd>
+    </dl>
+    <div class="table-wrap">
+      <table class="stacks">
+        <caption>Activities that count toward the hours</caption>
+        <thead><tr><th scope="col">Activity</th><th scope="col">What counts</th></tr></thead>
+        <tbody>
+          <tr data-activity="work"><th scope="row">Work</th><td>Paid work, self-employment or gig work.</td></tr>
+          <tr data-activity="community_service"><th scope="row">Community service</th><td>Unpaid service for a recognized organization. The organization gives you a signed statement of the hours.</td></tr>
+          <tr data-activity="work_program"><th scope="row">A work program</th><td>Time in a work program.</td></tr>
+          <tr data-activity="education_half_time"><th scope="row">School at least half time</th><td>School at least half time.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="stacks">
+        <caption>Exemption categories</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr data-category="medically_frail"><th scope="row">Medically frail</th><td>A clinician has assessed that you are medically frail. A clinic confirms only the category.</td></tr>
+          <tr data-category="caregiver_of_young_child"><th scope="row">Caregiver of a young child</th><td>You care for a young child, as shown by records the state or the child's providers hold.</td></tr>
+          <tr data-category="pregnant_or_postpartum"><th scope="row">Pregnant or postpartum</th><td>You are pregnant or recently gave birth.</td></tr>
+          <tr data-category="in_treatment_program"><th scope="row">In a treatment program</th><td>You are enrolled in a treatment program.</td></tr>
+          <tr data-category="other_statutory"><th scope="row">Another statutory category</th><td>A category the law names that is not listed above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="quiet">SNAP rules are a placeholder: <a href="rules/snap-abawd.json">rules/snap-abawd.json</a> is a stub and no SNAP evaluation is offered yet.</p>
+    </div>
+  </section>
+
+  <section id="form" aria-labelledby="form-h">
+    <h2 id="form-h">The state's form</h2>
+    <div class="body">
+    <p>The <a href="forms/community-engagement-report.html">Community Engagement Report</a> is the state's own form. Hours Wallet fills it in on the member's device and adds one QR code for each organization's statement. This office never receives the filled form.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><p>The State of Juniper and the Juniper Coverage Office are invented for a demonstration. The rules, forms, organizations and numbers on this site are made up and do not belong to any real agency. Nothing here is legal advice.</p><p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p></div></footer>
+</body>
+</html>

@@ -1,34 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-copy="state">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <title>Page not found: Juniper Primary Care Association (fictional)</title>
-  <style>
-    :root { color-scheme: light dark; --bg: #fbfaf6; --fg: #1d2a2a; --muted: #4a5b5b; --rule: #c9d3cf; --accent: #14594f; --note-bg: #eef3ef; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #14201f; --fg: #e8efec; --muted: #a9bbb6; --rule: #35484a; --accent: #7fd1c0; --note-bg: #1b2c2b; } }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.55 Georgia, "Times New Roman", serif; }
-    main { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
-    h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .25rem; }
-    h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
-    p, li { margin: .5rem 0; }
-    a { color: var(--accent); text-underline-offset: .15em; }
-    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-    code { font: .95em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-    .banner { background: var(--note-bg); border-left: 4px solid var(--accent); padding: .75rem 1rem; margin: 1rem 0 1.5rem; }
-    .lede { color: var(--muted); margin-top: 0; }
-  </style>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="/design/open-ledger.css">
+  <link rel="stylesheet" href="/design/office.css">
 </head>
 <body>
-<main>
-  <h1>Page not found</h1>
-  <p class="lede">There is no page at this address.</p>
-
-  <p class="banner"><strong>Fictional organization, demo data.</strong> The Juniper Primary Care Association is invented for a demonstration.</p>
-
-  <p><a href="/">Go to the home page</a></p>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="made-up" role="note"><p><strong>Fictional organization, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><svg class="ico" aria-hidden="true"><use href="/design/icons.svg#stamp"/></svg>Juniper Primary Care Association</a>
+  </div>
+</header>
+<main id="main">
+  <div class="page-head"><h1>Page not found</h1>
+  <p>There is no page at this address.</p>
+  <p><a href="/">Go to the home page</a></p></div>
 </main>
+<footer class="foot"><div class="wrap"><p>The Juniper Primary Care Association is invented for the "Eighty Hours: Open Ledger" demonstration. Its signing key is a throwaway demo key, and every organization and EIN named here is made up.</p></div></footer>
 </body>
 </html>

@@ -1,4 +1,7 @@
 {
+ "design/fonts/OFL.txt": [
+  "http://scripts.sil.org/OFL"
+ ],
  "ledger/attest.js": [
   " * 127.0.0.1 with an explicit port, with no path, qu",
   " Issuer's web origin: https, or http on localhost or 127.0.0.1 with a port.",

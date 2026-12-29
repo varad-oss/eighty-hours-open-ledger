@@ -4,9 +4,12 @@
 
 import { getSession } from "../session.js";
 import { clear, focusTo, h } from "./dom.js";
-import { drawArcs, ARC_CLASSES } from "./ring.js";
+import { createPages, saveFile } from "./pages.js";
+import { go, here, showView } from "./router.js";
+import { seal } from "../design/seal.js";
+import { drawSheet, FILLS } from "./sheet.js";
 import { qrSvg } from "./qr.js";
-import { DEMO, FORM_TAGS, STEP_COUNT } from "./model.js";
+import { DEMO, FORM_TAGS } from "./model.js";
 import { clearRuntimeKeys } from "./forget.js";
 import { consentFacts } from "../consent.js";
 import { waitWords } from "../i18n.js";
@@ -17,9 +20,24 @@ import { netlog } from "../netlog.js";
 let S;
 /** @type {{ [k: string]: any }} */
 const ui = { results: [], evaluation: null, form: null, working: false, seq: 0, receiptError: "", ready: new Map() };
+/** @type {ReturnType<typeof createPages>} */
+let pages;
 
 /** Where the member's deletion left a note for the reloaded page. */
 const DELETED_FLAG = "hw-deleted";
+
+/**
+ * Tell the public pages which language to use. They do not open the wallet's own store.
+ *
+ * @param {string} lang - "en" or "es".
+ */
+function rememberLang(lang) {
+  try {
+    localStorage.setItem("hours-wallet-lang", lang);
+  } catch {
+    // Storage is blocked: the public pages use the browser's language.
+  }
+}
 
 /** Handlers that are running, by name: a second click on the same button while one runs does nothing. */
 const running = new Set();
@@ -29,6 +47,12 @@ const $ = (id) => document.getElementById(id);
 
 /** @param {string} key @param {Record<string, string | number>} [p] @returns {string} A string in the current language. */
 const t = (key, p) => S.i18n.t(key, p);
+
+/** The kinds of activity the rules count, which have a name in each language. */
+const ACTIVITIES = new Set(["work", "community service", "work program", "education half time"]);
+
+/** @param {string} activity - A statement's activity. @returns {string} Its name in the current language, or as it was signed. */
+const activityText = (activity) => (ACTIVITIES.has(activity) ? t(`activity.${activity.replaceAll(" ", "_")}`) : activity);
 
 /**
  * @param {string} iso - A YYYY-MM-DD date.
@@ -42,6 +66,18 @@ function fmtDate(iso, kind) {
   }
   const opts = kind === "month" ? { month: "long", year: "numeric" } : { month: "long", day: "numeric", year: "numeric" };
   return new Intl.DateTimeFormat(S.i18n.lang === "es" ? "es-US" : "en-US", { ...opts, timeZone: "UTC" }).format(d);
+}
+
+/**
+ * @param {{ start: string, end: string }} period - The first and last day a statement covers.
+ * @returns {string} The dates in words, such as "October 1 to 31, 2026". Dates that cannot be read are shown as they came.
+ */
+function spanText({ start, end }) {
+  const [a, b] = [new Date(`${start}T00:00:00Z`), new Date(`${end}T00:00:00Z`)];
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime()) || b < a) {
+    return `${start}, ${end}`;
+  }
+  return new Intl.DateTimeFormat(S.i18n.lang === "es" ? "es-US" : "en-US", { dateStyle: "long", timeZone: "UTC" }).formatRange(a, b).replace(/\s*[\u2013\u2014]\s*/, S.i18n.lang === "es" ? " al " : " to ");
 }
 
 /** @returns {string} The month the notice names, or "". */
@@ -105,10 +141,49 @@ function applyStatic() {
   for (const el of document.querySelectorAll("[data-i18n-placeholder]")) {
     el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder") ?? ""));
   }
+  for (const el of document.querySelectorAll("[data-i18n-label]")) {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-label") ?? ""));
+  }
   document.title = t("page.title");
   for (const btn of document.querySelectorAll(".lang-btn")) {
     btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === S.i18n.lang));
   }
+  labelAssistant();
+}
+
+/**
+ * Put the member's language on the assistant's own controls. The runtime builds them in English and rewrites some while
+ * it answers, so this runs again when they change; it writes only what differs, so it cannot set itself off.
+ */
+function labelAssistant() {
+  const app = $("agent-app");
+  const busy = app.querySelector(".ns-inputbar")?.getAttribute("data-turn-active") === "true";
+  const words = /** @type {const} */ ([
+    ["#ns-send", busy ? "chat.update" : "chat.send"],
+    ["#ns-newchat", "chat.new"],
+    [".ns-agents > h3", "chat.agents"],
+  ]);
+  for (const [selector, key] of words) {
+    const el = app.querySelector(selector);
+    if (el !== null && el.textContent !== t(key)) {
+      el.textContent = t(key);
+    }
+  }
+  // These two hold other words at times (the member's own model, a partner's role), so only the runtime's own are changed.
+  for (const [selector, key, english] of /** @type {const} */ ([[".ns-llmbadge", "chat.free", "Free assistant"], [".ns-arole", "chat.role", "your concierge"]])) {
+    const el = app.querySelector(selector);
+    if (el !== null && (el.textContent === english || el.getAttribute("data-was") === english) && el.textContent !== t(key)) {
+      el.setAttribute("data-was", english);
+      el.removeAttribute("title");
+      el.textContent = t(key);
+    }
+  }
+  app.querySelector(".ns-agents > h3")?.setAttribute("aria-level", "2");
+  app.querySelector("#ns-send")?.removeAttribute("title");
+  app.querySelector("#ns-newchat")?.removeAttribute("title");
+  const input = app.querySelector("#ns-input");
+  input?.setAttribute("aria-label", t("chat.input"));
+  input?.setAttribute("placeholder", t(busy ? "chat.placeholder.busy" : "chat.placeholder"));
 }
 
 // ------------------------------------------------------------------------------------------ consent card
@@ -157,54 +232,25 @@ const hostOf = (origin) => origin.replace(/^https?:\/\//, "");
 
 // ------------------------------------------------------------------------------------------ rendering
 
-/** Work out which steps are done and which is current. */
-function progress() {
-  const notice = S.wallet.noticeSummary();
-  const consents = S.wallet.vault.get("consents") ?? {};
-  const statements = S.wallet.statements();
-  const anyCounted = ui.results.some((/** @type {any} */ r) => r.counted);
-  // The requirement is met by hours or by an exemption: only then is step 4 done. A refused statement, or 52 of 80 hours, leaves it open.
-  const met = ui.evaluation?.ok === true && (ui.evaluation.evaluation.met === true || ui.evaluation.evaluation.exemption.applies === true);
-  const done = [notice !== null, S.wallet.stateRecords() !== null || consents.state_skipped === true, typeof consents.exemption === "string", met, ui.form !== null];
-  const visible = [true, done[0], done[0] && done[1], done[0] && done[1] && done[2], done[0] && done[1] && done[2] && (anyCounted || met)];
-  // A step is current when it is the first one not done among the visible ones.
-  let current = visible.findIndex((v, i) => v && !done[i]);
-  if (current === -1) {
-    current = STEP_COUNT - 1;
-  }
-  return { done, visible, current };
-}
-
 /** Redraw everything that depends on the wallet's state. */
 function render() {
-  const p = progress();
-  const stepIds = ["step-notice", "step-state", "step-exemption", "step-gap", "step-form"];
-  stepIds.forEach((id, i) => {
-    const el = $(id);
-    el.hidden = !p.visible[i];
-    el.classList.toggle("is-done", p.done[i]);
-    el.classList.toggle("is-current", i === p.current);
-  });
-  document.querySelectorAll(".progress .seg").forEach((seg, i) => {
-    seg.classList.toggle("on", p.done[i] || i === p.current);
-    seg.classList.toggle("now", i === p.current);
-  });
-  const names = ["steps.notice", "steps.state", "steps.exemption", "steps.gap", "steps.form"];
-  $("progress-text").textContent = `${p.current + 1} / ${STEP_COUNT}: ${t(names[p.current])}`;
   renderRules();
   renderNotice();
   renderState();
   renderExemption();
   renderGap();
   renderHero();
+  renderTodayCards();
   renderForm();
   renderReceipt();
+  pages.render();
   const banner = $("storage-banner");
   banner.hidden = S.wallet.vault.persistent;
   banner.textContent = S.wallet.vault.persistent ? "" : t("storage.memory");
+  document.body.setAttribute("data-ready", "");
 }
 
-/** The hero: title, ring and status. */
+/** Today's heading, its sentence and the 80-box sheet. */
 function renderHero() {
   const n = S.wallet.noticeSummary();
   const ev = ui.evaluation;
@@ -228,18 +274,26 @@ function renderHero() {
   }
   $("hero-title").textContent = title;
   $("hero-lead").hidden = n !== null;
+  $("hero-status").hidden = n === null;
   $("hero-status").textContent = status;
-  $("ring-num").textContent = String(hours);
-  $("ring-unit").textContent = t("ring.unit", { required });
-  $("ring-label").textContent = t("ring.label", { hours, required });
-  $("ring").classList.toggle("is-met", met || exempt);
-  drawArcs($("ring-arcs"), counted, required);
-  const legend = clear($("ring-legend"));
+  $("gap-need").textContent = n === null ? "" : status;
+  $("sheet-h").textContent = t("today.sheet", { month: monthText() });
+  $("hours-num").textContent = String(hours);
+  $("hours-unit").textContent = t("hours.unit", { required });
+  const sheet = $("sheet");
+  sheet.setAttribute("aria-label", t("hours.label", { hours, required }));
+  // The boxes fill once, when the number changes: not on every redraw.
+  if (sheet.dataset.key !== `${hours}|${required}|${counted.length}`) {
+    sheet.classList.toggle("fills", hours > 0);
+    sheet.dataset.key = `${hours}|${required}|${counted.length}`;
+    drawSheet(sheet, counted, required);
+  }
+  const key = clear($("sheet-key"));
   if (counted.length === 0) {
-    legend.append(h("li", { class: "quiet", text: t("ring.legend.none") }));
+    key.append(h("li", { class: "quiet", text: t("hours.none") }));
   }
   counted.forEach((r, i) => {
-    legend.append(h("li", null, h("span", { class: `swatch ${ARC_CLASSES[i % ARC_CLASSES.length]}`, "aria-hidden": "true" }), t("ring.legend.item", { name: r.name ?? r.host, hours: r.hours })));
+    key.append(h("li", null, h("i", { class: FILLS[i % FILLS.length], "aria-hidden": "true" }), t("hours.item", { name: r.name ?? r.host, hours: r.hours })));
   });
 }
 
@@ -274,9 +328,8 @@ function renderRules() {
 function renderNotice() {
   const n = S.wallet.noticeSummary();
   const facts = $("notice-facts");
-  facts.hidden = n === null;
   clear(facts);
-  $("notice-form").hidden = n !== null && ui.editingNotice !== true;
+  $("step-notice").hidden = n !== null && ui.editingNotice !== true;
   if (n === null) {
     return;
   }
@@ -300,8 +353,8 @@ function renderNotice() {
       h("dt", { text: t("notice.facts.case") }),
       h("dd", { text: n.case_ref }),
     ),
-    ...(S.wallet.isDemoNotice() ? [h("p", { class: "quiet", id: "notice-demo-date", text: t("notice.demo_date") })] : []),
-    h("div", { class: "two" }, h("div", null, h("h3", { text: t("notice.asks.title") }), h("p", { text: t("notice.asks.body", { required, month: monthText() }) })), h("div", null, h("h3", { text: t("notice.nothing.title") }), h("p", { text: t("notice.nothing.body", { deadline: fmtDate(n.deadline, "day") }) }))),
+h("p", { text: t("notice.asks.body", { required, month: monthText() }) }),
+    h("p", { text: t("notice.nothing.body", { deadline: fmtDate(n.deadline, "day") }) }),
     ...(n.program === "snap" ? [h("p", { class: "msg", text: t("notice.snap") })] : []),
     h("div", { class: "actions" }, change),
   );
@@ -362,17 +415,7 @@ function renderExemption() {
 
 /** Step 4: the pantry forms, the need line and the cards. */
 function renderGap() {
-  const n = S.wallet.noticeSummary();
-  const required = S.wallet.rulesStatus().requirement ?? 80;
-  const hours = ui.results.filter((/** @type {any} */ r) => r.counted && r.kind === "hours").reduce((sum, r) => sum + r.hours, 0);
-  const ev = ui.evaluation;
-  let need = t("gap.need", { required, month: monthText(), hours });
-  if (ev?.ok === true && ev.evaluation.exemption.applies) {
-    need = t("gap.need.exempt", { month: monthText() });
-  } else if (ev?.ok === true && ev.evaluation.met) {
-    need = t("gap.need.met", { hours, month: monthText() });
-  }
-  $("gap-need").textContent = n === null ? "" : need;
+  $("ready-all").textContent = t("gap.all", { month: monthText() });
   buildPantryForms();
   renderCards();
 }
@@ -472,13 +515,35 @@ const noticeMonth = () => S.wallet.noticeSummary()?.period.start.slice(0, 7) ?? 
  * @param {{ origin: string, network: string, name: string }} org - The organization from Juniper's list.
  */
 async function askIfReady(org) {
-  const month = noticeMonth();
   const yes = await askConsent($(`ready-consent-${org.network}`), consentFacts("readiness", { wallet: S.wallet, i18n: S.i18n, origin: org.origin }), "readiness");
   focusTo($(`ready-${org.network}`));
   if (!yes) {
     announce(t("status.cancelled"));
     return;
   }
+  await runReadiness(org);
+}
+
+/** Ask every place on the state's list the same question at once, after one card that names them all. */
+async function askAllReady() {
+  const orgs = S.wallet.issuers().filter((i) => i.kind === "hours");
+  const facts = consentFacts("readiness", { wallet: S.wallet, i18n: S.i18n, origin: orgs[0]?.origin ?? "" });
+  const yes = await askConsent($("ready-all-consent"), { ...facts, to: orgs.map((o) => `${o.name} (${hostOf(o.origin)})`).join(", ") }, "readiness");
+  focusTo($("ready-all"));
+  if (!yes) {
+    announce(t("status.cancelled"));
+    return;
+  }
+  await Promise.all(orgs.map(runReadiness));
+}
+
+/**
+ * Run one organization's assistant and show what it and its records said. The member has already agreed.
+ *
+ * @param {{ origin: string, network: string, name: string }} org - The organization.
+ */
+async function runReadiness(org) {
+  const month = noticeMonth();
   const show = (/** @type {any} */ result, /** @type {any[]} */ trail) => {
     ui.ready.set(org.network, { month, result, trail });
     renderReady(org);
@@ -510,16 +575,19 @@ function renderCards() {
 const LOOKS = Object.freeze({
   passed: { class: "ok", mark: "✓", tick: "card.tick.ok", check: "card.check.ok" },
   failed: { class: "bad", mark: "✕", tick: "card.tick.bad", check: "card.check.bad" },
-  not_checked: { class: "nochk", mark: "–", tick: "card.tick.not_checked", check: "card.check.not_checked" },
+  not_checked: { class: "nochk", mark: "-", tick: "card.tick.not_checked", check: "card.check.not_checked" },
   replaced: { class: "amber", mark: "!", tick: "card.tick.replaced", check: "card.check.replaced" },
-  not_run: { class: "nochk", mark: "–", tick: "card.tick.not_run", check: "card.check.not_run" },
+  not_run: { class: "nochk", mark: "-", tick: "card.tick.not_run", check: "card.check.not_run" },
 });
 
 /**
+ * One statement, as the member's copy of it.
+ *
  * @param {any} r - One verification result.
- * @returns {HTMLElement} Its card.
+ * @param {{ full?: boolean }} [options] - `full` for the statement's own page: every check is open and there is no link to it.
+ * @returns {HTMLElement} Its slip.
  */
-function card(r) {
+function card(r, { full = false } = {}) {
   const rows = S.i18n.rows(r);
   const failedRows = rows.filter((row) => row.status === "failed");
   const byId = Object.fromEntries(rows.map((row) => [row.id, row.status]));
@@ -528,7 +596,6 @@ function card(r) {
     return h("li", { class: `tick ${look.class}` }, h("span", { class: "tick-mark", "aria-hidden": "true", text: look.mark }), h("span", null, `${t(key)}: `, h("strong", { text: t(look.tick) })));
   };
   const known = r.name !== null;
-  const chip = t(`card.${r.state}`);
   const title = known ? r.name : t("card.unknown_org");
   const remove = h("button", { type: "button", class: "btn quiet-btn", "aria-label": `${t("card.remove")}: ${title}`, text: t("card.remove") });
   remove.addEventListener("click", () =>
@@ -536,15 +603,16 @@ function card(r) {
       await S.wallet.removeStatement(r.nonce);
       S.typed.clearAll();
       await refresh(true);
-      focusTo($("gap-h"));
+      if (full) {
+        go("statements");
+      } else {
+        focusTo($("statements-h"));
+      }
     }, $("gap-msg")),
   );
   const why = [];
   // For these three, one plain sentence comes first and says why the hours do not count.
   const lead = r.state === "not_recognized" || r.state === "superseded" || r.state === "held" ? t(`card.why.${r.state}`) : "";
-  if (r.state === "not_recognized") {
-    why.push(h("li", { text: lead }));
-  }
   if (r.state === "failed" || r.state === "unchecked" || r.state === "not_recognized") {
     for (const row of failedRows.filter((x) => x.id !== "subject_binding")) {
       why.push(h("li", null, h("strong", { text: `${row.label}. ` }), row.notes[0] ?? ""));
@@ -557,42 +625,70 @@ function card(r) {
   } else if (r.state === "wrong_month") {
     why.push(h("li", { text: t("card.why.wrong_month") }));
   }
-  const details = h(
-    "details",
-    { class: "checks" },
-    h("summary", { text: t("card.details") }),
-    h(
-      "ul",
-      null,
-      ...rows.map((row) => {
-        const look = LOOKS[row.status];
-        return h(
-          "li",
-          { class: look.class, "data-check": row.id, "data-status": row.status },
-          h("span", { class: "tick-mark", "aria-hidden": "true", text: look.mark }),
-          h("span", null, h("strong", { text: row.label }), ` ${t(look.check)}`, ...row.notes.map((note) => h("span", { class: "note", text: note }))),
-        );
-      }),
-    ),
+  const checks = h(
+    "ul",
+    { class: "checks-list" },
+    ...rows.map((row) => {
+      const look = LOOKS[row.status];
+      return h(
+        "li",
+        { class: look.class, "data-check": row.id, "data-status": row.status },
+        h("span", { class: "tick-mark", "aria-hidden": "true", text: look.mark }),
+        h("span", null, h("strong", { text: row.label }), ` ${t(look.check)}`, ...row.notes.map((note) => h("span", { class: "note", text: note }))),
+      );
+    }),
   );
-  const amount = r.kind === "exemption" ? t("card.exemption", { category: categoryName(r.category) }) : t("card.hours", { hours: r.hours });
+  const fact = (/** @type {string} */ key, /** @type {string} */ value) => h("div", null, h("dt", { text: t(key) }), h("dd", { text: value === "" ? t("slip.none") : value }));
+  const exemption = r.kind === "exemption";
+  const tone = r.counted ? "ok" : r.state === "superseded" || r.state === "held" ? "amber" : "bad";
+  const mark = { ok: "✓", amber: "!", bad: "✕" }[tone];
   return h(
-    "li",
-    { class: `card is-${r.state}`, "data-state": r.state },
+    full ? "article" : "li",
+    { class: `${full ? "cert" : "panel"} card is-${r.state}`, "data-state": r.state },
     h(
       "div",
       { class: "card-top" },
-      h("div", null, h("h4", { text: title }), h("p", { class: "host", text: r.host })),
-      h("p", { class: "amount", text: amount }),
+      h(
+        "div",
+        { class: "card-words" },
+        h("p", { class: "cert-by", text: t(known ? "slip.by" : "slip.by.unknown") }),
+        h(full ? "p" : "h2", { class: "cert-org", text: title }),
+        exemption
+          ? h("p", { class: "cert-category", text: categoryName(r.category) })
+          : h("p", { class: "cert-hours" }, String(r.hours), h("small", { text: t("slip.unit") })),
+      ),
+      r.seal === "" ? null : seal(r.seal, { small: !full }),
     ),
-    h("p", { class: `chip ${r.counted ? "ok" : "bad"}` }, h("span", { class: "tick-mark", "aria-hidden": "true", text: r.counted ? "✓" : r.state === "superseded" || r.state === "held" ? "!" : "✕" }), ` ${chip}`),
+    h("dl", { class: "cert-facts" }, fact("slip.month", spanText(r.period)), ...(exemption ? [] : [fact("slip.kind", activityText(r.activity))]), fact("slip.contact", r.contact)),
+    h("p", { class: `chip ${tone}` }, h("span", { class: "tick-mark", "aria-hidden": "true", text: mark }), ` ${t(`card.${r.state}`)}`),
     ...(lead === "" ? [] : [h("p", { class: "lead-why", text: lead })]),
-    h("p", { class: "meta", text: `${t("card.dates", { start: r.period.start, end: r.period.end })}. ${t(`card.source.${r.source}`)}.` }),
-    h("ul", { class: "ticks" }, tick("card.tick.origin", known ? "passed" : "failed"), tick("card.tick.signature", byId.signature), tick("card.tick.log", byId.log_inclusion), tick("card.tick.binding", byId.binding)),
-    why.length > 1 || (why.length === 1 && r.state !== "not_recognized") ? h("ul", { class: "why" }, ...(r.state === "not_recognized" ? why.slice(1) : why)) : null,
-    details,
-    h("div", { class: "actions" }, remove),
+    why.length > 0 ? h("ul", { class: "why" }, ...why) : null,
+    full && r.counted ? null : h("ul", { class: "ticks" }, tick("card.tick.origin", known ? "passed" : "failed"), tick("card.tick.signature", byId.signature), tick("card.tick.log", byId.log_inclusion), tick("card.tick.binding", byId.binding)),
+    full ? h("section", { class: "card-checks" }, h("h2", { text: t("slip.checks") }), checks) : h("details", { class: "checks" }, h("summary", { text: t("card.details") }), checks),
+    h("p", { class: "meta", text: `${r.host}. ${t(`card.source.${r.source}`)}.` }),
+    h("div", { class: "actions no-print" }, full ? null : h("a", { class: "btn", href: `#/statement/${encodeURIComponent(r.nonce)}`, "aria-label": `${t("slip.open")}: ${title}`, text: t("slip.open") }), remove),
   );
+}
+
+/** Today's short cards: one for each statement that counts, each a link to its own page. */
+function renderTodayCards() {
+  const list = clear($("today-cards"));
+  for (const r of ui.results.filter((/** @type {any} */ x) => x.counted)) {
+    const big = r.kind === "exemption" ? categoryName(r.category) : String(r.hours);
+    list.append(
+      h(
+        "li",
+        null,
+        h(
+          "a",
+          { href: `#/statement/${encodeURIComponent(r.nonce)}` },
+          h("span", { class: "mini-words" }, h("strong", { text: r.name ?? r.host }), h("span", { text: spanText(r.period) }), h("span", { class: r.kind === "exemption" ? "mini-category" : "mini-hours", text: big }), r.kind === "exemption" ? null : h("span", { text: t("slip.signed") })),
+          r.seal === "" ? null : seal(r.seal, { small: true }),
+        ),
+      ),
+    );
+  }
+  list.hidden = list.childElementCount === 0;
 }
 
 /** Step 5's summary line and, when filled in, the form. */
@@ -606,7 +702,11 @@ function renderForm() {
   } else {
     el.textContent = ev?.reason === "rules_changed" ? t("rules.changed.body") : ev?.reason === "rules_not_published" ? t("rules.not_published") : t("rules.unavailable");
   }
-  $("form-fill").hidden = ui.form !== null;
+  const none = ui.results.every((/** @type {any} */ x) => !x.counted);
+  if (none && ev?.ok === true) {
+    el.textContent = t("report.none");
+  }
+  $("form-fill").hidden = ui.form !== null || none;
   $("form-out").hidden = ui.form === null;
 }
 
@@ -634,7 +734,7 @@ function paperFrom(html) {
     if (!FORM_TAGS.includes(tag)) {
       return null;
     }
-    const el = document.createElement(tag === "h1" ? "h4" : tag);
+    const el = document.createElement(tag === "h1" ? "h3" : tag);
     if (node.classList.contains("fiction")) {
       el.className = "fiction-note";
     }
@@ -654,6 +754,13 @@ function paperFrom(html) {
     const c = copy(child);
     if (c) {
       out.append(c);
+    }
+  }
+  // On a phone the table is stacked, so each value carries its column's name.
+  for (const table of out.querySelectorAll("table")) {
+    const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent ?? "");
+    for (const row of table.querySelectorAll("tbody tr")) {
+      [...row.children].forEach((td, i) => td.setAttribute("data-head", heads[i] ?? ""));
     }
   }
   return out;
@@ -684,6 +791,7 @@ async function fillForm() {
   }
   msg.hidden = true;
   showForm(result);
+  await pages.log("form");
   announce(t("status.form"));
   focusTo($("paper-h"));
 }
@@ -701,6 +809,10 @@ function showForm(result) {
   S.flags.formShownGen = S.wallet.generation();
   clear($("form-paper")).append(paperFrom(/** @type {string} */ (result.html)));
   const list = clear($("qr-list"));
+  // The desk takes every code of a report at once, after the # sign, so nothing is sent.
+  const links = /** @type {any[]} */ (result.links);
+  $("form-desk").setAttribute("href", links.length === 0 ? "#" : `${new URL(links[0].url).origin}/desk.html#${links.map((l) => new URL(l.url).hash.slice(1)).join(".")}`);
+  $("form-desk").hidden = links.length === 0;
   for (const link of /** @type {any[]} */ (result.links)) {
     const label = t("form.qr.label", { name: link.name });
     list.append(
@@ -719,8 +831,10 @@ function showForm(result) {
 
 /** Make a name field visible again when the form needs it. */
 function showName() {
-  $("notice-form").hidden = false;
-  focusTo($("legal-name"));
+  ui.editingNotice = true;
+  render();
+  ui.focusNext = "legal-name";
+  go("today");
 }
 
 /** Download the filled form and the codes' links as one file. */
@@ -735,16 +849,15 @@ function downloadForm() {
     li.textContent = `${t("form.qr.item", { name: link.name, hours: link.hours })}: ${link.url}`;
     list.append(li);
   }
+  const own = $("own-statement");
+  if (!own.hidden) {
+    doc.body.append(...[...own.childNodes].map((node) => doc.importNode(node, true)));
+  }
   const heading = doc.createElement("h2");
   heading.textContent = t("form.qr.title");
   doc.body.append(heading, list);
   const text = `<!DOCTYPE html>\n${new XMLSerializer().serializeToString(doc.documentElement)}`;
-  const url = URL.createObjectURL(new Blob([text], { type: "text/html" }));
-  const a = h("a", { href: url, download: "community-engagement-report.html" });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile("community-engagement-report.html", "text/html", text);
 }
 
 // ------------------------------------------------------------------------------------------ actions
@@ -752,9 +865,11 @@ function downloadForm() {
 /**
  * @param {HTMLElement} el - A message element.
  * @param {string} text - The message.
+ * @param {boolean} [good] - True for good news, which looks calm. Anything else looks like a warning.
  */
-function showMsg(el, text) {
+function showMsg(el, text, good = false) {
   el.textContent = text;
+  el.classList.toggle("is-good", good);
   el.hidden = false;
 }
 
@@ -841,9 +956,10 @@ async function readNotice() {
   if (name !== "") {
     await S.wallet.vault.set("legal_name", name);
   }
+  await pages.log("notice");
   await refresh(true);
   announce(t("status.notice_read"));
-  focusTo($("state-h"));
+  focusTo($("hero-title"));
 }
 
 /** Use the sample notice. */
@@ -877,8 +993,9 @@ async function askState() {
   }
   $("state-msg").hidden = true;
   await refresh();
+  await pages.log("state");
   announce(t("status.state_done"));
-  focusTo($("exemption-h"));
+  focusTo($("state-h"));
 }
 
 /** Skip step 2. */
@@ -887,7 +1004,7 @@ async function skipState() {
     d.consents = { ...(d.consents ?? {}), state_skipped: true };
   });
   render();
-  focusTo($("exemption-h"));
+  focusTo($("state-h"));
 }
 
 /**
@@ -931,9 +1048,12 @@ async function askClinic() {
   });
   $("ex-code").value = "";
   S.typed.clear(clinic.network);
+  if (r.ok && r.added) {
+    await pages.log("statement", clinic.name);
+  }
   await refresh(true);
   announce(t("status.exemption_done"));
-  focusTo($("gap-h"));
+  focusTo($("exemption-h"));
 }
 
 /** Skip step 3. */
@@ -942,7 +1062,7 @@ async function skipExemption() {
     d.consents = { ...(d.consents ?? {}), exemption: "skipped" };
   });
   render();
-  focusTo($("gap-h"));
+  focusTo($("exemption-h"));
 }
 
 /**
@@ -970,8 +1090,11 @@ async function askPantry(org, id, code) {
     showMsg(msg, refusalWords(r, org.name));
     return;
   }
-  showMsg(msg, r.added ? t("gap.got_it", { org: org.name }) : t("gap.duplicate"));
+  showMsg(msg, r.added ? t("gap.got_it", { org: org.name }) : t("gap.duplicate"), r.added);
   S.typed.clear(org.network);
+  if (r.added) {
+    await pages.log("statement", org.name);
+  }
   const codeInput = $(`code-${org.network}`);
   if (codeInput) {
     codeInput.value = "";
@@ -989,8 +1112,9 @@ async function addPasted(text) {
     showMsg(msg, t(`gap.paste.error.${r.reason}`));
     return;
   }
-  showMsg(msg, r.added ? t("gap.paste.added") : t("gap.paste.duplicate"));
+  showMsg(msg, r.added ? t("gap.paste.added") : t("gap.paste.duplicate"), r.added);
   $("paste-text").value = "";
+  await pages.log("pasted");
   await refresh(true);
 }
 
@@ -1027,6 +1151,9 @@ async function sendReceipt() {
     setBusy(false);
   }
   ui.receiptError = r.ok ? "" : t(`form.error.${r.reason}`);
+  if (r.ok) {
+    await pages.log("receipt");
+  }
   render();
 }
 
@@ -1083,6 +1210,25 @@ function showInference(code) {
 
 // ------------------------------------------------------------------------------------------ boot
 
+/**
+ * Show the destination in the address bar.
+ *
+ * @param {boolean} moved - True when the member moved here: then its heading (or the part they asked for) gets focus.
+ */
+function enter(moved) {
+  const route = here();
+  showView(route);
+  pages.enter(route);
+  const heading = document.querySelector(`[data-view="${route.view}"] h1`);
+  document.title = `${heading?.textContent ?? ""} - ${t("brand")}`;
+  if (moved) {
+    const target = ui.focusNext === undefined ? null : $(ui.focusNext);
+    ui.focusNext = undefined;
+    window.scrollTo(0, 0);
+    focusTo(target ?? /** @type {HTMLElement} */ (heading));
+  }
+}
+
 /** Wire the page's controls. */
 function wire() {
   $("notice-read").addEventListener("click", () => once("notice", readNotice, $("notice-msg")));
@@ -1114,6 +1260,7 @@ function wire() {
       }
     }
   });
+  $("ready-all").addEventListener("click", () => once("ready-all", askAllReady, $("gap-msg")));
   $("paste-add").addEventListener("click", () => once("paste", () => addPasted($("paste-text").value), $("paste-msg")));
   $("paste-example").addEventListener("click", () => once("paste", tryCounterfeit, $("paste-msg")));
   $("form-fill").addEventListener("click", () => once("form", fillForm, $("form-msg")));
@@ -1143,22 +1290,28 @@ function wire() {
     event.preventDefault();
     focusTo($("wallet"));
   });
+  new MutationObserver(labelAssistant).observe($("agent-app"), { childList: true, subtree: true, attributes: true, attributeFilter: ["data-turn-active"] });
   for (const btn of document.querySelectorAll(".lang-btn")) {
     btn.addEventListener("click", async () => {
       S.i18n.setLang(btn.getAttribute("data-lang") ?? "en");
+      rememberLang(S.i18n.lang);
       applyStatic();
       await S.wallet.vault.set("lang", S.i18n.lang).catch(() => undefined);
       ui.langChanged = true;
       render();
+      enter(false);
     });
   }
   S.events.addEventListener("change", () => {
     S.flags.verified = false;
     refresh(true).catch((error) => console.error("Hours Wallet: refresh failed", error));
   });
+  pages.wire();
+  window.addEventListener("hashchange", () => enter(true));
   S.events.addEventListener("show-form", (event) => {
     // The assistant filled in the form: draw it here, so the member sees what would be sent.
     showForm(/** @type {CustomEvent} */ (event).detail);
+    go("report");
     announce(t("status.form"));
   });
   S.events.addEventListener("code-used", (event) => {
@@ -1182,12 +1335,17 @@ function wire() {
 
 try {
   S = await getSession();
+  ui.applyStatic = applyStatic;
+  pages = createPages({ S, $, t, fmtDate, monthText, ui, announce, showMsg, once, refresh, render, card });
   applyStatic();
   wire();
+  enter(false);
   await refresh(true);
+  enter(false);
   if (sessionStorage.getItem(DELETED_FLAG) === "1") {
     sessionStorage.removeItem(DELETED_FLAG);
-    showMsg($("delete-msg"), t("data.deleted"));
+    go("data");
+    showMsg($("delete-msg"), t("data.deleted"), true);
   }
   const saved = S.wallet.vault.get("legal_name");
   if (typeof saved === "string") {

@@ -19,6 +19,11 @@ export const VAULT_FIELDS = Object.freeze([
   "state_records",
   "receipt",
   "consents",
+  // The member's own notes and records. None of these is ever shown to a model (see modelView).
+  "diary",
+  "declaration",
+  "sent",
+  "history",
 ]);
 
 /** An in-memory backend, for tests and for browsers that block IndexedDB. */
@@ -171,6 +176,10 @@ const VALID = {
   state_records: (v) => isPlainRecord(v) && (v.income_monthly === null || typeof v.income_monthly === "number") && (v.exemption_on_file === null || typeof v.exemption_on_file === "string"),
   receipt: (v) => isPlainRecord(v) && typeof v.receipt_id === "string",
   consents: (v) => isPlainRecord(v),
+  diary: (v) => Array.isArray(v) && v.length <= 400 && v.every((n) => isPlainRecord(n) && typeof n.id === "string" && typeof n.day === "string" && typeof n.network === "string" && Number.isInteger(n.start) && Number.isInteger(n.end)),
+  declaration: (v) => isPlainRecord(v) && Array.isArray(v.questions) && v.questions.every((/** @type {unknown} */ q) => typeof q === "string"),
+  sent: (v) => isPlainRecord(v) && typeof v.how === "string" && typeof v.on === "string" && typeof v.reference === "string",
+  history: (v) => Array.isArray(v) && v.length <= 200 && v.every((e) => isPlainRecord(e) && typeof e.at === "string" && typeof e.kind === "string"),
 };
 
 /**
@@ -314,6 +323,25 @@ export class Vault {
   async updateList(field, change) {
     await this.transaction((d) => {
       d[field] = change(Array.isArray(d[field]) ? d[field] : []);
+    });
+  }
+
+  /** @returns {Record<string, any>} A copy of everything kept, for the member's own encrypted backup. Never for a model. */
+  exportAll() {
+    return structuredClone(this.#data);
+  }
+
+  /**
+   * Replace everything kept with an opened backup, in one save. Fields of the wrong shape are dropped, as on load.
+   *
+   * @param {Record<string, any>} record - The backup's record.
+   */
+  async replaceAll(record) {
+    await this.transaction((d) => {
+      for (const key of Object.keys(d)) {
+        delete d[key];
+      }
+      Object.assign(d, structuredClone(record));
     });
   }
 

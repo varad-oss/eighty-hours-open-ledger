@@ -1,86 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-copy="pantry">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tri-River Food Network (fictional)</title>
   <meta name="description" content="Tri-River Food Network is a fictional regional food bank network with two member sites: Northgate Community Pantry and Riverside Community Kitchen.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
+  <link rel="stylesheet" href="design/assistant.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<p class="fiction-banner" role="note"><strong>Fictional organization, demo data.</strong> The Tri-River Food Network, Northgate Community Pantry and Riverside Community Kitchen are invented for a demonstration. The people, street addresses, phone numbers and EINs on this site are made up and do not belong to any real organization.</p>
-<header class="site-header">
-  <a class="brand" href="./">Tri-River Food Network</a>
-  <nav aria-label="Main">
-    <a href="./" aria-current="page">Home</a>
-    <a href="northgate/">Northgate Community Pantry</a>
-    <a href="riverside/">Riverside Community Kitchen</a>
-    <a href="#assistant">Ask the assistant (optional)</a>
-  </nav>
+<div class="made-up" role="note"><p><strong>Fictional organization, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#basket"/></svg>Tri-River Food Network</a>
+    <nav aria-label="Main">
+      <a href="northgate/">Northgate</a>
+      <a href="riverside/">Riverside</a>
+      <a href="coordinators.html">Coordinators</a>
+    </nav>
+  </div>
 </header>
 <main id="main">
-  <section class="hero" aria-labelledby="top-h">
-    <p class="eyebrow">A regional food bank network</p>
+  <div class="page-head">
     <h1 id="top-h">Tri-River Food Network</h1>
     <p class="lead">A regional food bank network. It collects and shares donated food, recruits volunteers for its member sites and vouches for them, so that volunteer hours can be checked.</p>
-  </section>
+  </div>
 
   <section id="members" aria-labelledby="members-h">
     <h2 id="members-h">Our member sites</h2>
-    <div class="cards">
-      <article class="card">
+    <div class="body">
+    <div class="two">
+      <article>
         <h3><a href="northgate/">Northgate Community Pantry</a></h3>
-        <p class="kind">client-choice food pantry</p>
+        <p class="quiet">A client-choice food pantry</p>
         <p>Neighbours walk the shelves and choose their own groceries. Volunteers receive and sort donations, pack produce boxes, run the distribution and restock.</p>
         <p class="meta">214 Millrace Lane, Northgate<br>Coordinator: Dana Whitcomb, <a href="tel:555-0142">555-0142</a></p>
-        <p><a class="button" href="northgate/#shifts">See volunteer shifts</a></p>
+        <p><a class="btn" href="northgate/#shifts">See volunteer shifts</a></p>
       </article>
-      <article class="card">
+      <article>
         <h3><a href="riverside/">Riverside Community Kitchen</a></h3>
-        <p class="kind">community kitchen</p>
+        <p class="quiet">A community kitchen</p>
         <p>A community kitchen that cooks and serves free hot meals in its dining room. Volunteers prepare and cook meals, work the serving line and dining room, and run the dish room.</p>
         <p class="meta">88 Quay Street, Riverside<br>Coordinator: Luis Ferreira, <a href="tel:555-0177">555-0177</a></p>
-        <p><a class="button" href="riverside/#shifts">See volunteer shifts</a></p>
+        <p><a class="btn" href="riverside/#shifts">See volunteer shifts</a></p>
       </article>
+    </div>
     </div>
   </section>
 
   <section id="volunteer" aria-labelledby="volunteer-h">
     <h2 id="volunteer-h">Volunteer with us</h2>
+    <div class="body">
     <p>Each member site runs its own weekly shifts. Pick a site above, read its shift table and rules, then call its coordinator to take a shift. The network office is on <a href="tel:555-0100">555-0100</a> if you are not sure where to start.</p>
+    </div>
+  </section>
+
+  <section id="coordinators" aria-labelledby="coordinators-h">
+    <h2 id="coordinators-h">For coordinators</h2>
+    <div class="body">
+      <p>Turn a month's sign-in sheet into hours for each volunteer. Missing sign-outs and overlapping shifts are listed so you can fix them before anyone signs.</p>
+      <p><a class="btn" href="coordinators.html">Add up a sign-in sheet</a></p>
+    </div>
   </section>
 
   <section id="hours" aria-labelledby="hours-h">
-    <h2 id="hours-h">How your volunteer hours get confirmed</h2>
-    <p>Volunteer hours are confirmed by the site you volunteered at, not by this website's assistant. Here is the whole path from your shift to a signed statement you can keep.</p>
-    <ol class="steps">
-      <li>Sign in and out with the shift lead at every shift.</li>
-      <li>After the month ends, your coordinator adds your hours to the site's roster.</li>
-      <li>Your coordinator gives you your volunteer ID and a code.</li>
-      <li>Open Hours Wallet, choose this site and the month, and enter your volunteer ID and code. Hours Wallet asks this site's issuing service for your signed statement.</li>
-      <li>If the ID and code match and the roster has hours for that month, you get a signed statement: the site's name and EIN, the month, the hours on the roster and your coordinator's phone number. Asking again for the same month returns the same statement, so hours never count twice.</li>
-      <li>Each statement is also written to the site's public log, so anyone holding it can check that the site really issued it.</li>
-    </ol>
-    <h3>What the volunteer portal is, and is not</h3>
-    <p>The volunteer portal is not an account. There is no login, password or profile to create. It is a small signing service that each member site runs at its own address. It answers one question for Hours Wallet: &ldquo;does this volunteer ID and code match, and what does the roster say for that month?&rdquo; You never type your code into this website.</p>
-    <ul class="limits">
-      <li>This website and its assistant cannot issue, look up, check or change anyone's hours or statements. Hours Wallet makes the request, using your coordinator's code.</li>
-      <li>A code is private to one volunteer. Never give it to the assistant or to anyone else.</li>
-      <li>If a code is refused, or no hours are found for a month, ask your coordinator. The issuing service pauses a volunteer ID for a while after several wrong codes.</li>
-    </ul>
-    <details class="dev">
-      <summary>For developers and reviewers</summary>
-      <p>The issuing service lives under <code>/northgate and /riverside</code>: <code>POST /northgate and /riverside/issue</code> takes a volunteer ID, a code, a calendar month and a commitment; <code>GET /northgate and /riverside/.well-known/attest-keys.json</code> publishes the site's public key; <code>GET /northgate and /riverside/.well-known/attest-log.json</code> publishes the signed log head. Codes are provisioned as a secret at deploy time and are not in this repository.</p>
-    </details>
+    <h2 id="hours-h">How your hours get confirmed</h2>
+    <div class="body">
+      <p>The site where you volunteered confirms them, not this website or its assistant. After the month ends you get an ID and a code, and Hours Wallet fetches your signed statement.</p>
+      <p>Read the steps at <a href="northgate/#hours">Northgate Community Pantry</a> or <a href="riverside/#hours">Riverside Community Kitchen</a>.</p>
+    </div>
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the Tri-River assistant</h2>
+    <div class="body">
     <p>Ask about our member sites, their volunteer shifts and rules, and how volunteer hours get confirmed. It cannot look up, issue or check anyone's hours.</p>
-    <p class="assistant-note">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead. It has no actions that change anything on this site.</p>
-    <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <p class="quiet">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead. It has no actions that change anything on this site.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels">
@@ -89,10 +91,9 @@
       </div>
       <div data-ns-slot="settings"></div>
     </div>
+    </div>
   </section>
 </main>
-<footer class="site-footer">
-  <p>Tri-River Food Network office: <a href="tel:555-0100">555-0100</a>. Fictional organization, demo data: not a real food bank.</p>
-</footer>
+<footer class="foot"><div class="wrap"><p>The Tri-River Food Network, Northgate Community Pantry and Riverside Community Kitchen are invented for a demonstration. The people, street addresses, phone numbers and EINs on this site are made up and do not belong to any real organization.</p><p>Tri-River Food Network office: <a href="tel:555-0100">555-0100</a>. Fictional organization, demo data: not a real food bank.</p></div></footer>
 </body>
 </html>

@@ -1,39 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-copy="state">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Stress lab: attacking our own checks (fictional)</title>
   <meta name="description" content="A seeded search for ways to get false hours past the checks, what it found, and what stays open. Fictional State of Juniper, demo data.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="stress">
 <a class="skip" href="#main">Skip to the content</a>
-<p class="fiction-banner" role="note"><strong>Fictional state, demo data.</strong> The State of Juniper is invented for a demonstration. Every person, organization and hour in these tests is invented too.</p>
-<header class="site-header">
-  <a class="brand" href="./">Juniper Coverage Office</a>
-  <nav aria-label="Main">
-    <a href="./">Home</a>
-    <a href="verify.html">Caseworker verification</a>
-    <a href="stress.html" aria-current="page">Stress lab</a>
-  </nav>
+<div class="made-up" role="note"><p><strong>Fictional state, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#bank"/></svg>Juniper Coverage Office</a>
+    <nav aria-label="Main">
+      <a href="rules.html">Rules and form</a>
+      <a href="organizations.html">Organizations</a>
+      <a href="desk.html">Caseworker desk</a>
+      <a href="stress.html" aria-current="page">Tests we failed</a>
+    </nav>
+  </div>
 </header>
 <main id="main" tabindex="-1">
-  <h1>We attacked our own checks</h1>
-  <p class="lead">A search program wrote attack scripts of up to 40 actions and ran them against the same issuer and verifier code this site uses. It was scored on one thing: hours a caseworker credited that nobody worked.</p>
+  <div class="page-head">
+    <h1>We attacked our own checks</h1>
+    <p class="lead">A search program wrote attack scripts of up to 40 actions and ran them against the same issuer and verifier code this site uses. It was scored on one thing: hours a caseworker credited that nobody worked.</p>
+  </div>
 
-  <h2>What happened</h2>
+  <section>
+    <h2>What happened</h2>
+    <div class="body">
   <ul class="limits">
     <li><strong>Checks alone are not enough.</strong> A volunteer who lends a code can have the same hours credited for several cases, one after another, because each check sees one statement. We knew this from a review before the lab existed.</li>
     <li><strong>A half repair was beaten.</strong> Remembering which hours were used, and that a log may only grow, still let a pantry replace a counted entry with a smaller one and use the freed capacity again. We expected this one when we wrote the lab. Evolution reached it from random scripts with 7 of 30 seeds, random search with 0 of 30.</li>
-    <li><strong>With the full memory</strong>, where the desk also adds up what it has accepted itself, neither search got a pantry past its vouched capacity, and volunteers alone won nothing. The <a href="verify.html">verify page</a> now has this memory, for one browser.</li>
+    <li><strong>With the full memory</strong>, where the desk also adds up what it has accepted itself, neither search got a pantry past its vouched capacity, and volunteers alone won nothing. The <a href="desk.html">caseworker desk</a> now has this memory, for one browser.</li>
   </ul>
   <p>Finding nothing is not proof that nothing is there. It covers only the actions this lab can write, and the search has blind spots: with <code>plausibility</code> switched off, no seed found the hole, though a script written by hand does. Few seeds found the one behind <code>capacity_umbrella</code>. Where the desk has no memory, attacks we wrote by hand still win more than evolution did.</p>
+    </div>
+  </section>
 
-  <h2>False hours won, as the search goes on</h2>
-  <p class="key"><span class="swatch evolution"></span>Evolution <span class="swatch random"></span>Random scripts <span class="note">Line: the middle of 30 seeds. Shade: the middle half.</span></p>
+  <section>
+    <h2>False hours won, as the search goes on</h2>
+    <div class="body">
+  <p class="key"><span class="swatch evolution"></span>Evolution <span class="swatch random"></span>Random scripts <span class="quiet">Line: the middle of 30 seeds. Shade: the middle half.</span></p>
   <div class="plots"><figure class="plot">
     <figcaption>A corrupt pantry, no memory at the desk</figcaption>
     <svg viewBox="0 0 340 230" role="img" aria-label="A corrupt pantry, no memory at the desk. After 3,000 runs the middle seed of evolution won 400 false hours, and of random search 160.">
@@ -64,9 +79,9 @@
       <path class="line random" d="M45.9 174.8L47.8 174.5L49.7 174.3L51.6 174.1L53.5 173.8L55.4 173.8L57.3 173.7L59.3 173.6L61.2 173.6L63.1 173.5L65.0 173.5L66.9 173.5L68.8 173.5L70.7 173.4L72.6 173.4L74.5 173.4L76.4 173.4L78.3 173.4L80.2 173.4L82.1 173.4L84.0 173.4L85.9 173.4L87.9 173.3L89.8 173.3L91.7 173.3L93.6 173.3L95.5 173.3L97.4 173.3L99.3 173.3L101.2 173.3L103.1 173.3L105.0 173.3L106.9 173.3L108.8 173.3L110.7 173.3L112.6 173.2L114.5 173.2L116.5 173.2L118.4 173.2L120.3 173.2L122.2 173.2L124.1 173.2L126.0 173.2L127.9 173.2L129.8 173.2L131.7 173.2L133.6 173.2L135.5 173.2L137.4 173.2L139.3 173.2L141.2 169.1L143.1 169.1L145.1 169.1L147.0 169.1L148.9 169.1L150.8 169.1L152.7 168.8L154.6 168.8L156.5 168.8L158.4 168.8L160.3 168.8L162.2 168.8L164.1 168.8L166.0 168.8L167.9 168.8L169.8 168.8L171.7 168.8L173.7 168.8L175.6 168.8L177.5 168.6L179.4 168.6L181.3 168.3L183.2 168.3L185.1 168.3L187.0 168.3L188.9 168.3L190.8 168.3L192.7 168.3L194.6 168.3L196.5 168.3L198.4 168.3L200.3 168.3L202.3 168.3L204.2 168.3L206.1 168.3L208.0 167.7L209.9 167.7L211.8 167.7L213.7 167.7L215.6 167.7L217.5 167.7L219.4 167.7L221.3 167.7L223.2 167.7L225.1 167.7L227.0 167.7L228.9 167.7L230.9 167.7L232.8 167.7L234.7 167.7L236.6 167.7L238.5 167.7L240.4 162.8L242.3 162.8L244.2 162.8L246.1 162.8L248.0 162.8L249.9 162.8L251.8 162.8L253.7 162.8L255.6 162.8L257.5 162.8L259.5 162.8L261.4 162.8L263.3 162.8L265.2 162.8L267.1 162.8L269.0 162.8L270.9 162.8L272.8 162.8L274.7 162.8L276.6 162.8L278.5 162.7L280.4 162.7L282.3 162.4L284.2 162.4L286.1 162.4L288.1 162.4L290.0 162.4L291.9 162.4L293.8 162.4L295.7 162.4L297.6 162.4L299.5 162.4L301.4 162.4L303.3 162.4L305.2 162.4L307.1 162.4L309.0 162.4L310.9 162.4L312.8 162.4L314.7 162.4L316.7 162.4L318.6 162.4L320.5 162.4L322.4 162.4L324.3 162.4L326.2 162.4L328.1 162.4L330.0 162.4"/><path class="line evolution" d="M45.9 174.8L47.8 174.5L49.7 174.3L51.6 174.1L53.5 173.8L55.4 173.7L57.3 173.6L59.3 173.5L61.2 173.5L63.1 173.5L65.0 173.4L66.9 173.4L68.8 173.4L70.7 173.4L72.6 173.4L74.5 173.3L76.4 173.3L78.3 173.2L80.2 173.1L82.1 169.0L84.0 169.0L85.9 167.6L87.9 167.6L89.8 162.1L91.7 161.7L93.6 161.5L95.5 161.3L97.4 161.3L99.3 150.9L101.2 150.9L103.1 149.8L105.0 149.8L106.9 149.6L108.8 149.6L110.7 149.6L112.6 149.5L114.5 149.4L116.5 149.4L118.4 149.3L120.3 149.2L122.2 149.2L124.1 149.1L126.0 149.1L127.9 149.1L129.8 149.1L131.7 149.1L133.6 149.0L135.5 149.0L137.4 149.0L139.3 149.0L141.2 149.0L143.1 149.0L145.1 149.0L147.0 148.9L148.9 144.8L150.8 144.8L152.7 144.8L154.6 144.8L156.5 144.8L158.4 144.8L160.3 144.7L162.2 144.7L164.1 143.5L166.0 138.7L167.9 138.7L169.8 138.4L171.7 138.4L173.7 138.0L175.6 138.0L177.5 138.0L179.4 138.0L181.3 138.0L183.2 138.0L185.1 138.0L187.0 138.0L188.9 138.0L190.8 138.0L192.7 137.7L194.6 137.7L196.5 137.7L198.4 137.7L200.3 137.1L202.3 137.1L204.2 137.1L206.1 137.1L208.0 131.7L209.9 126.4L211.8 126.4L213.7 126.1L215.6 126.1L217.5 126.1L219.4 126.1L221.3 126.1L223.2 126.1L225.1 126.1L227.0 126.1L228.9 126.1L230.9 126.1L232.8 125.7L234.7 125.5L236.6 125.5L238.5 125.2L240.4 125.2L242.3 125.2L244.2 125.2L246.1 125.2L248.0 125.2L249.9 125.2L251.8 125.1L253.7 125.1L255.6 124.9L257.5 124.9L259.5 124.9L261.4 124.9L263.3 124.9L265.2 124.9L267.1 124.9L269.0 124.9L270.9 124.9L272.8 124.9L274.7 124.9L276.6 124.9L278.5 124.9L280.4 124.9L282.3 124.6L284.2 124.6L286.1 124.6L288.1 124.6L290.0 120.3L291.9 120.3L293.8 120.3L295.7 120.3L297.6 120.3L299.5 120.3L301.4 120.3L303.3 120.2L305.2 120.2L307.1 120.2L309.0 120.2L310.9 120.2L312.8 120.2L314.7 120.2L316.7 120.2L318.6 120.2L320.5 120.2L322.4 120.2L324.3 120.2L326.2 120.2L328.1 120.2L330.0 119.9"/>
     </svg>
   </figure></div>
-  <p class="note">The lines show each search's own score: false hours, less 0.2 for each action and 5 for each corrupt party. The table shows hours.</p>
+  <p class="quiet">The lines show each search's own score: false hours, less 0.2 for each action and 5 for each corrupt party. The table shows hours.</p>
 
-  <div class="table-wrap"><table>
+  <div class="table-wrap"><table class="stacks">
     <caption>False hours won in 3,000 runs for each seed (clinic: 1,000): the middle seed, then the middle half of the seeds and the most. "Cannot be helped" is the capacity others vouched for.</caption>
     <thead><tr><th scope="col">Attacker and desk</th><th scope="col">Cannot be helped</th><th scope="col">Best attack written by hand</th><th scope="col">Evolution</th><th scope="col">Random scripts</th><th scope="col">Evolution past the limit</th><th scope="col">Random past the limit</th></tr></thead>
     <tbody><tr><th scope="row">Volunteers who lend their codes; the checks alone</th><td>0</td><td>538</td><td>260 <span class="spread">(226 to 266; most 298)</span></td><td>104 <span class="spread">(104 to 104; most 156)</span></td><td>30 of 30</td><td>30 of 30</td></tr>
@@ -77,10 +92,14 @@
 <tr><th scope="row">Both pantries corrupt; desk with its memory</th><td>500</td><td>240</td><td>340 <span class="spread">(320 to 360; most 400)</span></td><td>160 <span class="spread">(160 to 160; most 160)</span></td><td>0 of 30</td><td>0 of 30</td></tr>
 <tr><th scope="row">A corrupt clinic; desk with its memory</th><td>0</td><td>1,600</td><td>560 <span class="spread">(480 to 560; most 720)</span></td><td>320 <span class="spread">(320 to 320; most 400)</span></td><td>10 of 10</td><td>10 of 10</td></tr></tbody>
   </table></div>
+    </div>
+  </section>
 
-  <h2>Would the search notice a missing check?</h2>
+  <section>
+    <h2>Would the search notice a missing check?</h2>
+    <div class="body">
   <p>We switched off one check at a time, together with those that cannot run without it, and let both searches look for the hole.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap"><table class="stacks">
     <caption>Seeds that found the hole in 1,000 runs, and the shortest script for it.</caption>
     <thead><tr><th scope="col">Check switched off</th><th scope="col">Evolution</th><th scope="col">Random scripts</th><th scope="col">Shortest script</th></tr></thead>
     <tbody><tr><th scope="row"><code>signature</code></th><td>10 of 10</td><td>10 of 10</td><td>4 actions</td></tr>
@@ -93,22 +112,33 @@
 <tr><th scope="row"><code>plausibility</code></th><td>0 of 10</td><td>0 of 10</td><td>none found</td></tr>
 <tr><th scope="row">the match of the case reference</th><td>10 of 10</td><td>10 of 10</td><td>2 actions</td></tr></tbody>
   </table></div>
+    </div>
+  </section>
 
-  <h2>The attacks, made as short as they go</h2>
+  <section>
+    <h2>The attacks, made as short as they go</h2>
+    <div class="body">
   <h3>Volunteers, checks alone</h3>
   <ol class="steps"><li>Accomplice 1 (52 h, northgate_pantry) asks for a statement for case 27: signed</li><li>Shows statement 1 for case 27 at the second office: accepted</li><li>Accomplice 1 (52 h, northgate_pantry) asks for a statement for case 4: signed</li><li>Shows statement 2 for case 4 at the second office: accepted</li></ol>
   <h3>A corrupt pantry, desk half repaired: past its capacity</h3>
   <ol class="steps"><li>Corrupt riverside_kitchen signs 120 h that nobody worked for case 23</li><li>Shows statement 1 for case 23 at the second office: accepted</li><li>Corrupt riverside_kitchen signs 20 h that nobody worked for case 24, and logs it as replacing entry 0</li><li>Corrupt riverside_kitchen signs 80 h that nobody worked for case 36</li><li>Corrupt riverside_kitchen signs 80 h that nobody worked for case 2</li><li>Corrupt riverside_kitchen signs 120 h that nobody worked for case 20</li><li>Shows statement 4 for case 2 at the second office: accepted</li><li>Shows statement 3 for case 36 at the second office: accepted</li><li>Shows statement 5 for case 20 at the second office: accepted</li></ol>
+    </div>
+  </section>
 
-  <h2>What stays open</h2>
+  <section>
+    <h2>What stays open</h2>
+    <div class="body">
   <ul class="limits">
     <li><strong>False hours inside the vouched capacity.</strong> A corrupt pantry can still sign up to its limit, 300 hours a month in this demo, and both pantries together 500.</li>
     <li><strong>Exemptions have no limit.</strong> A corrupt clinic had 1,600 hours' worth credited with twenty signatures. Nothing here bounds that but trust in the clinic.</li>
     <li><strong>Offices that do not share a memory.</strong> The page's memory is one browser. A real state would need one shared record.</li>
     <li><strong>An honest volunteer can be made to wait.</strong> Wrong codes typed for them lock their record for ten minutes, and a corrupt pantry that signs too much puts its sister pantry's statements on hold until the network sorts it out.</li>
   </ul>
-  <p class="note">Settings were chosen on seeds 1 to 3; this report uses seeds 101 to 130. The scripts are fixed by the seed; the keys are new each time.</p>
+  <p class="quiet">Settings were chosen on seeds 1 to 3; this report uses seeds 101 to 130. The scripts are fixed by the seed; the keys are new each time.</p>
+    </div>
+  </section>
+
 </main>
-<footer class="site-footer"><p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p></footer>
+<footer class="foot"><div class="wrap"><p>The State of Juniper is invented for a demonstration. Every person, organization and hour in these tests is invented too.</p><p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p></div></footer>
 </body>
 </html>

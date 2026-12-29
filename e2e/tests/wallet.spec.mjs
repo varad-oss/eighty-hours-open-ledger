@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
 
 import { DEMO_CODES, WORLD } from "../../scripts/world-config.mjs";
 import { NOW, STATE_PORT, startWalletWorld } from "../support/wallet-world.mjs";
-import { noHorizontalScroll, ready, walk } from "../support/walk.mjs";
+import { go, noHorizontalScroll, ready, walk } from "../support/walk.mjs";
 
 const SHOTS = fileURLToPath(new URL("../../docs/screenshots/wallet/", import.meta.url));
 const PAGE = WORLD.wallet.origin;
@@ -45,7 +45,7 @@ async function open(page, lang) {
       // Storage is blocked on some pages: nothing to clear.
     }
   }, lang);
-  await page.goto(PAGE);
+  await page.goto(`${PAGE}/app.html`);
   await ready(page);
   return requests;
 }
@@ -99,8 +99,9 @@ test("Spanish: the page is in Spanish, with no English fallback showing", async 
   await open(page, "es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.locator("#hero-title")).toContainText("aviso");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}es-phone-notice-read.png`, fullPage: true });
   await context.close();
 });
@@ -109,9 +110,12 @@ test("a counterfeit statement becomes a red card that names the failed check, an
   const context = await browser.newContext({ viewport: VIEWPORTS.phone, colorScheme: "light" });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#paste-box summary").click();
   await page.locator("#paste-example").click();
   const card = page.locator("#cards .card").first();
@@ -125,8 +129,8 @@ test("a counterfeit statement becomes a red card that names the failed check, an
   await expect(card.locator(".tick.nochk")).toHaveCount(2);
   await expect(card.locator(".tick.bad")).toHaveCount(2);
   // It stays failing closed: no hours, and the member is still on step 4.
-  await expect(page.locator("#ring-num")).toHaveText("0");
-  await expect(page.locator("#progress-text")).toContainText("4 / 5");
+  await expect(page.locator("#hours-num")).toHaveText("0");
+  await expect(page.locator('[data-task="gap"]')).toHaveAttribute("data-done", "false");
   await expect(page.locator("#step-form")).toBeHidden();
   await page.screenshot({ path: `${SHOTS}counterfeit-phone.png`, fullPage: true });
   await context.close();
@@ -136,9 +140,12 @@ test("pasted text that is not a statement is refused in words; an oversized past
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#paste-box summary").click();
   await page.locator("#paste-text").fill("hello");
   await page.locator("#paste-add").click();
@@ -167,16 +174,19 @@ test("delete my data and keys: the page returns to the start and storage is empt
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await page.evaluate(() => {
     localStorage.setItem("nsweb-byok-profiles-v1", "[]");
     sessionStorage.setItem("nsweb-byok-key", "test-not-a-key");
   });
+  await go(page, "data");
   await page.locator("#delete-start").click();
   await page.locator("#delete-yes").click();
-  await expect(page.locator("#step-state")).toBeHidden();
-  await expect(page.locator("#ring-num")).toHaveText("0");
+  await expect(page.locator("#delete-msg")).toHaveText(/Everything was deleted/);
+  await expect(page.locator("#today-body")).toBeHidden();
+  await expect(page.locator("#hours-num")).toHaveText("0");
   const left = await page.evaluate(async () => ({
     local: localStorage.getItem("nsweb-byok-profiles-v1"),
     session: sessionStorage.getItem("nsweb-byok-key"),
@@ -191,18 +201,20 @@ test("keyboard: the skip link keeps the page's state, the language switch works 
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator("#skip-link").focus();
   await expect(page.locator("#skip-link")).toBeFocused();
   await page.keyboard.press("Enter");
-  expect(page.url()).toBe(`${PAGE}/`);
-  await expect(page.locator("#step-state")).toBeVisible();
+  expect(page.url()).toBe(`${PAGE}/app.html#/today`);
+  await go(page, "today");
+  await expect(page.locator("#today-body")).toBeVisible();
   await page.locator('.lang-btn[data-lang="es"]').focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await context.close();
 });
 
@@ -221,9 +233,12 @@ test("the codes the member types are sent only to the organization on the card",
   const bodies = /** @type {Array<{ url: string, body: string | null }>} */ ([]);
   page.on("request", (r) => bodies.push({ url: r.url(), body: r.postData() }));
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
@@ -245,13 +260,16 @@ test("1: the assistant's request_attestation works with the code typed on the pa
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
   // Nothing typed yet: the action says what is missing.
   const none = await callAction(page, "request_attestation", { origin: WORLD["tri-river"].origin, network: "northgate_pantry" });
   expect(none.result.ok).toBe(false);
   expect(none.result.reason).toMatch(/type their ID and code into the form on the page/);
+  await go(page, "statements");
   await page.locator("#id-northgate_pantry").fill("maria-alvarez-ng");
   await page.locator("#code-northgate_pantry").fill(DEMO_CODES["maria-alvarez-ng"]);
   const done = await callAction(page, "request_attestation", { origin: WORLD["tri-river"].origin, network: "northgate_pantry" });
@@ -281,9 +299,12 @@ test("5: the assistant's render_form shows the form on the page, and submit is r
   const context = await browser.newContext({ viewport: VIEWPORTS.desktop });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   for (const network of ["northgate_pantry", "riverside_kitchen"]) {
     const r = await callAction(page, "request_attestation", { origin: WORLD["tri-river"].origin, network });
@@ -297,8 +318,9 @@ test("5: the assistant's render_form shows the form on the page, and submit is r
   await expect(page.locator("#qr-list svg")).toHaveCount(2);
   expect(await refusal()).toBe("");
   // A change hides the form again, and the refusal returns.
+  await go(page, "statements");
   await page.locator("#cards .card").first().getByRole("button", { name: /Remove/ }).click();
-  await expect(page.locator("#form-out")).toBeHidden();
+  await expect(page.locator("#form-out")).toHaveAttribute("hidden", "");
   expect(await refusal()).toMatch(/not showing on the page|Fill it in on the page/);
   const refused = await callAction(page, "submit_verification", {});
   expect(refused.result.ok).toBe(false);
@@ -309,19 +331,24 @@ test("a: 52 of 80 hours stays on step 4 while the form is available; the require
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
-  await expect(page.locator("#ring-num")).toHaveText("52");
-  await expect(page.locator("#progress-text")).toContainText("4 / 5");
+  await expect(page.locator("#hours-num")).toHaveText("52");
+  await expect(page.locator('[data-task="gap"]')).toHaveAttribute("data-done", "false");
+  await go(page, "report");
   await expect(page.locator("#step-form")).toBeVisible();
+  await go(page, "statements");
   await page.locator('fieldset[data-network="riverside_kitchen"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
-  await expect(page.locator("#ring-num")).toHaveText("84");
-  await expect(page.locator("#progress-text")).toContainText("5 / 5");
+  await expect(page.locator("#hours-num")).toHaveText("84");
+  await expect(page.locator('[data-task="gap"]')).toHaveAttribute("data-done", "true");
   await context.close();
 });
 
@@ -329,11 +356,14 @@ test("10: the state's card names the full case number; busy buttons are disabled
   const context = await browser.newContext({ viewport: VIEWPORTS.desktop });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-ask").click();
   await expect(page.locator("#state-consent")).toContainText("JNP-2026-0041873");
   await page.locator("#state-consent .btn.primary").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   let posts = 0;
   await page.route("**/northgate/issue", async (route) => {
@@ -355,9 +385,12 @@ test("6: delete aborts a request in flight, clears every stored key, reloads, an
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   await page.evaluate(() => {
     localStorage.setItem("nsweb-byok-profiles-v1", "[]");
@@ -390,8 +423,8 @@ test("6: delete aborts a request in flight, clears every stored key, reloads, an
   });
   await expect(page.locator("#delete-msg")).toHaveText(/Everything was deleted from this browser. The page was reloaded./);
   expect(aborted).toBe(true);
-  await expect(page.locator("#ring-num")).toHaveText("0");
-  await expect(page.locator("#step-state")).toBeHidden();
+  await expect(page.locator("#hours-num")).toHaveText("0");
+  await expect(page.locator("#today-body")).toBeHidden();
   const left = await page.evaluate(async () => ({
     keys: [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k.startsWith("nsweb") || k.startsWith("nsdeploy")),
     dbs: (await indexedDB.databases()).map((d) => d.name).filter((n) => n === "hours-wallet"),
@@ -407,6 +440,7 @@ test("6: a deletion another tab blocks is reported, not claimed", async ({ brows
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
   // Another tab keeps the database open.
   const other = await context.newPage();
@@ -419,6 +453,7 @@ test("6: a deletion another tab blocks is reported, not claimed", async ({ brows
   });
   await other.waitForFunction(() => window.__held);
   await page.bringToFront();
+  await go(page, "data");
   await page.locator("#delete-start").click();
   await page.locator("#delete-yes").click();
   await expect(page.locator("#delete-msg")).toContainText("Nothing was deleted yet");
@@ -434,7 +469,7 @@ test("7: when storage is blocked a banner says so; a save that fails says so and
     Object.defineProperty(window, "indexedDB", { get: () => ({ open: () => { throw new Error("blocked"); } }) });
   });
   await a.clock.setFixedTime(NOW);
-  await a.goto(PAGE);
+  await a.goto(`${PAGE}/app.html`);
   await expect(a.locator("#storage-banner")).toBeVisible();
   await expect(a.locator("#storage-banner")).toContainText("blocking storage");
   await blocked.close();
@@ -444,7 +479,7 @@ test("7: when storage is blocked a banner says so; a save that fails says so and
     Object.defineProperty(navigator, "language", { get: () => "es" });
     Object.defineProperty(window, "indexedDB", { get: () => ({ open: () => { throw new Error("blocked"); } }) });
   });
-  await b.goto(PAGE);
+  await b.goto(`${PAGE}/app.html`);
   await expect(b.locator("#storage-banner")).toContainText("bloquea el almacenamiento");
   await es.close();
   const context = await browser.newContext({ viewport: VIEWPORTS.phone });
@@ -455,9 +490,10 @@ test("7: when storage is blocked a banner says so; a save that fails says so and
       throw new Error("quota");
     };
   });
+  await go(page, "today");
   await page.locator("#notice-sample").click();
   await expect(page.locator("#notice-msg")).toContainText("could not be saved");
-  await expect(page.locator("#step-state")).toBeHidden();
+  await expect(page.locator("#today-body")).toBeHidden();
   await context.close();
 });
 
@@ -465,39 +501,46 @@ test("7: two tabs keep each other's statements", async ({ browser }) => {
   const context = await browser.newContext({ viewport: VIEWPORTS.desktop });
   const a = await context.newPage();
   await open(a, "en");
+  await go(a, "today");
   await a.locator("#notice-sample").click();
+  await go(a, "exemptions");
   await a.locator("#state-skip").click();
   await a.locator("#ex-none").click();
+  await go(a, "statements");
   await a.locator("#gap-demo").click();
   const b = await context.newPage();
   await b.clock.setFixedTime(NOW);
-  await b.goto(PAGE);
+  await b.goto(`${PAGE}/app.html`);
+  await go(b, "statements");
   await expect(b.locator("#step-gap")).toBeVisible();
   await b.locator("#gap-demo").click();
   await a.bringToFront();
+  await go(a, "statements");
   await a.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await a.locator("#gap-consent .btn.primary").click();
-  await expect(a.locator("#ring-num")).toHaveText("52");
+  await expect(a.locator("#hours-num")).toHaveText("52");
   await b.bringToFront();
   await b.locator('fieldset[data-network="riverside_kitchen"] .btn.primary').click();
   await b.locator("#gap-consent .btn.primary").click();
-  await expect(b.locator("#ring-num")).toHaveText("84");
-  await expect(a.locator("#ring-num")).toHaveText("84");
+  await expect(b.locator("#hours-num")).toHaveText("84");
+  await expect(a.locator("#hours-num")).toHaveText("84");
   await context.close();
 });
 
 test("c and d: the hints point above, the chat texts are true (the free assistant, limited each month), long names stay inside their box, the printed header is not split", async ({ browser }) => {
-  for (const [lang, above, none, intro] of [["en", /button above/, /free assistant is connected/, /free AI server and on to a model provider[\s\S]*monthly limit/], ["es", /botón de arriba/, /asistente gratuito está conectado/, /servidor de IA gratuito[\s\S]*límite mensual/]]) {
+  for (const [lang, above, none, intro] of [["en", /button above/, /free assistant is connected/, /free AI server and on to a model provider/], ["es", /botón de arriba/, /asistente gratuito está conectado/, /servidor de IA gratuito/]]) {
     const context = await browser.newContext({ viewport: VIEWPORTS.phone, locale: lang });
     const page = await context.newPage();
     await open(page, lang);
+    await go(page, "today");
     await page.locator("#notice-sample").click();
+    await go(page, "exemptions");
     await page.locator("#state-skip").click();
     await expect(page.locator("#exemption-form .hint, #step-exemption .hint").filter({ hasText: above })).toHaveCount(1);
     await page.locator("#ex-none").click();
     await expect(page.locator("#step-gap")).toContainText(lang === "en" ? "button above" : "botón de arriba");
     await expect(page.locator("#assistant-status")).toHaveText(none);
-    await expect(page.locator("#chat > p").first()).toHaveText(intro);
+    await expect(page.locator('#chat > p[data-i18n="chat.intro"]')).toHaveText(intro);
     // Switching language retranslates the status line.
     await page.locator(`.lang-btn[data-lang="${lang === "en" ? "es" : "en"}"]`).click();
     await expect(page.locator("#assistant-status")).not.toHaveText(none);
@@ -514,15 +557,19 @@ test("c and d: the hints point above, the chat texts are true (the free assistan
   const context = await browser.newContext({ viewport: VIEWPORTS.desktop });
   const page = await context.newPage();
   await open(page, "en");
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   for (const network of ["northgate_pantry", "riverside_kitchen"]) {
     await page.locator(`fieldset[data-network="${network}"] .btn.primary`).click();
     await page.locator("#gap-consent .btn.primary").click();
     await expect(page.locator("#cards .card.is-counted")).toHaveCount(network === "northgate_pantry" ? 1 : 2);
   }
+  await go(page, "report");
   await page.locator("#form-fill").click();
   await expect(page.locator("#form-paper table")).toBeVisible();
   await page.emulateMedia({ media: "print" });
@@ -551,7 +598,7 @@ test("a tap before the page's script has loaded is not lost: the first buttons s
     await held;
     await route.continue();
   });
-  await page.goto(PAGE, { waitUntil: "commit" });
+  await page.goto(`${PAGE}/app.html`, { waitUntil: "commit" });
   const sample = page.locator("#notice-sample");
   await expect(sample).toBeVisible();
   for (const button of await page.locator("#step-notice button, .lang-btn").all()) {
@@ -559,6 +606,7 @@ test("a tap before the page's script has loaded is not lost: the first buttons s
   }
   release();
   await sample.click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await go(page, "today");
+  await expect(page.locator("#today-body")).toBeVisible();
   await context.close();
 });

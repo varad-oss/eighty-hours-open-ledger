@@ -7,11 +7,47 @@ export async function noHorizontalScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/**
+ * Open one of the wallet's destinations by its address, as a bookmark would.
+ *
+ * @param {import("@playwright/test").Page} page - The page.
+ * @param {string} route - Its name: today, statements, diary, exemptions, report, letters, ask or data.
+ * @returns {Promise<void>} Resolves once it is shown.
+ */
+export async function go(page, route) {
+  await page.evaluate((r) => {
+    location.hash = `#/${r}`;
+  }, route);
+  await expect(page.locator(`[data-view="${route}"]`)).toBeVisible();
+}
+
+/**
+ * Open "What this site sent" from the wallet's "Your data" page, in the same tab.
+ *
+ * @param {import("@playwright/test").Page} page - The wallet.
+ * @returns {Promise<void>} Resolves once the proof page is asked for.
+ */
+export async function openProof(page) {
+  await go(page, "data");
+  await page.locator('[data-view="data"] a[href="proof.html"]').click();
+}
+
+/**
+ * Go to a destination the way a member does: with the navigation that shows at this width.
+ *
+ * @param {import("@playwright/test").Page} page - The page.
+ * @param {string} route - Its name.
+ * @returns {Promise<void>} Resolves once it is shown, with its heading focused.
+ */
+async function tap(page, route) {
+  await page.locator(`nav a[data-route="${route}"]:visible`).click();
+  await expect(page.locator(`[data-view="${route}"] h1`)).toBeFocused();
+}
+
 /** @param {import("@playwright/test").Page} page - The page. @returns {Promise<void>} Resolves once the page is ready. */
 export async function ready(page) {
-  await expect(page.locator("#ring-num")).toHaveText("0");
-  // The page is ready once its first render has written the progress line.
-  await expect(page.locator("#progress-text")).not.toBeEmpty();
+  await expect(page.locator("#hours-num")).toHaveText("0");
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "");
 }
 
 /**
@@ -26,11 +62,13 @@ export async function walk(page, { stateOrigin, shot = async () => undefined }) 
   const asked = () => page.evaluate((origin) => performance.getEntriesByType("resource").filter((e) => e.name.startsWith(origin)).length, stateOrigin);
   await shot("0-start");
   await page.locator("#notice-sample").click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await noHorizontalScroll(page);
   await shot("1-notice");
   // The state: a card says what is sent where, and nothing goes before Send.
   const before = await asked();
+  await page.locator("#next-go").click();
+  await expect(page.locator("#state-h")).toBeFocused();
   await page.locator("#state-ask").click();
   await expect(page.locator("#state-consent .consent")).toBeVisible();
   expect(await asked()).toBe(before);
@@ -38,6 +76,7 @@ export async function walk(page, { stateOrigin, shot = async () => undefined }) 
   await page.locator("#state-consent .btn.primary").click();
   await expect(page.locator("#step-exemption")).toBeVisible();
   await page.locator("#ex-none").click();
+  await tap(page, "statements");
   await expect(page.locator("#step-gap")).toBeVisible();
   await page.locator("#gap-demo").click();
   for (const network of ["northgate_pantry", "riverside_kitchen"]) {
@@ -45,9 +84,10 @@ export async function walk(page, { stateOrigin, shot = async () => undefined }) 
     await page.locator("#gap-consent .btn.primary").click();
     await expect(page.locator(`#cards .card.is-counted`)).toHaveCount(network === "northgate_pantry" ? 1 : 2);
   }
-  await expect(page.locator("#ring-num")).toHaveText("84");
+  await expect(page.locator("#hours-num")).toHaveText("84");
   await noHorizontalScroll(page);
   await shot("3-cards", true);
+  await tap(page, "report");
   await page.locator("#form-fill").scrollIntoViewIfNeeded();
   await page.locator("#form-fill").click();
   await expect(page.locator("#form-paper")).toContainText("84");

@@ -8,7 +8,8 @@ import test from "node:test";
 import { SITE_DIR, readJson, readText } from "./site_harness.mjs";
 
 const html = await readText("verify.html");
-const CODE_FILES = ["verify.js", "verify-core.js", "verify-ui.js", "drill.js", "desk-memory.js"];
+const desk = await readText("desk.html");
+const CODE_FILES = ["verify.js", "verify-core.js", "verify-ui.js", "drill.js", "desk-memory.js", "desk.js", "desk-core.js", "design/seal.js"];
 
 /** @param {string} file @returns {Promise<string>} The file's code with comments removed (a comment may legitimately name what the code never does). */
 async function codeOf(file) {
@@ -16,7 +17,7 @@ async function codeOf(file) {
 }
 
 test("verify.html is a complete document with one h1, a skip link and the fictional notice", () => {
-  assert.match(html, /^<!doctype html>\n<html lang="en">/);
+  assert.match(html, /^<!doctype html>\n<html lang="en"( data-copy="[a-z]+")?>/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   assert.match(html, /<title>[^<]*\(fictional\)[^<]*<\/title>/);
   assert.equal(html.match(/<h1\b/g)?.length, 1);
@@ -38,9 +39,11 @@ test("verify.html sends no referrer and sets a Content-Security-Policy that allo
   assert.deepEqual(directives["default-src"], ["'none'"]);
   assert.deepEqual(directives["script-src"], ["'self'"]);
   assert.deepEqual(directives["style-src"], ["'self'"]);
+  assert.deepEqual(directives["font-src"], ["'self'"]);
+  assert.deepEqual(directives["img-src"], ["'self'"]);
   assert.deepEqual(directives["base-uri"], ["'none'"]);
   assert.deepEqual(directives["form-action"], ["'none'"]);
-  assert.ok(!Object.hasOwn(directives, "img-src") && !Object.hasOwn(directives, "frame-src") && !Object.hasOwn(directives, "font-src"));
+  assert.ok(!Object.hasOwn(directives, "frame-src"));
   const tokens = new Set(Object.values(directives).flat());
   for (const bad of ["'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "'strict-dynamic'", "*", "data:", "blob:", "http:", "https:", "ws:", "wss:"]) {
     assert.ok(!tokens.has(bad), `the policy allows ${bad}`);
@@ -56,13 +59,26 @@ test("verify.html sends no referrer and sets a Content-Security-Policy that allo
   assert.deepEqual([...directives["connect-src"]].sort(), ["'self'", ...wanted].sort());
 });
 
-test("verify.html loads one module script and one stylesheet from this site, and nothing else", () => {
+test("verify.html loads one module script and stylesheets from this site, and nothing else", () => {
   assert.deepEqual(html.match(/<script\b[^>]*>/g), ['<script type="module" src="verify.js">']);
-  assert.deepEqual(html.match(/<link\b[^>]*>/g), ['<link rel="stylesheet" href="styles.css">']);
+  assert.deepEqual(html.match(/<link\b[^>]*>/g), ["design/open-ledger.css", "design/office.css", "styles.css"].map((href) => `<link rel="stylesheet" href="${href}">`));
   assert.doesNotMatch(html, /<(img|iframe|frame|embed|object|audio|video|source|form|base|style)\b/i);
   assert.doesNotMatch(html, /\son[a-z]+=|javascript:|style="/i);
   assert.doesNotMatch(html, /https?:\/\/(?!127\.0\.0\.1|tri-river-food\.pages\.dev|riverbend-health\.pages\.dev)/, "an unexpected URL");
   assert.doesNotMatch(html, /runtime\/|site\.js|agent-app|data-ns-slot/, "the assistant runtime is not on this page");
+});
+
+test("the desk has the verify page's policy, one script, no form element and an unnamed case reference", () => {
+  const policy = (/** @type {string} */ page) => /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(page)?.[1];
+  assert.equal(policy(desk), policy(html));
+  assert.match(desk, /<meta name="referrer" content="no-referrer">/);
+  assert.equal(desk.match(/<h1\b/g)?.length, 1);
+  assert.match(desk, /Fictional state, demo data/);
+  assert.deepEqual(desk.match(/<script\b[^>]*>/g), ['<script type="module" src="desk.js">']);
+  assert.doesNotMatch(desk, /<form\b|<(img|iframe|embed|object)\b|\son[a-z]+=|style="/i);
+  for (const field of desk.match(/<(input|textarea)\b[^>]*>/g) ?? []) {
+    assert.doesNotMatch(field, /\sname=/, field);
+  }
 });
 
 test("the page has no form element, so a missing script can never submit the case reference as a URL", () => {
@@ -75,7 +91,7 @@ test("the page has no form element, so a missing script can never submit the cas
   assert.match(input, /spellcheck="false"/);
   assert.doesNotMatch(input, /\sname=/, "an unnamed input has nothing to submit");
   assert.match(html, /<label for="case-ref">/);
-  assert.match(html, /<button id="check-case" type="button">/);
+  assert.match(html, /<button id="check-case" type="button" class="btn">/);
 });
 
 test("the live regions, state hooks and slots the script fills exist", () => {
@@ -96,7 +112,7 @@ test("the capacity drill is labelled as a made-up organization outside Juniper's
   for (const id of ["run-drill", "drill-summary", "drill-headline", "drill-checks", "drill-claim-box", "drill-claim"]) {
     assert.ok(section.includes(`id="${id}"`), id);
   }
-  assert.match(section, /<button id="run-drill" type="button">/);
+  assert.match(section, /<button id="run-drill" type="button" class="btn">/);
   assert.match(section, /id="drill-summary"[^>]*aria-live="polite"/);
 });
 
@@ -132,8 +148,8 @@ test("the page's code has no HTML sink, no storage but the desk's counted statem
     /gtag|analytics|google-analytics|mixpanel|segment|plausible|matomo|hotjar|sentry/i,
   ];
   for (const file of CODE_FILES) {
-    // The one use: the page hands localStorage to desk-memory.js when a button is pressed.
-    const code = (await codeOf(file)).replace("countStatement(localStorage, now, caseRef)", "").replace("forgetAll(localStorage)", "");
+    // The one use of each: localStorage goes to desk-memory.js when a button is pressed; the desk drops the codes from its address.
+    const code = (await codeOf(file)).replace("countStatement(localStorage, now, caseRef)", "").replace("countStatement(localStorage, item.result, caseRef)", "").replace("forgetAll(localStorage)", "").replace("history.replaceState(null, \"\", location.pathname)", "");
     for (const pattern of banned) {
       assert.doesNotMatch(code, pattern, `${file} matches ${pattern}`);
     }

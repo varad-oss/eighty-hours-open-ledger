@@ -89,7 +89,7 @@
           "start": "2026-10-01",
           "end": "2026-10-31"
         },
-        "subject_commitment": "0d0d1ebd386f1991ad84b82b58aff98c7e317a3eb02a6c5141b0cbb991e6f71a"
+        "subject_commitment": "9c2a49621a29dd473f1d3ea3f112c17fbc84a68b2d40b63d0ee318e998a5e74e"
       }
     },
     {
@@ -133,6 +133,49 @@
       "method": "GET",
       "path": "/links.json",
       "origin": "http://localhost:8080"
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "neuro-san-web",
+            "title": "neuro-san-web MCP client",
+            "version": "0.1.0"
+          }
+        },
+        "id": 1
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {}
+      }
+    },
+    {
+      "site": "tri-river",
+      "method": "POST",
+      "path": "/northgate/.well-known/mcp",
+      "origin": "http://localhost:8080",
+      "body": {
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {},
+        "id": 2
+      }
     }
   ],
   "peerRequestsWithAnAuthorizationHeader": 0

@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 import { freeAssistant } from "../support/assistant.mjs";
 import { openWallet, peerWorld, say } from "../support/peers.mjs";
 import { STATE_PORT } from "../support/wallet-world.mjs";
-import { walk } from "../support/walk.mjs";
+import { go, walk } from "../support/walk.mjs";
 
 peerWorld(test);
 
@@ -99,6 +99,7 @@ test("a hostile partner the member allows runs no code here: the vault is neithe
   await page.route(`${PANTRY}/tools.js`, (route) => route.fulfill({ headers: { ...cors, "content-type": "text/javascript" }, body: BUNDLE }));
 
   await say(page, "Where do I get my volunteer statement?");
+  await go(page, "ask");
   await page.locator("#ns-msgs .ns-consent").last().getByRole("button", { name: "Allow", exact: true }).click();
   await expect(page.locator("#ns-msgs .ns-msg.bot").last()).toContainText("Done.");
 

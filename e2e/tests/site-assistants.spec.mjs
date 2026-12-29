@@ -58,7 +58,7 @@ for (const [name, question] of FREE_SITES) {
     const requests = await open(page, name);
     await expect(page.locator("#assistant-status")).toHaveText(/free assistant is connected[\s\S]*limited each month/i);
     await expect(page.locator(".ns-llmbadge")).toContainText(/Free assistant/i);
-    await expect(page.locator(".assistant-note")).toContainText(/free AI server and on to a model provider/);
+    await expect(page.getByText("The assistant is optional")).toContainText(/free AI server and on to a model provider/);
     await say(page, question);
     await expect(page.locator("#ns-msgs")).toContainText("Here is what this site publishes.");
     expect(seen.fromBrowser.filter((r) => r.method === "POST")).toHaveLength(1);

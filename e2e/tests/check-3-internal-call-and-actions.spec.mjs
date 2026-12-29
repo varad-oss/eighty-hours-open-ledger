@@ -7,6 +7,7 @@ import { script } from "../support/agents.mjs";
 import { freeAssistant } from "../support/assistant.mjs";
 import { evidence, photo } from "../support/evidence.mjs";
 import { excerpt, openWallet, peerWorld, say } from "../support/peers.mjs";
+import { go } from "../support/walk.mjs";
 
 const peers = peerWorld(test);
 
@@ -17,6 +18,7 @@ test("navigator calls rules_explainer, then the page's own action asks the membe
   });
   await freeAssistant(page, model.decide);
   await openWallet(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
   await say(page, "How is a statement checked, and what does the state already have?");
 

@@ -25,7 +25,7 @@ function textOf(html) {
 
 test("the page is a complete, labelled document with one h1 and the fictional notice", async () => {
   const html = await readText("index.html");
-  assert.match(html, /^<!doctype html>\n<html lang="en">/);
+  assert.match(html, /^<!doctype html>\n<html lang="en"( data-copy="[a-z]+")?>/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   assert.match(html, /<title>[^<]*\(fictional\)[^<]*<\/title>/);
   assert.equal(html.match(/<h1\b/g)?.length, 1);
@@ -37,16 +37,17 @@ test("the page is a complete, labelled document with one h1 and the fictional no
   assert.deepEqual(html.match(/<script[^>]*>/g), ['<script type="module" src="site.js">']);
 });
 
-test("the rules section shows the published bundle's figures, activities and exemption categories", async () => {
-  const html = await readText("index.html");
+test("the rules page shows the published bundle's figures, activities and exemption categories", async () => {
+  const html = await readText("rules.html");
   const text = textOf(html);
   const bundle = await readJson("rules/medicaid-ce.json");
   assert.ok(text.includes(`version ${bundle.version}`));
   assert.ok(text.includes(`${bundle.requirement_hours_per_month} hours a month`));
   assert.ok(text.includes(`$${bundle.income_alternative.monthly_threshold} a month`));
   assert.ok(text.includes(`$${bundle.income_alternative.hourly_rate} an hour for ${bundle.income_alternative.multiplier} hours`));
-  assert.ok(text.includes(bundle.evidence_standard.self_attestation_allowed_through));
-  assert.ok(text.includes(bundle.evidence_standard.documentation_required_from));
+  const words = (/** @type {string} */ day) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+  assert.ok(text.includes(`allowed through ${words(bundle.evidence_standard.self_attestation_allowed_through)}`));
+  assert.ok(text.includes(`From ${words(bundle.evidence_standard.documentation_required_from)}, documents are required`));
   const activities = [...html.matchAll(/<tr data-activity="([^"]+)">/g)].map((m) => m[1]);
   assert.deepEqual(activities, bundle.counted_activity_types);
   const categories = [...html.matchAll(/<tr data-category="([^"]+)">([\s\S]*?)<\/tr>/g)];
@@ -59,8 +60,8 @@ test("the rules section shows the published bundle's figures, activities and exe
   assert.match(html, /href="rules\/medicaid-ce\.json"/);
 });
 
-test("the page carries the promise, the verification steps and privacy lines, and the limits, word for word from coverage.js", async () => {
-  const text = textOf(await readText("index.html"));
+test("the pages carry the promise, the verification steps and privacy lines, and the limits, word for word from coverage.js", async () => {
+  const text = (await Promise.all(["index.html", "rules.html", "desk.html"].map(readText))).map(textOf).join(" ");
   assert.ok(text.includes("The rules are published, and your own device runs them."));
   for (const line of [...coverage.VERIFICATION_STEPS, ...coverage.VERIFICATION_PRIVACY.asks, ...coverage.VERIFICATION_PRIVACY.neverSends, ...coverage.LIMITS]) {
     assert.ok(text.includes(line), `the page lacks "${line.slice(0, 60)}..."`);
@@ -71,7 +72,7 @@ test("the page carries the promise, the verification steps and privacy lines, an
 });
 
 test("the trust tables list the anchors' signers and organizations, with their registration numbers", async () => {
-  const html = await readText("index.html");
+  const html = await readText("organizations.html");
   const text = textOf(html);
   const anchors = await readJson("trust/anchors.hosted.json");
   const signers = [...html.matchAll(/<tr data-signer="([^"]+)">/g)].map((m) => m[1]);
@@ -103,7 +104,7 @@ test("the page holds no case number, personal name, SSN or secret", async () => 
 });
 
 test("every local link and file the pages use exists, and every in-page anchor has a target", async () => {
-  for (const page of ["index.html", "verify.html", "stress.html"]) {
+  for (const page of ["index.html", "rules.html", "organizations.html", "desk.html", "verify.html", "stress.html"]) {
     const html = await readText(page);
     for (const [, , target] of html.matchAll(/\b(href|src)="([^"#:]*)(?:#[^"]*)?"/g)) {
       if (target === "" || target === "./") {
@@ -131,7 +132,7 @@ test("_headers sends a Content-Security-Policy with frame-ancestors 'none' for e
       blocks.get(route).push(line.trim());
     }
   }
-  for (const page of ["/", "/index.html", "/verify.html", "/stress.html"]) {
+  for (const page of ["/", "/index.html", "/rules.html", "/organizations.html", "/desk.html", "/verify.html", "/stress.html"]) {
     assert.ok(blocks.get(page)?.includes("Content-Security-Policy: frame-ancestors 'none'"), `${page} has no frame-ancestors 'none'`);
   }
   for (const [name, lines] of blocks) {

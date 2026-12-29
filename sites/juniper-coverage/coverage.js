@@ -57,11 +57,11 @@ export const VERIFICATION_CHECKS = Object.freeze(
 
 /** How a caseworker verifies a form, step by step. */
 export const VERIFICATION_STEPS = Object.freeze([
-  "The member's form carries one QR code for each organization's statement. Scan one.",
-  "The QR code opens the verify page. The statement travels in the part of the link after the # sign, which a browser never sends to any website.",
-  "The page checks the statement in your own browser, against Juniper's list of trusted organizations, and shows each of the eight checks.",
-  "Type the case reference printed on the form. The statement holds only a scrambled form of it, so this shows it was made for that reference. The organization did not check the reference against the volunteer.",
-  "A confirmed result means a recognized organization signed the statement and it is current in its published log. The page checks one scan and keeps nothing. It is evidence for you to weigh, not a decision about eligibility.",
+  "The member's form carries one QR code for each organization's statement. Scan them all at the caseworker desk, or scan one with a phone to check that one alone.",
+  "The statement travels in the part of the link after the # sign, which a browser never sends to any website.",
+  "The page checks each statement in your own browser, against Juniper's list of trusted organizations, and shows each of the eight checks.",
+  "The case reference comes from the form. A statement holds only a scrambled form of it, so a match shows it was made for that reference. The organization did not check the reference against the volunteer.",
+  "A confirmed result means a recognized organization signed the statement and it is current in its published log. Nothing is kept unless you count it. It is evidence for you to weigh, not a decision about eligibility.",
 ]);
 
 /** What the verify page asks for over the network, and what it never sends. */

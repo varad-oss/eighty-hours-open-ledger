@@ -9,6 +9,7 @@ import { expect, test } from "@playwright/test";
 import { WORLD } from "../../scripts/world-config.mjs";
 import { freeAssistant } from "../support/assistant.mjs";
 import { NOW, startWalletWorld } from "../support/wallet-world.mjs";
+import { go, openProof } from "../support/walk.mjs";
 
 const SHOTS = fileURLToPath(new URL("../../docs/screenshots/proof/", import.meta.url));
 const PAGE = WORLD.wallet.origin;
@@ -34,14 +35,14 @@ async function open(page, lang = "en") {
   await page.addInitScript((l) => {
     Object.defineProperty(navigator, "language", { get: () => l });
   }, lang);
-  await page.goto(PAGE);
-  await expect(page.locator("#ring-num")).toHaveText("0");
-  await expect(page.locator("#progress-text")).not.toBeEmpty();
+  await page.goto(`${PAGE}/app.html`);
+  await expect(page.locator("#hours-num")).toHaveText("0");
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "");
 }
 
 /** @param {import("@playwright/test").Page} page - The wallet. @returns {Promise<void>} The proof page is showing, in this tab. */
 async function toProof(page) {
-  await page.locator("a.proof-link").click();
+  await openProof(page);
   await expect(page.locator("#proof-router dl")).toBeVisible();
 }
 
@@ -50,9 +51,7 @@ const logOf = (page) => page.evaluate((key) => JSON.parse(sessionStorage.getItem
 
 /** @param {import("@playwright/test").Page} page - The page. @param {string} text - A chat message. */
 async function say(page, text) {
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
   await page.locator("#ns-input").fill(text);
   await page.locator("#ns-send").click();
 }
@@ -73,7 +72,9 @@ function consultsNorthgate(body) {
 
 /** @param {import("@playwright/test").Page} page - The page. Everything a member can do, with the buttons and the chat. */
 async function fullRun(page) {
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-ask").click();
   await page.locator("#state-consent .btn.primary").click();
   await expect(page.locator("#state-result")).toBeVisible();
@@ -81,17 +82,20 @@ async function fullRun(page) {
   await page.locator("#ex-ask").click();
   await page.locator("#ex-consent .btn.primary").click();
   await expect(page.locator("#ex-result")).toBeVisible();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   for (const [index, network] of ["northgate_pantry", "riverside_kitchen"].entries()) {
     await page.locator(`fieldset[data-network="${network}"] .btn.primary`).click();
     await page.locator("#gap-consent .btn.primary").click();
     await expect(page.locator("#cards .card.is-counted")).toHaveCount(index + 1);
   }
+  await go(page, "report");
   await page.locator("#form-fill").click();
   await page.locator("#form-submit").click();
   await page.locator("#receipt-consent .btn.primary").click();
   await expect(page.locator("#receipt")).toBeVisible();
   await say(page, `${SENTINEL}: ask Northgate what counts`);
+  await go(page, "ask");
   await page.locator("#ns-msgs .ns-consent button[data-d=allow]").click();
   await expect(page.locator("#ns-msgs")).toContainText("Northgate answered.", { timeout: 20_000 });
 }
@@ -107,6 +111,7 @@ test("every origin the browser contacts from the wallet is in the log, and nothi
   await open(page);
   await fullRun(page);
   // A link to the state's check page: the browser contacts that site when the member opens it.
+  await go(page, "report");
   await page.locator("#qr-list details summary").first().click();
   const [checkPage] = await Promise.all([context.waitForEvent("page"), page.locator("#qr-list a").first().click()]);
   await checkPage.close();
@@ -168,7 +173,7 @@ test("the panel names the router host and only whether a key is set, never the k
     sessionStorage.setItem("nsweb-byok-router", "https://api.otari.ai/api/v1");
     sessionStorage.setItem("nsweb-byok-model", "");
   }, FAKE_KEY);
-  await page.goto(PAGE);
+  await page.goto(`${PAGE}/app.html`);
   await say(page, "hello");
   await expect(page.locator("#ns-msgs")).toContainText("Stand-in answer.");
   expect(sentWithKey).toBe(1);
@@ -191,10 +196,13 @@ test("an organization's four fields are shown by name, never the code; the local
   await open(page);
   await toProof(page);
   await expect(page.locator("#proof-received")).toContainText("No organization has been asked");
-  await page.goto(PAGE);
+  await page.goto(`${PAGE}/app.html`);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
@@ -234,7 +242,9 @@ test("a declined consent is listed as declined, and no request for it was made",
   const posts = [];
   page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
   await open(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-ask").click();
   await page.locator("#state-consent .btn:not(.primary)").click();
   await toProof(page);
@@ -253,6 +263,7 @@ test("the assistant's dialog, declined, is listed too", async ({ browser }) => {
   const page = await context.newPage();
   await freeAssistant(page, (body) => (body.messages.at(-1)?.role === "tool" ? { content: "Done." } : { tool: { name: "website_fetch_state_records", arguments: {} } }));
   await open(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
   await say(page, "ask the state");
   await page.locator("dialog.assistant-review .assistant-decline").click();
@@ -271,9 +282,10 @@ test("what may go to a partner is read from the wallet's network: the review mon
   await toProof(page);
   const sly = page.locator("#proof-sly");
   await expect(sly.locator(".sent-now")).toContainText("Nothing: no notice has been read yet.");
-  await page.goto(PAGE);
+  await page.goto(`${PAGE}/app.html`);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await toProof(page);
   await expect(sly.locator(".allowed")).toContainText("review_month");
   await expect(sly.locator(".sent-now")).toContainText("review_month = 2026-10");
@@ -337,11 +349,14 @@ test("delete my data and keys clears the log", async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE });
   const page = await context.newPage();
   await open(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-ask").click();
   await page.locator("#state-consent .btn.primary").click();
   await expect(page.locator("#state-result")).toBeVisible();
   expect((await logOf(page)).some((e) => e.type === "ask")).toBe(true);
+  await go(page, "data");
   await page.locator("#delete-start").click();
   await page.locator("#delete-yes").click();
   await expect(page.locator("#delete-msg")).toContainText("Everything was deleted");
@@ -364,17 +379,20 @@ for (const [lang, scheme] of /** @type {const} */ ([["en", "light"], ["es", "dar
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       await freeAssistant(page, consultsNorthgate);
       await open(page, lang);
+      await go(page, "today");
       await page.locator("#notice-sample").click();
+      await go(page, "exemptions");
       await page.locator("#state-ask").click();
       await page.locator("#state-consent .btn.primary").click();
       await page.locator("#ex-none").click();
+      await go(page, "statements");
       await page.locator("#gap-demo").click();
       await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
       await page.locator("#gap-consent .btn.primary").click();
       await expect(page.locator("#cards .card.is-counted")).toHaveCount(1);
       await toProof(page);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
-      await expect(page.locator("h1")).toHaveText(lang === "en" ? "Proof panel" : "Panel de comprobación");
+      await expect(page.locator("h1")).toHaveText(lang === "en" ? "What this site sent" : "Qué envió este sitio");
       await expect(page.locator("#proof-drills h2")).toHaveText(lang === "en" ? "Error drills" : "Pruebas de errores");
       if (lang === "es") {
         const text = await page.locator("body").innerText();

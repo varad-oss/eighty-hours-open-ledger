@@ -4,7 +4,7 @@ import { expect } from "@playwright/test";
 
 import { WORLD } from "../../scripts/world-config.mjs";
 import { NOW, startWalletWorld } from "./wallet-world.mjs";
-import { ready } from "./walk.mjs";
+import { go, ready } from "./walk.mjs";
 
 /** @typedef {import("../../scripts/dev-world.mjs").SeenRequest & { site: string }} PeerRequest */
 
@@ -57,15 +57,13 @@ export async function openWallet(page, lang = "en") {
   await page.addInitScript((l) => {
     Object.defineProperty(navigator, "language", { get: () => l });
   }, lang);
-  await page.goto(WORLD.wallet.origin);
+  await page.goto(`${WORLD.wallet.origin}/app.html`);
   await ready(page);
 }
 
 /** @param {import("@playwright/test").Page} page @param {string} text Types a message into the chat and sends it. */
 export async function say(page, text) {
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
   // Under load (seen once in WebKit) the first click can land before the chat is listening; the text then stays in
   // the box, as it would for a member, and a second click sends it. The message must still appear exactly once.
   await expect(async () => {
@@ -78,9 +76,7 @@ export async function say(page, text) {
 
 /** @param {import("@playwright/test").Page} page @param {string} key The member saves their own (made-up) key; the page reloads with it. */
 export async function useOwnKey(page, key) {
-  await page.locator("details:has(#ns-input)").first().evaluate((el) => {
-    /** @type {HTMLDetailsElement} */ (el).open = true;
-  });
+  await go(page, "ask");
   await page.locator(".ns-settings").first().evaluate((el) => {
     /** @type {HTMLDetailsElement} */ (el).open = true;
   });

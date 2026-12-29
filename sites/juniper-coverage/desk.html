@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-copy="state">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' http://127.0.0.1:8082 http://127.0.0.1:8083 https://riverbend-health.pages.dev https://tri-river-food.pages.dev; base-uri 'none'; form-action 'none'">
+  <title>Caseworker desk (fictional)</title>
+  <meta name="description" content="Check every statement on a community engagement report at once, in your own browser, and see one total. Fictional State of Juniper, demo data.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="desk.js"></script>
+</head>
+<body class="desk">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="made-up" role="note"><p><strong>Fictional state, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#bank"/></svg>Juniper Coverage Office</a>
+    <nav aria-label="Main">
+      <a href="rules.html">Rules and form</a>
+      <a href="organizations.html">Organizations</a>
+      <a href="desk.html" aria-current="page">Caseworker desk</a>
+      <a href="stress.html">Tests we failed</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="page-head">
+    <h1>Check a member's report</h1>
+    <p class="lead">Add the codes from the report and the case reference. See each result and one total.</p>
+  </div>
+  <noscript><p class="problem">This page needs JavaScript to check a statement. Nothing can be confirmed without it.</p></noscript>
+  <div class="desk-form">
+    <div class="field">
+      <label for="case-ref">Case reference on the form</label>
+      <input id="case-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64">
+    </div>
+    <div class="field">
+      <label for="file">The form, if it was sent as a file</label>
+      <input id="file" type="file" accept=".html,.txt,text/html,text/plain">
+    </div>
+    <div class="field wide">
+      <label for="codes">Codes</label>
+      <p id="codes-help" class="quiet">Scan each code with a handheld scanner, or paste the links. They stay in this browser.</p>
+      <textarea id="codes" rows="3" spellcheck="false" autocomplete="off" aria-describedby="codes-help codes-found"></textarea>
+      <p id="codes-found" class="quiet" role="status">No codes yet.</p>
+      <p id="no-report" class="quiet">No report to hand? <a href="http://localhost:8080/app.html">Make one in Hours Wallet</a> with its sample notice, then choose "See it as a caseworker" on the report.</p>
+    </div>
+    <div class="actions">
+      <button id="check" class="btn primary" type="button">Check the report</button>
+      <p id="form-error" class="problem" role="alert" hidden></p>
+    </div>
+  </div>
+  <div id="desk-result" hidden>
+    <h2 id="total" tabindex="-1"></h2>
+    <p id="total-note" class="lead"></p>
+    <ul id="results" class="results"></ul>
+    <div class="actions">
+      <button id="count" class="btn primary" type="button" disabled>Count for this case</button>
+      <button id="clear" class="btn" type="button">Clear for the next member</button>
+    </div>
+    <ul id="count-out" class="stack" role="status"></ul>
+  </div>
+  <section id="verify" aria-labelledby="verify-h">
+    <h2 id="verify-h">How the check works</h2>
+    <div class="body">
+    <ol class="steps">
+      <li>The member's form carries one QR code for each organization's statement. Scan them all at the caseworker desk, or scan one with a phone to check that one alone.</li>
+      <li>The statement travels in the part of the link after the # sign, which a browser never sends to any website.</li>
+      <li>The page checks each statement in your own browser, against Juniper's list of trusted organizations, and shows each of the eight checks.</li>
+      <li>The case reference comes from the form. A statement holds only a scrambled form of it, so a match shows it was made for that reference. The organization did not check the reference against the volunteer.</li>
+      <li>A confirmed result means a recognized organization signed the statement and it is current in its published log. Nothing is kept unless you count it. It is evidence for you to weigh, not a decision about eligibility.</li>
+    </ol>
+    <p>Counting makes this browser remember which hours were used, so the same volunteer's hours cannot count for a second case here. It keeps a scrambled case reference, the organization, the month and the hours. <button id="forget" class="btn quiet-btn" type="button">Forget everything counted here</button> <span id="forgotten" role="status"></span></p>
+    <details>
+      <summary>The eight checks, each named on the page</summary>
+      <ol class="checks-list">
+      <li><code>signature</code>: Issuer signature</li>
+      <li><code>binding</code>: Organization registration</li>
+      <li><code>log_inclusion</code>: Public log</li>
+      <li><code>capacity_issuer</code>: Issuer capacity</li>
+      <li><code>capacity_umbrella</code>: Network capacity</li>
+      <li><code>period</code>: Dates</li>
+      <li><code>replay</code>: Reuse (not checked on one scan)</li>
+      <li><code>plausibility</code>: Hours within the monthly limit (this statement only)</li>
+      </ol>
+    </details>
+    <details>
+      <summary>What the page asks for, and what it never sends</summary>
+      <div class="two">
+        <div class="yes"><h3>It asks for</h3><ul>
+      <li>Juniper's list of trusted organizations, from this website.</li>
+      <li>The public key and published log of organizations on that list, from those organizations' own websites.</li>
+        </ul></div>
+        <div class="no"><h3>It never sends</h3><ul>
+      <li>the statement or anything from the link after the # sign</li>
+      <li>the case reference you type</li>
+      <li>cookies, analytics or any stored data</li>
+        </ul></div>
+      </div>
+    </details>
+    </div>
+  </section>
+  <section aria-labelledby="not-h">
+    <h2 id="not-h">What a confirmed total does not show</h2>
+    <div class="body">
+    <ul>
+      <li>It does not decide eligibility. That stays with you.</li>
+      <li>The organization did not check the case reference against the volunteer.</li>
+      <li>Hours that nobody worked still pass while they fit what the organization can host.</li>
+      <li>Another office or another computer does not know what was counted here. A real state would keep one shared record.</li>
+    </ul>
+    <p>We <a href="stress.html">attacked these checks with a search program</a> and publish what it found.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><p>The State of Juniper is invented for a demonstration. No real agency, person or case is involved.</p><p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p></div></footer>
+</body>
+</html>

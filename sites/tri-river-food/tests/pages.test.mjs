@@ -8,7 +8,7 @@ import { startSite } from "../../../scripts/dev-world.mjs";
 import { SITE_DIR, readIssuerConfig, readText } from "./site_harness.mjs";
 
 const { HOURS_CONFIRMATION, NETWORK, PANTRIES, PANTRY_IDS } = await import("../pantries.js");
-const PAGES = ["index.html", "northgate/index.html", "riverside/index.html"];
+const PAGES = ["index.html", "northgate/index.html", "riverside/index.html", "coordinators.html"];
 
 /**
  * @param {string} html - A page.
@@ -38,7 +38,7 @@ function twelveHour(time) {
 test("every page is a complete, labelled document with one h1 and the fictional notice", async () => {
   for (const file of PAGES) {
     const html = await readText(file);
-    assert.match(html, /^<!doctype html>\n<html lang="en">/, file);
+    assert.match(html, /^<!doctype html>\n<html lang="en"( data-copy="[a-z]+")?>/, file);
     assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/, file);
     assert.match(html, /<title>[^<]*(\(fictional\)|Tri-River)[^<]*<\/title>/, file);
     assert.equal(html.match(/<h1\b/g)?.length, 1, `${file}: one h1`);
@@ -51,10 +51,11 @@ test("every page is a complete, labelled document with one h1 and the fictional 
 });
 
 test("the pantry pages need no script at all, and the home page loads only the assistant's", async () => {
-  for (const file of PAGES.slice(1)) {
+  for (const file of PAGES.slice(1, 3)) {
     assert.doesNotMatch(await readText(file), /<script\b/, file);
   }
   assert.deepEqual((await readText("index.html")).match(/<script[^>]*>/g), ['<script type="module" src="site.js">']);
+  assert.deepEqual((await readText("coordinators.html")).match(/<script[^>]*>/g), ['<script type="module" src="coordinators.js">']);
 });
 
 test("each pantry page shows its facts, its whole shift schedule and its rules", async () => {
@@ -89,8 +90,8 @@ test("each pantry page shows its facts, its whole shift schedule and its rules",
   }
 });
 
-test("every page explains how hours are confirmed and what the volunteer portal is and is not", async () => {
-  for (const file of PAGES) {
+test("each pantry page explains how hours are confirmed and what the volunteer portal is and is not", async () => {
+  for (const file of PAGES.slice(1, 3)) {
     const text = textOf(await readText(file));
     for (const line of [...HOURS_CONFIRMATION.steps, ...HOURS_CONFIRMATION.limits]) {
       assert.ok(text.includes(line), `${file} lacks "${line.slice(0, 50)}..."`);
@@ -104,7 +105,7 @@ test("every page explains how hours are confirmed and what the volunteer portal 
 test("the pages say the assistant is optional, and the pantry pages point to the home page's assistant", async () => {
   assert.match(textOf(await readText("index.html")), /The assistant is optional: everything above works without it/);
   assert.match(textOf(await readText("index.html")), /never needs an AI key/);
-  for (const file of PAGES.slice(1)) {
+  for (const file of PAGES.slice(1, 3)) {
     const html = await readText(file);
     assert.match(textOf(html), /It is optional: this page works without it, and it cannot look up or issue anyone's hours/, file);
     assert.match(html, /href="\.\.\/#assistant"/, file);

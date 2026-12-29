@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-copy="state">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organizations: Juniper Coverage Office (fictional)</title>
+  <meta name="description" content="Which organizations can sign volunteer hours in the fictional State of Juniper, who vouches for them, and how to join.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="made-up" role="note"><p><strong>Fictional state, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#bank"/></svg>Juniper Coverage Office</a>
+    <nav aria-label="Main">
+      <a href="rules.html">Rules and form</a>
+      <a href="organizations.html" aria-current="page">Organizations</a>
+      <a href="desk.html">Caseworker desk</a>
+      <a href="stress.html">Tests we failed</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="page-head">
+    <h1 id="top-h">Organizations that can sign hours</h1>
+    <p class="lead">Volunteer hours count when a recognized organization signs for them. Three are recognized now.</p>
+  </div>
+
+  <section id="trust" aria-labelledby="trust-h">
+    <h2 id="trust-h">Who is recognized</h2>
+    <div class="body">
+    <p>An organization counts only when its registration number is in Juniper's exempt-organization list and at least two independent trusted signers have vouched for its website. A website cannot vouch for itself. The list is published as <a href="trust/anchors.hosted.json">trust/anchors.hosted.json</a>.</p>
+    <div class="table-wrap">
+      <table class="stacks">
+        <caption>Trusted signers</caption>
+        <thead><tr><th scope="col">Signer</th><th scope="col">What it vouches for</th></tr></thead>
+        <tbody>
+          <tr data-signer="state-coverage-office"><th scope="row">Juniper Coverage Office provider registry (fictional)</th><td>The state's own registry of nonprofit and provider organizations.</td></tr>
+          <tr data-signer="primary-care-association"><th scope="row">Juniper Primary Care Association (fictional)</th><td>A network of community health centers; vouches for clinics.</td></tr>
+          <tr data-signer="tri-river-food"><th scope="row">Tri-River Food Network (fictional)</th><td>A regional food bank; states how many volunteer hours its member sites can host.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="stacks">
+        <caption>Recognized organizations</caption>
+        <thead><tr><th scope="col">Organization</th><th scope="col">Registration number</th><th scope="col">What it confirms</th></tr></thead>
+        <tbody>
+          <tr data-network="northgate_pantry"><th scope="row">Northgate Community Pantry (fictional)</th><td>99-1000001</td><td>A food pantry that confirms volunteer hours.</td></tr>
+          <tr data-network="riverside_kitchen"><th scope="row">Riverside Community Kitchen (fictional)</th><td>99-1000002</td><td>A community kitchen that confirms volunteer hours.</td></tr>
+          <tr data-network="riverbend_health"><th scope="row">Riverbend Care Clinic (fictional)</th><td>99-1000003</td><td>A clinic that confirms one exemption category.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </section>
+
+  <section id="join" aria-labelledby="join-h">
+    <h2 id="join-h">How to join</h2>
+    <div class="body">
+    <ol class="steps">
+      <li>Be a public or nonprofit organization, and give your registration number.</li>
+      <li>Oversee your volunteers, and write down the type of activity, the dates and the hours.</li>
+      <li>Name one person who can confirm hours by phone.</li>
+      <li>Ask two of the trusted signers above to vouch for your website and for how many volunteer hours you can host in a month.</li>
+      <li>Publish your public key and your log of statements on your own website.</li>
+    </ol>
+    <p>The first three come from the federal rule for community service, <a href="https://www.govinfo.gov/content/pkg/FR-2026-06-03/html/2026-11094.htm">42 CFR 435.552</a>. The last two are how this demonstration makes a signature checkable.</p>
+    <p>This office is fictional, so there is no application to send. The steps above are the whole process.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><p>The State of Juniper and the Juniper Coverage Office are invented for a demonstration. The rules, forms, organizations and numbers on this site are made up and do not belong to any real agency. Nothing here is legal advice.</p><p>Juniper Coverage Office (fictional). Demo data: not a real agency.</p></div></footer>
+</body>
+</html>

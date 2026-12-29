@@ -11,6 +11,7 @@ import { agentOf, script } from "../support/agents.mjs";
 import { freeAssistant } from "../support/assistant.mjs";
 import { evidence, photo } from "../support/evidence.mjs";
 import { excerpt, openWallet, peerWorld, say } from "../support/peers.mjs";
+import { go } from "../support/walk.mjs";
 
 const peers = peerWorld(test);
 const MCP = "/northgate/.well-known/mcp";
@@ -40,8 +41,9 @@ test("northgate_pantry is fetched from the Tri-River origin after the consent ca
   });
   const free = await freeAssistant(page, model.decide);
   await openWallet(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
-  await expect(page.locator("#step-state")).toBeVisible();
+  await expect(page.locator("#today-body")).toBeVisible();
   await say(page, "How does Northgate confirm volunteer hours?");
 
   const card = page.locator("#ns-msgs .ns-consent");

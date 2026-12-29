@@ -10,13 +10,14 @@ import { script } from "../support/agents.mjs";
 import { freeAssistant } from "../support/assistant.mjs";
 import { evidence, photo } from "../support/evidence.mjs";
 import { openWallet, peerWorld, say } from "../support/peers.mjs";
+import { go, openProof } from "../support/walk.mjs";
 
 const peers = peerWorld(test, { withHub: true });
 
 test("four drills: invalid network, cycle, asked twice for one question, site not allowed", async ({ page }, info) => {
   test.setTimeout(90_000);
   await openWallet(page);
-  await page.locator("a.proof-link").click();
+  await openProof(page);
   await expect(page.locator("#proof-drills")).toContainText("A script stands in for the AI model");
   await expect(page.locator("#drill-limit")).toContainText("Asked twice for one question");
   await expect(page.locator("#drill-limit")).toContainText("not money or model tokens");
@@ -56,6 +57,7 @@ test("the member says no: the partner's network is never fetched and the assista
   await freeAssistant(page, model.decide);
   await openWallet(page);
   await say(page, "Ask Northgate what counts.");
+  await go(page, "ask");
   await page.locator("#ns-msgs .ns-consent button[data-d=decline]").click();
   await expect(page.locator("#ns-msgs")).toContainText("I did not ask Northgate.");
   expect(peers.log.filter((r) => r.path === "/northgate_pantry.network.json")).toEqual([]);

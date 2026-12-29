@@ -203,7 +203,8 @@ test("no request carries the fragment or the typed case reference, and only publ
   for (const request of log) {
     expect(request.method, request.url).toBe("GET");
     expect(request.body, request.url).toBeNull();
-    expect(request.referer ?? "", request.url).toBe("");
+    // A font is asked for by the stylesheet, so its referrer is that file: never the page, whose address held the statement.
+    expect(["", `${new URL(request.url).origin}/design/open-ledger.css`], request.url).toContain(request.referer ?? "");
     expect(ORIGINS.has(new URL(request.url).origin), request.url).toBe(true);
     expect(new URL(request.url).hash, request.url).toBe("");
     for (const secret of secrets) {

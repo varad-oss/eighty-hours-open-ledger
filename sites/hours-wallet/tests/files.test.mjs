@@ -19,10 +19,10 @@ test("the sample notice equals the ledger's fixture", async () => {
 });
 
 test("the page loads no inline script, uses no innerHTML, and says it is fictional", async () => {
-  const html = await readFile(here("index.html"), "utf8");
+  const html = await readFile(here("app.html"), "utf8");
   assert.ok(!/<script(?![^>]*\bsrc=)/.test(html));
   assert.match(html, /script-src 'self'/);
-  for (const file of ["ui/app.js", "ui/dom.js", "ui/qr.js", "ui/ring.js", "site.js", "site-actions.js"]) {
+  for (const file of ["ui/app.js", "ui/dom.js", "ui/qr.js", "ui/sheet.js", "ui/router.js", "ui/pages.js", "site.js", "site-actions.js"]) {
     assert.ok(!/\.(innerHTML|outerHTML)\b|insertAdjacentHTML\(|document\.write\(/.test(await readFile(here(file), "utf8")), file);
   }
   const en = JSON.parse(await readFile(here("i18n/en.json"), "utf8"));

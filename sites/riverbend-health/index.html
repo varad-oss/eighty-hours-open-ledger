@@ -1,34 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-copy="clinic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Riverbend Community Health (fictional)</title>
   <meta name="description" content="Riverbend Community Health is a fictional community health clinic. It can confirm one exemption category for a patient's coverage paperwork, and never shares a diagnosis.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12141c">
+  <link rel="stylesheet" href="design/open-ledger.css">
+  <link rel="stylesheet" href="design/office.css">
+  <link rel="stylesheet" href="design/assistant.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<p class="fiction-banner" role="note"><strong>Fictional organization, demo data.</strong> Riverbend Community Health is invented for a demonstration. The people, street address, phone numbers and EIN on this site are made up and do not belong to any real organization. Nothing here is medical advice.</p>
-<header class="site-header">
-  <a class="brand" href="./">Riverbend Community Health</a>
-  <nav aria-label="Main">
-    <a href="#clinic">The clinic</a>
-    <a href="#exemptions">Exemption confirmations</a>
-    <a href="#assistant">Ask the assistant (optional)</a>
-  </nav>
+<div class="made-up" role="note"><p><strong>Fictional organization, demo data.</strong></p></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./"><svg class="ico" aria-hidden="true"><use href="design/icons.svg#first-aid"/></svg>Riverbend Community Health</a>
+    <nav aria-label="Main">
+      <a href="#clinic">The clinic</a>
+      <a href="#exemptions">Exemption confirmations</a>
+      <a href="#assistant">Ask the assistant</a>
+    </nav>
+  </div>
 </header>
 <main id="main">
-  <section class="hero" aria-labelledby="top-h">
-    <p class="eyebrow">A community health clinic</p>
+  <div class="page-head">
     <h1 id="top-h">Riverbend Community Health</h1>
-    <p class="lead">A community health clinic that offers primary care, women's health and chronic-care support to neighbours, whatever their coverage. When a clinician agrees, the front desk can also confirm one exemption category for a patient's coverage paperwork, and nothing more.</p>
-    <p class="promise">We confirm a category, never your diagnosis.</p>
-  </section>
+    <p class="lead">Primary care for neighbours, whatever their coverage. Exemption paperwork is private here. We confirm a category, never your diagnosis.</p>
+  </div>
 
   <section id="clinic" aria-labelledby="clinic-h">
     <h2 id="clinic-h">The clinic</h2>
+    <div class="body">
+    <p>A community health clinic that offers primary care, women's health and chronic-care support to neighbours, whatever their coverage. When a clinician agrees, the front desk can also confirm one exemption category for a patient's coverage paperwork, and nothing more.</p>
     <dl class="facts">
       <dt>What it is</dt><dd>community health clinic</dd>
       <dt>Address</dt><dd>301 Willow Court, Riverbend</dd>
@@ -43,7 +50,7 @@
       <li>Treatment-program check-ins</li>
     </ul>
     <div class="table-wrap">
-      <table>
+      <table class="stacks">
         <caption>Front-desk hours</caption>
         <thead><tr><th scope="col">Days</th><th scope="col">Opens</th><th scope="col">Closes</th></tr></thead>
         <tbody>
@@ -52,13 +59,15 @@
         </tbody>
       </table>
     </div>
+    </div>
   </section>
 
   <section id="exemptions" aria-labelledby="exemptions-h">
-    <h2 id="exemptions-h">Exemption confirmations: we confirm a category, never your diagnosis</h2>
+    <h2 id="exemptions-h">Exemption confirmations</h2>
+    <div class="body">
     <p>Some coverage programs ask you to meet a requirement, such as community service hours, unless you fall in an exempt category. If you do, you should not have to hand over your medical story to prove it. The clinic can confirm one category and a date, and that is all the statement says. The statement says only a category and a valid-until date about your health. Your clinician decides whether a category applies; this website cannot.</p>
     <div class="table-wrap">
-      <table>
+      <table class="stacks">
         <caption>The state's exemption categories, and which ones this clinic can confirm</caption>
         <thead><tr><th scope="col">Category</th><th scope="col">What it means</th><th scope="col">This clinic</th></tr></thead>
         <tbody>
@@ -102,9 +111,9 @@
     </ol>
 
     <h3>What the statement shares, and what it never does</h3>
-    <div class="two-up">
-      <div class="card yes">
-        <h4>The statement holds</h4>
+    <div class="two">
+      <div class="yes">
+        <h3>The statement holds</h3>
         <ul>
       <li>the exemption category, such as &ldquo;medically frail&rdquo;</li>
       <li>the date the exemption is valid until</li>
@@ -112,8 +121,8 @@
       <li>the clinic's name, EIN and front-desk phone number</li>
         </ul>
       </div>
-      <div class="card no">
-        <h4>The statement never holds</h4>
+      <div class="no">
+        <h3>The statement never holds</h3>
         <ul>
       <li>your diagnosis or any medical condition</li>
       <li>your medical record, visit dates, test results or medicines</li>
@@ -134,13 +143,15 @@
       <summary>For developers and reviewers</summary>
       <p>The issuing service lives under <code>/riverbend</code>: <code>POST /riverbend/issue</code> takes an exemption ID, a code, a calendar month and a commitment; <code>GET /riverbend/.well-known/attest-keys.json</code> publishes the clinic's public key; <code>GET /riverbend/.well-known/attest-log.json</code> publishes the signed log head. It can only return a category and a valid-until date. A roster entry may hold a private clinic note; the service never puts it in any response, log or proof. Codes are provisioned as a secret at deploy time and are not in this repository.</p>
     </details>
+    </div>
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the Riverbend assistant</h2>
+    <div class="body">
     <p>Ask about the clinic, its front desk and how an exemption category gets confirmed. It cannot issue, look up or reveal anyone's exemption, record or diagnosis, and it never needs to know yours.</p>
-    <p class="assistant-note">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead, so do not type health details into it. It has no actions that change anything on this site.</p>
-    <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <p class="quiet">The assistant is optional: everything above works without it, and the page never needs an AI key. If you use it with no key of your own, your messages and this page's data go to this demo's free AI server and on to a model provider; the free assistant is limited each month. With your own key, set in the settings below, they go to the LLM provider you choose instead, so do not type health details into it. It has no actions that change anything on this site.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels">
@@ -149,10 +160,9 @@
       </div>
       <div data-ns-slot="settings"></div>
     </div>
+    </div>
   </section>
 </main>
-<footer class="site-footer">
-  <p>Riverbend Community Health front desk: <a href="tel:555-0163">555-0163</a>. Fictional organization, demo data: not a real clinic.</p>
-</footer>
+<footer class="foot"><div class="wrap"><p>Riverbend Community Health is invented for a demonstration. The people, street address, phone numbers and EIN on this site are made up and do not belong to any real organization. Nothing here is medical advice.</p><p>Riverbend Community Health front desk: <a href="tel:555-0163">555-0163</a>. Fictional organization, demo data: not a real clinic.</p></div></footer>
 </body>
 </html>

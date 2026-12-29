@@ -123,8 +123,8 @@ test("the page's words: the code's label is true, each refusal says what happene
   assert.match(dicts.en["gap.error.commitment_not_registered"], /not registered for this case/);
   assert.equal(dicts.en["notice.demo_date"], "This example is set in early November 2026.");
   assert.equal(dicts.es["notice.demo_date"], "Este ejemplo está ambientado a principios de noviembre de 2026.");
-  assert.match(await load("index.html"), /data-i18n="exemption\.code">Code from the coordinator</);
-  assert.doesNotMatch(await load("index.html"), /one-time code/);
+  assert.match(await load("app.html"), /data-i18n="exemption\.code">Code from the coordinator</);
+  assert.doesNotMatch(await load("app.html"), /one-time code/);
 });
 
 test("how long to wait is said in whole minutes, and a refusal without a time says later", () => {

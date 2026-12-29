@@ -6,7 +6,7 @@ import { script } from "../support/agents.mjs";
 import { freeAssistant } from "../support/assistant.mjs";
 import { photo } from "../support/evidence.mjs";
 import { openWallet, peerWorld } from "../support/peers.mjs";
-import { noHorizontalScroll } from "../support/walk.mjs";
+import { go, noHorizontalScroll } from "../support/walk.mjs";
 
 const peers = peerWorld(test);
 const pantry = () => peers.log.filter((r) => r.site === "tri-river");
@@ -15,14 +15,18 @@ const honest = (answer = "Yes, October 2026 is posted.") => script({ volunteer_d
 
 /** @param {import("@playwright/test").Page} page The member reaches step 4 with buttons. */
 async function toGap(page) {
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await expect(page.locator("#step-gap")).toBeVisible();
 }
 
 /** @param {import("@playwright/test").Page} page @param {string} network Ask, and say yes to the one card. */
 async function ask(page, network) {
+  await go(page, "statements");
   await page.locator(`#ready-${network}`).click();
   await page.locator(`#ready-consent-${network} .btn.primary`).click();
 }
@@ -32,6 +36,7 @@ test("two pantries, one yes each: each answers from its own records, and the tra
   await freeAssistant(page, model.decide);
   await openWallet(page);
   await toGap(page);
+  await go(page, "statements");
   await page.locator("#ready-northgate_pantry").click();
   await expect(page.locator("#ready-consent-northgate_pantry .consent")).toContainText("127.0.0.1:8082");
   expect(pantry(), "nothing is asked of the pantry while the card is open").toEqual([]);
@@ -74,6 +79,7 @@ test("a no sends nothing; a free server that is down is said plainly, and the st
   await freeAssistant(page, () => ({ content: "" }), { down: true });
   await openWallet(page);
   await toGap(page);
+  await go(page, "statements");
   await page.locator("#ready-northgate_pantry").click();
   await page.locator("#ready-consent-northgate_pantry .btn").nth(1).click();
   await expect(page.locator("#ready-northgate_pantry")).toBeFocused();

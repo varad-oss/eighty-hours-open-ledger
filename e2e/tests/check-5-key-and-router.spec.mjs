@@ -7,6 +7,7 @@ import { agentOf, script } from "../support/agents.mjs";
 import { freeAssistant, ownProvider } from "../support/assistant.mjs";
 import { evidence, photo } from "../support/evidence.mjs";
 import { excerpt, openWallet, peerWorld, say, useOwnKey } from "../support/peers.mjs";
+import { go } from "../support/walk.mjs";
 
 const KEY = "member-own-test-credential-not-real-5678";
 const PARTNER_ROUTER = "https://router-declared-by-partner.ohl-test.invalid/v1";
@@ -37,14 +38,18 @@ test("with the member's own key: every model call goes to their provider, no par
   await openWallet(page);
   await useOwnKey(page, KEY);
   // A statement too, so the partner also receives a POST while the key is set.
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-skip").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
   await expect(page.locator("#cards .card.is-counted")).toHaveCount(1);
   await say(page, "Ask Northgate what counts.");
+  await go(page, "ask");
   await page.locator("#ns-msgs .ns-consent button[data-d=allow]").click();
   await expect(page.locator("#ns-msgs")).toContainText("Northgate answered.", { timeout: 20_000 });
 

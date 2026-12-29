@@ -13,7 +13,7 @@ test("404.html is published by the build", () => {
 });
 
 test("404.html is a plain page that says it was not found, says it is fictional and links home", () => {
-  assert.match(html, /^<!doctype html>\n<html lang="en">/);
+  assert.match(html, /^<!doctype html>\n<html lang="en"( data-copy="[a-z]+")?>/);
   assert.equal(html.match(/<h1>/g)?.length, 1);
   assert.match(html, /<h1>Page not found<\/h1>/);
   assert.match(html, /<title>[^<]*fictional[^<]*<\/title>/);

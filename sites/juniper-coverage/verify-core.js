@@ -98,9 +98,10 @@ async function loadAnchors(pageOrigin, fetchJson) {
  * @param {(url: string) => Promise<any>} args.fetchJson - Fetches one public JSON document (`fetchPublicJson` in the page).
  * @param {Date} args.now - The time to judge dates against.
  * @param {Set<string>} [args.seenNonces] - Statements already used in this session.
+ * @param {number} [args.priorHours] - Hours already confirmed in the same report for the same month.
  * @returns {Promise<VerificationResult>} The verdict and what the statement claims, or a fixed error.
  */
-export async function runVerification({ fragment, pageOrigin, fetchJson, now, seenNonces }) {
+export async function runVerification({ fragment, pageOrigin, fetchJson, now, seenNonces, priorHours }) {
   if (typeof fragment !== "string" || fragment === "") {
     return failure("no_fragment");
   }
@@ -122,7 +123,7 @@ export async function runVerification({ fragment, pageOrigin, fetchJson, now, se
     const network = attestation?.issuer_network;
     const known = typeof origin === "string" && typeof network === "string" ? findIssuer(anchors, origin, network) : null;
     const bundle = /** @type {any} */ ({ ...parsed.bundle, vouchers: known === null ? [] : vouchersFor(anchors, origin, network) });
-    const ctx = createVerifyContext({ anchors, fetchJson, now, seenNonces });
+    const ctx = createVerifyContext({ anchors, fetchJson, now, seenNonces, priorHours });
     const verdict = await verifyBundle(bundle, ctx);
     return { state: "checked", parsed, verdict, bundle, ctx, claim: describeClaim(attestation, known === null ? null : known.name) };
   } catch {

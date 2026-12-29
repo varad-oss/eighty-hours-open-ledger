@@ -7,7 +7,7 @@ import { freeAssistant, ownProvider } from "../support/assistant.mjs";
 import { evidence, photo } from "../support/evidence.mjs";
 import { openWallet, peerWorld, say, useOwnKey } from "../support/peers.mjs";
 import { STATE_PORT } from "../support/wallet-world.mjs";
-import { walk } from "../support/walk.mjs";
+import { go, walk } from "../support/walk.mjs";
 
 peerWorld(test);
 
@@ -27,16 +27,18 @@ test("capped: the own-key path is shown, the whole flow still works without a mo
   await page.locator(".ns-settings").first().evaluate((el) => {
     /** @type {HTMLDetailsElement} */ (el).open = true;
   });
+  await go(page, "ask");
   await expect(page.locator("#ns-key")).toBeVisible();
   await photo(page.locator(".ns-settings").first(), info, "rf5-own-key-settings");
   await page.locator("#inference-dismiss").click();
 
+  await go(page, "today");
   await walk(page, { stateOrigin: `http://127.0.0.1:${STATE_PORT}` });
-  await expect(page.locator("#ring-num")).toHaveText("84");
+  await expect(page.locator("#hours-num")).toHaveText("84");
   await photo(page.locator("#receipt"), info, "rf5-receipt-without-a-model");
 
   await useOwnKey(page, "member-own-test-credential-not-real-9012");
-  await expect(page.locator("#ring-num"), "the vault kept the statements").toHaveText("84");
+  await expect(page.locator("#hours-num"), "the vault kept the statements").toHaveText("84");
   await say(page, "Are you back?");
   await expect(page.locator("#ns-msgs")).toContainText("Back again, on your own key.");
   expect(own.filter((r) => r.method === "POST")).toHaveLength(1);

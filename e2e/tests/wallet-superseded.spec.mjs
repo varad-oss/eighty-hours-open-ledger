@@ -4,7 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { openWallet, peerWorld } from "../support/peers.mjs";
-import { walk } from "../support/walk.mjs";
+import { go, walk } from "../support/walk.mjs";
 import { CASE_REF, NOW, STATE_PORT } from "../support/wallet-world.mjs";
 
 const seen = peerWorld(test);
@@ -19,10 +19,13 @@ export async function verifyBundle(bundle, ctx) {
 `;
   await page.route("**/ledger/verify.js", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: wrapped }));
   await openWallet(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-ask").click();
   await page.locator("#state-consent .btn.primary").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
   await page.locator("#gap-consent .btn.primary").click();
@@ -30,7 +33,7 @@ export async function verifyBundle(bundle, ctx) {
   await expect(card).toHaveAttribute("data-state", "superseded");
   await expect(card.locator(".chip")).toContainText(/replaced by a newer statement for this month/i);
   await expect(card.locator(".lead-why")).toContainText(/adds no hours/i);
-  await expect(page.locator("#ring-num")).toHaveText("0");
+  await expect(page.locator("#hours-num")).toHaveText("0");
   await page.locator('.lang-btn[data-lang="es"]').click();
   await expect(card.locator(".chip")).toContainText(/reemplazada por una constancia más nueva/i);
 });
@@ -45,7 +48,7 @@ test("two fresh browser profiles both finish the flow, and the first one's code 
   for (const page of [first, second]) {
     await openWallet(page);
     await walk(page, { stateOrigin: `http://127.0.0.1:${STATE_PORT}` });
-    await expect(page.locator("#notice-demo-date")).toHaveText("This example is set in early November 2026.");
+    await expect(page.locator("#notice-demo-date")).toHaveText("This example is set on November 5, 2026, so days are counted from then.");
     links.push(await page.locator("#qr-list a").evaluateAll((all) => all.map((a) => /** @type {HTMLAnchorElement} */ (a).href)));
   }
   expect(links[0]).toHaveLength(2);
@@ -54,7 +57,7 @@ test("two fresh browser profiles both finish the flow, and the first one's code 
   // The first visitor checks again, after the second asked: still counted.
   await first.reload();
   await expect(first.locator('#cards .card[data-state="counted"]')).toHaveCount(2);
-  await expect(first.locator("#ring-num")).toHaveText("84");
+  await expect(first.locator("#hours-num")).toHaveText("84");
 
   const state = await contexts[0].newPage();
   await state.clock.setFixedTime(NOW);
@@ -74,17 +77,20 @@ test("when an ordinary volunteer asks again from a second browser, the first sta
   const notice = (await readFile(new URL("../../sites/hours-wallet/examples/sample-notice.txt", import.meta.url), "utf8")).replaceAll(CASE_REF, "JNP-2026-0000077");
   const collect = async (/** @type {import("@playwright/test").Page} */ page) => {
     await openWallet(page);
+    await go(page, "today");
     await page.locator("#notice-text").fill(notice);
     await page.locator("#notice-read").click();
     await expect(page.locator("#notice-demo-date")).toHaveCount(0);
+    await go(page, "exemptions");
     await page.locator("#state-skip").click();
     await page.locator("#ex-none").click();
+    await go(page, "statements");
     await page.locator("#id-northgate_pantry").fill("jordan-lee-ng");
     await page.locator("#code-northgate_pantry").fill(seen.codes["jordan-lee-ng"]);
     await page.locator('fieldset[data-network="northgate_pantry"] .btn.primary').click();
     await page.locator("#gap-consent .btn.primary").click();
     await expect(page.locator("#cards .card")).toHaveAttribute("data-state", "counted");
-    await expect(page.locator("#ring-num")).toHaveText("30");
+    await expect(page.locator("#hours-num")).toHaveText("30");
   };
   const first = await (await browser.newContext()).newPage();
   await collect(first);
@@ -98,7 +104,7 @@ test("when an ordinary volunteer asks again from a second browser, the first sta
   await expect(card.locator('li[data-check="log_inclusion"]')).toHaveAttribute("data-status", "replaced");
   await expect(card.locator('li[data-check="capacity_issuer"]')).toHaveAttribute("data-status", "not_run");
   await expect(card.locator('li[data-status="failed"]')).toHaveCount(0);
-  await expect(first.locator("#ring-num")).toHaveText("0");
+  await expect(first.locator("#hours-num")).toHaveText("0");
   await first.context().close();
   await second.context().close();
 });

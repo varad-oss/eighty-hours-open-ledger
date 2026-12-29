@@ -6,6 +6,7 @@ import { script } from "../support/agents.mjs";
 import { freeAssistant } from "../support/assistant.mjs";
 import { evidence, photo } from "../support/evidence.mjs";
 import { excerpt, openWallet, peerWorld, say } from "../support/peers.mjs";
+import { go, openProof } from "../support/walk.mjs";
 
 const SENTINEL = "PRIVATE-CHAT-SENTINEL";
 const CASE_REF = "JNP-2026-0041873";
@@ -19,21 +20,26 @@ test("the pantries get four named fields, the state its own two calls, and no pa
   });
   await freeAssistant(page, model.decide);
   await openWallet(page);
+  await go(page, "today");
   await page.locator("#notice-sample").click();
+  await go(page, "exemptions");
   await page.locator("#state-ask").click();
   await page.locator("#state-consent .btn.primary").click();
   await page.locator("#ex-none").click();
+  await go(page, "statements");
   await page.locator("#gap-demo").click();
   for (const [index, network] of ["northgate_pantry", "riverside_kitchen"].entries()) {
     await page.locator(`fieldset[data-network="${network}"] .btn.primary`).click();
     await page.locator("#gap-consent .btn.primary").click();
     await expect(page.locator("#cards .card.is-counted")).toHaveCount(index + 1);
   }
+  await go(page, "report");
   await page.locator("#form-fill").click();
   await page.locator("#form-submit").click();
   await page.locator("#receipt-consent .btn.primary").click();
   await expect(page.locator("#receipt")).toBeVisible();
   await say(page, `${SENTINEL}: my name is Maria Alvarez and my case is ${CASE_REF}. Ask Northgate what counts.`);
+  await go(page, "ask");
   await page.locator("#ns-msgs .ns-consent button[data-d=allow]").click();
   await expect(page.locator("#ns-msgs")).toContainText("Northgate answered.", { timeout: 20_000 });
 
@@ -62,7 +68,7 @@ test("the pantries get four named fields, the state its own two calls, and no pa
     }
   }
 
-  await page.locator("a.proof-link").click();
+  await openProof(page);
   await expect(page.locator("#proof-received .received")).toHaveCount(2);
   await photo(page.locator("#proof-received"), info, "check-6-what-the-pantries-got");
   await photo(page.locator("#proof-sly"), info, "check-6-withheld");

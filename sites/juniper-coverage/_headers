@@ -7,6 +7,12 @@
   Content-Security-Policy: frame-ancestors 'none'
 /verify.html
   Content-Security-Policy: frame-ancestors 'none'
+/desk.html
+  Content-Security-Policy: frame-ancestors 'none'
+/rules.html
+  Content-Security-Policy: frame-ancestors 'none'
+/organizations.html
+  Content-Security-Policy: frame-ancestors 'none'
 /stress.html
   Content-Security-Policy: frame-ancestors 'none'
 /rules/*

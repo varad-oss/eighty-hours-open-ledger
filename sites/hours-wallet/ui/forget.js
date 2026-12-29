@@ -1,7 +1,7 @@
 // Remove the assistant runtime's saved AI-provider setups (keys included) from this browser. The runtime keeps
 // them in localStorage, in a cookie and in sessionStorage (runtime/byok.js), and a developer-mode flag.
 
-const LOCAL_KEYS = ["nsweb-byok-profiles-v1", "nsweb-dev", "nsweb-openrouter-pending"];
+const LOCAL_KEYS = ["hours-wallet-lang", "nsweb-byok-profiles-v1", "nsweb-dev", "nsweb-openrouter-pending"];
 const SESSION_KEYS = ["nsweb-byok-tab-key", "nsweb-byok-key", "nsweb-byok-router", "nsweb-byok-model", "nsweb-openrouter-pending"];
 /** Key prefixes the runtime uses for saved links to other networks. */
 const PREFIXES = ["nsdeploy-link-v1::"];

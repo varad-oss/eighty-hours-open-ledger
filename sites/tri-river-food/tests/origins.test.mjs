@@ -16,7 +16,7 @@ const ROUTER = "api.otari.ai";
 /** The model proxy's committed placeholder, the free assistant's router in agent-manifest.json. */
 const PROXY = "ohl-wallet-proxy.example.workers.dev";
 const ALLOWED_HOSTS = new Set([SITE_PLACEHOLDER, WALLET_PLACEHOLDER, ROUTER, PROXY, "127.0.0.1:8082", "localhost:8080", "127.0.0.1", "localhost"]);
-const SKIP = new Set(["node_modules", "runtime", "tests", ".dev-keys"]);
+const SKIP = new Set(["node_modules", "design", "runtime", "tests", ".dev-keys"]);
 
 /**
  * @param {string} dir - A folder.

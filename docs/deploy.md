@@ -197,3 +197,16 @@ Then, by hand:
    a used-up day is matched by its likely codes and words and has not been seen for real.
 5. The counterfeit hub's public log starts empty when hosted, so its own page does not show the far-over-capacity
    totals until someone issues from it. The wallet's saved example does carry them.
+
+## 8. If something goes wrong
+
+| What | What is lost | What to do |
+|---|---|---|
+| A bad site build | Nothing stored | Pages keeps earlier deployments: roll back in the dashboard, or check out the last good commit, build and deploy again |
+| A bad Worker | Nothing stored | `npx wrangler rollback --config dist/_workers/<name>/wrangler.toml`. The Durable Objects keep their data |
+| An issuer's log is damaged | Its statements stop verifying | Raise `issuer_log_name` (section 4), build, deploy. Members ask for their statements again. Cloudflare also keeps 30 days of point-in-time recovery for SQLite-backed Durable Objects, reached from the Worker's own code |
+| `.hosted-keys/` is lost | The right to sign as the demo's organizations | Restore the backup. Without one: build again, set every secret again; earlier statements stop verifying |
+| A key leaks | Trust in what that key signs | Delete its file, build (a new one is made), set the secret, deploy; earlier statements by that key stop verifying |
+| A member's phone is lost | Everything in their wallet: there is no server copy | The member restores the encrypted backup saved on the "Your data" page, or asks the organizations again |
+
+The restore paths for the wallet's backup are tested (`sites/hours-wallet/tests/features.test.mjs`). The Cloudflare ones have not been practised.

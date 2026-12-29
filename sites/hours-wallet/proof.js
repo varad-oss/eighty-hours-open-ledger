@@ -257,7 +257,7 @@ function drawSly() {
 /** @param {string} name - A drill. @returns {HTMLElement} Its card. */
 function drillCard(name) {
   const now = state.drills.get(name) ?? {};
-  const run = h("button", { type: "button", class: "btn primary run", text: t("proof.drill.run"), disabled: state.busy });
+  const run = h("button", { type: "button", class: "btn run", text: t("proof.drill.run"), disabled: state.busy });
   run.addEventListener("click", () => startDrill(name));
   const card = h("article", { class: "drill", id: `drill-${name}`, "aria-labelledby": `drill-${name}-h` }, h("h3", { id: `drill-${name}-h`, text: t(`proof.drill.${name}.title`) }), h("p", { text: t(`proof.drill.${name}.what`) }), h("div", { class: "actions" }, run));
   if (now.card !== undefined) {
