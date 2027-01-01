@@ -54,7 +54,7 @@ Every person, company, record and number here is invented. It is not a governmen
 ## The open agentic web spec and Neuro SAN
 
 The sites are built against the [open agentic web spec](https://github.com/cognizant-ai-labs/agentic-web), MVP Profile
-0.2. Each agent network is written in Neuro SAN HOCON and published as HOCON and as resolved JSON, next to the site's
+0.3. Each agent network is written in Neuro SAN HOCON and published as HOCON and as resolved JSON, next to the site's
 `agent-manifest.json` and `links.json`. No Neuro SAN server runs: the `agentify-website` skill's runtime, with the
 patches below, runs the agents in the visitor's browser. It reads a subset of HOCON (no includes, no substitutions).
 
@@ -65,7 +65,7 @@ not put into a model's prompt, and only the names a network lists under `allow.t
 
 | Network (live file) | Site | Agents | Peers it can ask | MCP tools | `sly_data` that may cross |
 |---|---|---|---|---|---|
-| [`hours_wallet`](https://ohl-hours-wallet.pages.dev/hours_wallet.network.json) | Hours Wallet | `navigator`, `notice_reader`, `evidence_finder`, `rules_explainer` | `juniper_coverage`, `northgate_pantry`, `riverside_kitchen`, `riverbend_health` | None in the network. Two page actions call the state's MCP server: `state_records_lookup`, `submit_verification` | `review_month` only |
+| [`hours_wallet`](https://ohl-hours-wallet.pages.dev/hours_wallet.network.json) | Hours Wallet | `navigator`, `notice_reader`, `evidence_finder`, `rules_explainer`, `language_helper` | `juniper_coverage`, `northgate_pantry`, `riverside_kitchen`, `riverbend_health`, and another team's [`lingo_bridge`](https://lingo-bridge-271272218381.us-central1.run.app/) | None in the network. Two page actions call the state's MCP server: `state_records_lookup`, `submit_verification` | `review_month` only, to our own demo's organizations. Nothing to Lingo Bridge |
 | [`juniper_coverage`](https://ohl-juniper-coverage.pages.dev/juniper_coverage.network.json) | Juniper Coverage Office | `coverage_desk`, `rules_guide` | None | None | Nothing |
 | [`tri_river_food`](https://ohl-tri-river-food.pages.dev/tri_river_food.network.json) | Tri-River Food | `network_desk` | None | None | Nothing |
 | [`northgate_pantry`](https://ohl-tri-river-food.pages.dev/northgate_pantry.network.json) | Tri-River Food | `volunteer_desk`, `hours_clerk` | `tri_river_food` | Northgate's `statement_readiness` | Nothing |
@@ -76,6 +76,15 @@ not put into a model's prompt, and only the names a network lists under `allow.t
 | [`helping_hands_broken`](https://ohl-helping-hands-hub.pages.dev/helping_hands_broken.network.json) | Counterfeit (test) | `hub_desk` | Invalid on purpose: it names a missing agent | None | Nothing |
 
 The association's voucher site has no agent network, on purpose.
+
+### Connected to other teams
+
+- **We call [Lingo Bridge](https://lingo-bridge-271272218381.us-central1.run.app/)**, another team's translation site. The wallet is in English and Spanish.
+  For Chinese, Japanese, Korean, French, German or Portuguese, `language_helper` asks Lingo Bridge, after a card that shows the whole
+  text. The assistant is told to pass general facts only, and the answer is marked as not an official translation.
+- **You can call us.** Add `https://ohl-hours-wallet.pages.dev/hours_wallet` to an agent's `tools` and
+  `https://ohl-hours-wallet.pages.dev` to `allowed_peers`. Our bridge shares one read with every site, `get_hours_rule`: the real
+  federal Medicaid 80-hour rule in plain words, with its source. It says nothing about any person.
 
 ### The seven interoperability checks (spec section 6)
 
@@ -106,7 +115,7 @@ A few questions to the real model on the live site are recorded in [`docs/eviden
 
 ### Fixes to the runtime, offered back
 
-Eight patches in [`patches/wallet/`](patches/wallet/README.md), each written so it can be offered upstream. No pull request
+Nine patches in [`patches/wallet/`](patches/wallet/README.md), each written so it can be offered upstream. No pull request
 has been opened yet.
 
 The runtime is the challenge repository's own, at commit `c108374` (28 December 2026).
@@ -119,6 +128,7 @@ The runtime is the challenge repository's own, at commit `c108374` (28 December 
 - `0008`: a partner's own code and REST tools are not run in this page.
 - `0009`: the page chooses the chat's `sly_data`, and the connection's daily limit is explained.
 - `0010`: the shared daily allowance running out is explained.
+- `0011`: a helper made to ask one partner must ask it, or the page says it was not asked.
 
 Two more, `0005` and `0007`, were dropped because the upstream runtime now does the same.
 

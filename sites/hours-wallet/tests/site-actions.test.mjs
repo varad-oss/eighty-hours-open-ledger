@@ -67,6 +67,7 @@ test("agentTools lists exactly the registered actions, with the effects the desi
     evaluate_rules: "read",
     render_form: "read",
     submit_verification: "irreversible",
+    get_hours_rule: "read",
   });
   // What the published file says about each action's effect is what the page's code enforces.
   assert.deepEqual(manifest.actions.effects, { irreversible: Object.keys(effects).filter((name) => effects[name] === "irreversible") });

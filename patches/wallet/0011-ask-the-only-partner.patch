@@ -1,0 +1,57 @@
+diff --git a/llm.js b/llm.js
+index e272e17..72da6e6 100644
+--- a/llm.js
++++ b/llm.js
+@@ -128,7 +128,7 @@ export class LlmClient {
+   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
+   // tools: [{type:'function', function:{name, description, parameters}}]
+   // onContentDelta: (text) => void  — streamed natural-language tokens
+-  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
++  async chat({ model, messages, tools, toolChoice, origin, parentSpan, onContentDelta, signal }) {
+     model = normalizeModelName(model);
+     // A real (non-mock) router with no API key: refuse rather than forward the
+     // placeholder "demo" to a live provider (which returns a confusing 401). This
+@@ -160,7 +160,7 @@ export class LlmClient {
+     };
+     if (tools && tools.length) {
+       body.tools = tools;
+-      body.tool_choice = "auto";
++      body.tool_choice = toolChoice || "auto"; // Open Ledger 0011: a helper with one partner must ask it first
+     }
+ 
+     try {
+diff --git a/runner.js b/runner.js
+index accebe5..17160fe 100644
+--- a/runner.js
++++ b/runner.js
+@@ -929,6 +929,12 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+     // network cannot raise it.
+     const maxSteps = Math.min(spec.max_steps || network.config.max_steps || 12, ctx.maxSteps || Infinity);
+ 
++    // Open Ledger 0011: a helper of this page whose only tool is one partner network exists to ask it. It must ask on its
++    // first step, and without that call its words are never passed on as the partner's answer.
++    const partner = ctx.isTop && !isTopFrontMan && spec.tools?.length === 1
++      ? [...toolByName].find(([, entry]) => entry.kind === "remote")?.[0] : undefined;
++    const toolChoice = partner ? { type: "function", function: { name: partner } } : undefined;
++
+     let finalText = "";
+     let finished = false;
+     for (let step = 0; step < maxSteps; step++) {
+@@ -937,7 +943,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+       }
+       const onContentDelta = isTopFrontMan ? (t) => ctx.onAnswerDelta?.(t) : undefined;
+       const attempt = await runModelCallInTime(ctx.composition, isTopFrontMan ? ctx.turnControl : null, (signal) =>
+-        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal }));
++        llm.chat({ model, messages, tools: toolSchemas, toolChoice: step === 0 ? toolChoice : undefined, origin, parentSpan: agentSpan, onContentDelta, signal }));
+       if (attempt.interrupted) {
+         step -= 1; // steering retries the same model step; it is not an agent step
+         continue;
+@@ -948,7 +954,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+         continue;
+       }
+       if (res.toolCalls.length === 0) {
+-        finalText = res.content;
++        finalText = partner && step === 0 ? `Error from ${agentName}: ${partner} was not asked, so there is no answer from it. Nothing was sent.` : res.content;
+         finished = true;
+         break;
+       }

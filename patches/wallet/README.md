@@ -3,7 +3,7 @@
 Written for the wallet, and carried by every site with an assistant (`hours-wallet`, `juniper-coverage`,
 `tri-river-food`, `riverbend-health`, `helping-hands-hub`), so all five carry the patched runtime; all but the counterfeit hub (whose page holds a labelled injection) have the free route, and none sends the runtime's
 made-up token. Each site's `runtime/` is the agentify-website runtime (`.claude/skills/agentify-website/runtime`, never
-edited here; it is the upstream repository's commit `c108374` of 28 December 2026) plus the eight patches in this folder, applied in file-name order by `scripts/sync-runtime.mjs`, which knows
+edited here; it is the upstream repository's commit `c108374` of 28 December 2026) plus the nine patches in this folder, applied in file-name order by `scripts/sync-runtime.mjs`, which knows
 each site's patches by its folder name:
 
     node scripts/sync-runtime.mjs sites/<site>          # rebuild
@@ -185,10 +185,22 @@ the refusal when it is used up.
 
 **Risk.** None. **Upstream.** Only with the proxy.
 
+## 0011 ask the only partner
+
+**Gap.** A helper whose one job is to ask a partner network could answer without asking it. On the live site the free model
+did: it wrote the Chinese itself and the answer was credited to the translation partner, with no card and nothing sent.
+
+**Change.** In the page's own network, a helper whose only tool is one partner network must call it on its first step
+(`tool_choice` names it; the visitor is still asked on the card). If it answers without that call, its words are dropped and
+the front agent is told the partner was not asked.
+
+**Risk.** Low. A helper with no partner, with several tools, or in a partner's network behaves as before. A provider that
+ignores `tool_choice` gets the plain "was not asked" message. **Upstream.** Yes.
+
 ## Not covered, on purpose
 
 - `langchain-runner.mjs` and `generated/` are used only by non-static deployments. The wallet is `deployment.mode: static`.
 - Coded tools (`sandbox.js`) and non-GET REST toolbox calls of the page's own network: the wallet has none, and since 0008 a
   partner's never run. The REST toolbox GET has the timeout; the coded-tool bundle fetch does not.
-- The bridge page that a site serves for others (`serveActionBridge`) is not changed. The wallet serves none, and since
+- The bridge page that a site serves for others (`serveActionBridge`) is not changed. The wallet serves one, which shares a single public read (`get_hours_rule`), and since
   0006 does not open a partner's.

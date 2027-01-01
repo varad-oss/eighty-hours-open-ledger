@@ -49,7 +49,7 @@ the same handler at 127.0.0.1:8086.
   (`allowed_peers`, `llm_router`), `config.js` (hosted profile, with the drills' counterfeit site `drillOrigin`), `proof.html` (CSP) and `hours_wallet.hocon` (`tools`, `link_labels`), then
   `node scripts/build-networks.mjs sites/hours-wallet`.
 - The free default model needs `workers/wallet-proxy` deployed with this origin in `ALLOWED_ORIGINS`, its address in
-  `llm_router.base_url` and in the CSP's `connect-src`. The runtime in this folder is the skill's runtime plus the eight patches
+  `llm_router.base_url` and in the CSP's `connect-src`. The runtime in this folder is the skill's runtime plus the nine patches
   in `patches/wallet/` (see its README): with `llm_router.keyless: true` the chat calls that address with no key, and a key the
   member adds goes only to `llm_router.byok_router`. If the proxy is not deployed, the page says its free assistant could not be
   reached and the member can add their own key. Rebuild this folder's runtime with

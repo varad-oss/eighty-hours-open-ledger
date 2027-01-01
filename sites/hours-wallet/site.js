@@ -11,6 +11,7 @@ import { parseNotice } from "./ledger/notice.js";
 import { netlog } from "./netlog.js";
 import { visible } from "./runtime/visible.js";
 import { peekSession } from "./session.js";
+import { checkTranslatorCredit } from "./partner-credit.js";
 import { chatSlyData } from "./sly.js";
 
 /**
@@ -94,6 +95,10 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      checkTranslatorCredit(booted.engine, () => {
+        const i18n = peekSession()?.i18n;
+        return i18n?.has("chat.credit.none") ? i18n.t("chat.credit.none") : "Note from this page: Lingo Bridge was not asked for this answer. The AI model wrote it.";
+      });
       // The review month goes with each chat turn as private data, never in the model's prompt (sly.js).
       booted.engine.chatSlyData = () => chatSlyData(peekSession()?.wallet.noticeSummary());
       // Without a key the chat cannot answer yet. This is the same test as the

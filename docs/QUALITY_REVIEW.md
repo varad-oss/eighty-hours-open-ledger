@@ -6,7 +6,7 @@ Scored by the builder on the running product, on this computer and at the live a
 
 - 23 screens in Chromium at 390 and 1440 px, the phone in Spanish where a page has it: all pages, and the wallet and the desk with real statements in them. The axe rules for WCAG 2.2 A and AA found nothing. Automated rules find only part of what can be wrong.
 - Every page at 360, 768, 1280 and 1920 px, in both languages (`e2e/tests/pages.spec.mjs`): no sideways scrolling, one main heading, no script error, every control named and at least 24 px.
-- 1,293 unit tests; 186 browser tests pass and 4 are skipped, in Chromium, phone size, Firefox and WebKit.
+- 1,302 unit tests; 186 browser tests pass and 4 are skipped, in Chromium, phone size, Firefox and WebKit.
 - **Live:** the whole journey with buttons (notice, two statements, 84 of 80 hours, form, the caseworker's desk with one total), and a pantry's own assistant answering with the real model in 19 seconds. On a simulated slow phone (1.6 Mbit/s, 4 times slower processor), one load each: largest content after 1.1 s on the home page, 1.0 s in the wallet and on the desk; layout shift 0.04 or less.
 
 - **After the home page was redrawn** (the ribbon, the new lettering), on this computer with the same simulated slow phone: largest content after 1.1 s, layout shift 0.01, longest single task 0.11 s, 277 KB before scrolling. The scores below were given before that change and have not been raised for it.

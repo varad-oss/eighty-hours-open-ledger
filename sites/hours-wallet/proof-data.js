@@ -44,7 +44,9 @@ export function routeInfo(manifest, setup) {
  */
 export function slyFacts(config, vaultFields) {
   const network = new AgentNetwork(structuredClone(config), "hours_wallet");
-  const allowed = [...(allowedDownstreamSly(network.getAgentSpec(network.findFrontMan())) ?? [])];
+  // The runtime applies the rule of the agent that makes the call, so these are the rules of the agents with partners.
+  const callers = (config.tools ?? []).filter((/** @type {any} */ agent) => (agent.tools ?? []).some((/** @type {any} */ t) => isExternalAgent(t) && !isMcpTool(t)));
+  const allowed = [...new Set(callers.flatMap((/** @type {any} */ agent) => allowedDownstreamSly(network.getAgentSpec(agent.name)) ?? []))];
   const known = [...vaultFields, ...RUNTIME_SLY_FIELDS, ...CHAT_SLY_FIELDS, "http_headers"];
   const passes = Object.keys(filterSlyData(Object.fromEntries(known.map((k) => [k, true])), allowed));
   const tools = (config.tools ?? []).flatMap((/** @type {any} */ agent) => agent.tools ?? []);

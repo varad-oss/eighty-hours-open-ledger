@@ -33,12 +33,13 @@
     "https://juniper-coverage.pages.dev",
     "https://tri-river-food.pages.dev",
     "https://riverbend-health.pages.dev",
-    "https://juniper-state.pages.dev"
+    "https://juniper-state.pages.dev",
+    "https://lingo-bridge-271272218381.us-central1.run.app"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Only the state, the pantries and the clinic in allowed_peers, on this device. Before hosting, replace the local origins with the https ones in hours_wallet.hocon's tools and link_labels, rebuild, and set llm_router.base_url to the deployed wallet proxy."
+    "note": "Only the state, the pantries and the clinic on this device, and Lingo Bridge, another team's translator, in allowed_peers. Before hosting, replace the local origins with the https ones in hours_wallet.hocon's tools and link_labels, rebuild, and set llm_router.base_url to the deployed wallet proxy."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -90,7 +91,8 @@
       "verify_all",
       "evaluate_rules",
       "render_form",
-      "submit_verification"
+      "submit_verification",
+      "get_hours_rule"
     ],
     "effects": {
       "irreversible": [

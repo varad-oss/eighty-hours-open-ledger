@@ -154,7 +154,7 @@ async function bootWallet() {
   return { engine, ran };
 }
 
-test("Ruling 28: of the wallet's four agents only the front one is offered the page's website_* tools", async () => {
+test("Ruling 28: of the wallet's five agents only the front one is offered the page's website_* tools", async () => {
   const { engine } = await bootWallet();
   const ctx = engine._makeCtx({ network: engine.top.network, base: engine.top.base, manifest: engine.top.manifest, llm: engine.top.llm, slyData: {}, chain: [], isTop: true });
   /** @type {Record<string, number>} */
@@ -163,7 +163,7 @@ test("Ruling 28: of the wallet's four agents only the front one is offered the p
     const { toolByName } = await buildToolTable(ctx, engine.top.network.getAgentSpec(agent.name), [], null);
     offered[agent.name] = [...toolByName.keys()].filter((n) => n.startsWith("website_")).length;
   }
-  assert.deepEqual(offered, { navigator: walletManifest.actions.agentTools.length, notice_reader: 0, evidence_finder: 0, rules_explainer: 0 });
+  assert.deepEqual(offered, { navigator: walletManifest.actions.agentTools.length, notice_reader: 0, evidence_finder: 0, rules_explainer: 0, language_helper: 0 });
 });
 
 test("Ruling 28: a helper agent that asks for a page action anyway runs nothing, and is not told it has any", async () => {
@@ -192,8 +192,8 @@ test("Ruling 28: a helper agent that asks for a page action anyway runs nothing,
 // ---------------------------------------------------------------------------------------------- Ruling 30
 
 test("Ruling 30: the wallet's network lets the review month, and only it, through to a partner", async () => {
-  const navigator = wallet.tools.find((/** @type {any} */ t) => t.name === "navigator");
-  assert.deepEqual(navigator.allow, { to_downstream: { sly_data: ["review_month"] } });
+  const finder = wallet.tools.find((/** @type {any} */ t) => t.name === "evidence_finder");
+  assert.deepEqual(finder.allow, { to_downstream: { sly_data: ["review_month"] } });
   assert.equal(wallet.tools.filter((/** @type {any} */ t) => t.allow !== undefined).length, 1, "no other agent widens it");
 });
 
@@ -206,10 +206,35 @@ test("Ruling 30: what the chat sends is the review month from the notice, and no
   }
 });
 
+test("the wallet's own network: a pantry is given the review month, the translator nothing, and the member sees all of both questions", async () => {
+  const LINGO = "https://lingo-bridge-271272218381.us-central1.run.app";
+  const ask = async (/** @type {string} */ helper, /** @type {string} */ partner, /** @type {string} */ request) => {
+    const { engine } = await bootWallet();
+    engine.top.llm = new ScriptedModel([{ tool: helper, arguments: { request } }, { tool: partner, arguments: { request } }, { text: "helper done" }, { text: "done" }]);
+    /** @type {any} */
+    const seen = { cards: [], sent: [] };
+    engine.onConsent = async (/** @type {any} */ info) => {
+      seen.cards.push([info.url, info.requestText]);
+      return "allow";
+    };
+    engine.resolveRemote = async () => ({ invoke: async (/** @type {any} */ r) => (seen.sent.push(r.sly_data ?? {}), "answer"), func: () => ({}) });
+    await engine.runTurn("hi", { slyData: { review_month: "2026-10", member_secret: SECRET, case_ref: "JNP-2026-0041873" } });
+    return seen;
+  };
+  const pantry = await ask("evidence_finder", "northgate_pantry", "Is 2026-10 ready?");
+  assert.deepEqual(pantry.sent, [{ review_month: "2026-10" }]);
+  const text = `Into Chinese: ${"The rule asks for 80 hours in a month. ".repeat(6)}`;
+  const translator = await ask("language_helper", "lingo_bridge", text);
+  assert.deepEqual(translator.sent, [{}]);
+  assert.equal(translator.cards.length, 1);
+  assert.equal(translator.cards[0][0], `${LINGO}/lingo_bridge`);
+  assert.ok(translator.cards[0][1].includes(text.trim()), "the card shows the whole text, not its start");
+});
+
 test("Ruling 30: a partner receives exactly the review month, whatever else the turn is given", async () => {
   servePartner(web, PARTNER, "partner_net");
-  const navigator = wallet.tools.find((/** @type {any} */ t) => t.name === "navigator");
-  const network = { llm_config: { model_name: "alibaba/qwen3.8-flash" }, tools: [{ name: "front", function: { description: "Front." }, instructions: "Front.", allow: navigator.allow, tools: [`${PARTNER}/partner_net`] }] };
+  const finder = wallet.tools.find((/** @type {any} */ t) => t.name === "evidence_finder");
+  const network = { llm_config: { model_name: "alibaba/qwen3.8-flash" }, tools: [{ name: "front", function: { description: "Front." }, instructions: "Front.", allow: finder.allow, tools: [`${PARTNER}/partner_net`] }] };
   const engine = await bootEngine(web, { network });
   engine.top.llm = new ScriptedModel([{ tool: "partner_net", arguments: { request: "hi" } }, { text: "done" }]);
   engine.onConsent = async () => "allow";

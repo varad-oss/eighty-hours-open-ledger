@@ -232,6 +232,7 @@
   "consent.vault.saves.notice_unread": "El texto de su aviso ({count} caracteres). Las reglas fijas de la página no encontraron en él: {missing}.",
   "dialog.refuse.changed": "No se envió nada. Su aviso o sus constancias cambiaron mientras la pregunta estaba abierta. Pregunte de nuevo para ver lo que se enviaría ahora.",
   "chat.intro": "Lo que usted escribe y los resultados cortos que lee de esta página (como sus horas, el ingreso registrado o una exención) van al servidor de IA gratuito de esta página y luego al proveedor del modelo, o a su propio proveedor si agrega una clave. No escriba un código ni su aviso completo. La página no le da sus constancias firmadas, códigos ni secreto.",
+  "chat.credit.none": "Nota de esta página: no se consultó a Lingo Bridge para esta respuesta. La escribió el modelo de IA.",
   "chat.greeting": "Puedo explicarle su aviso, las reglas del estado y cada constancia. No puedo decidir nada: el código de la página comprueba las constancias y cuenta las horas. La página no me entrega sus constancias firmadas, sus códigos ni su secreto, solo resultados breves como \"Northgate: 52 horas verificadas, cuenta\". Lo que escriba aquí va a un servidor de IA, así que no escriba un código ni su aviso completo.",
   "chat.status": "Conectando el asistente. Si este mensaje no cambia, no se pudo cargar. Todo lo demás en la cartera sigue funcionando.",
   "inference.title": "El asistente gratuito no pudo responder",
@@ -841,5 +842,6 @@
   "pub.ask.1": "¿Qué pide la regla de las 80 horas?",
   "pub.ask.2": "¿Se puede revisar mi formulario sin una llamada?",
   "pub.ask.3": "¿Está listo octubre de 2026 en el comedor Northgate?",
+  "pub.ask.4": "Explique la regla de las 80 horas en chino",
   "chat.messages": "Conversación"
 }

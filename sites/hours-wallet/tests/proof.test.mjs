@@ -43,10 +43,10 @@ test("what may go to a partner is read from the wallet's own network: the review
   assert.deepEqual(facts.allowed, ["review_month"]);
   assert.deepEqual(facts.passes, ["review_month"]);
   assert.deepEqual(facts.withheld, [...VAULT_FIELDS, ...RUNTIME_SLY_FIELDS, "http_headers"]);
-  assert.deepEqual(facts.partners, ["http://127.0.0.1:8081/juniper_coverage", "http://127.0.0.1:8082/northgate_pantry", "http://127.0.0.1:8082/riverside_kitchen", "http://127.0.0.1:8083/riverbend_health"]);
+  assert.deepEqual(facts.partners, ["http://127.0.0.1:8081/juniper_coverage", "http://127.0.0.1:8082/northgate_pantry", "http://127.0.0.1:8082/riverside_kitchen", "http://127.0.0.1:8083/riverbend_health", "https://lingo-bridge-271272218381.us-central1.run.app/lingo_bridge"]);
   // Were the network ever to allow a field, the page would say so: it is not a written list.
   const open = structuredClone(network);
-  open.tools.find((t) => t.name === "navigator").allow = { to_downstream: { sly_data: ["case_ref"] } };
+  open.tools.find((t) => t.name === "evidence_finder").allow = { to_downstream: { sly_data: ["case_ref"] } };
   const changed = slyFacts(open, VAULT_FIELDS);
   assert.deepEqual(changed.allowed, ["case_ref"]);
   assert.deepEqual(changed.passes, ["case_ref"]);

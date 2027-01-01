@@ -232,6 +232,7 @@
   "consent.vault.saves.notice_unread": "The text of your notice ({count} characters). The page's fixed rules could not find in it: {missing}.",
   "dialog.refuse.changed": "Nothing was sent. Your notice or statements changed while the question was open. Ask again to see what would be sent now.",
   "chat.intro": "What you type, and the short results it reads from this page (such as your hours, income on file or an exemption), go to this page's free AI server and on to a model provider, or to your own provider if you add a key. Do not type a code or your whole notice. The page does not give it your signed statements, codes or secret.",
+  "chat.credit.none": "Note from this page: Lingo Bridge was not asked for this answer. The AI model wrote it.",
   "chat.greeting": "I can explain your notice, the state's rules, and each statement. I cannot decide anything: the page's own code checks the statements and counts the hours. The page does not give me your signed statements, codes or secret, only short results such as \"Northgate: 52 hours verified, counts\". What you type here goes to an AI server, so do not type a code or your whole notice.",
   "chat.status": "Connecting the assistant. If this stays, it could not load. Everything else in the wallet still works.",
   "inference.title": "The free assistant could not answer",
@@ -789,5 +790,6 @@
   "pub.ask.1": "What does the 80-hour rule ask for?",
   "pub.ask.2": "Can my form be checked without a phone call?",
   "pub.ask.3": "Is October 2026 ready at Northgate pantry?",
+  "pub.ask.4": "Explain the 80-hour rule in Chinese",
   "chat.messages": "Conversation"
 }

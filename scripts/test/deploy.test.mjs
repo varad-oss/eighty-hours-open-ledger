@@ -118,6 +118,9 @@ test("no built file mentions this computer, a placeholder, a private note or pla
   assert.deepEqual(seen, []);
 });
 
+/** Another team's translation site: the one partner of the wallet that is not ours, so the build leaves its address alone. */
+const LINGO_BRIDGE = "https://lingo-bridge-271272218381.us-central1.run.app";
+
 test("every manifest, link list and CSP names the configured origins and no placeholder", async () => {
   for (const file of await files(out)) {
     if (!/(^|\/)(runtime|ledger|third_party)\//.test(file)) {
@@ -126,7 +129,7 @@ test("every manifest, link list and CSP names the configured origins and no plac
   }
   const wallet = await json("hours-wallet", "agent-manifest.json");
   assert.equal(wallet.llm_router.base_url, `${WORKERS["wallet-proxy"]}/v1`);
-  assert.deepEqual(wallet.allowed_peers, [SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"]]);
+  assert.deepEqual(wallet.allowed_peers, [SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"], LINGO_BRIDGE]);
   assert.deepEqual(Object.keys(wallet.trust.anchors), ["hosted"]);
   assert.deepEqual((await json("tri-river-food", "agent-manifest.json")).allowed_peers, [SITES["tri-river-food"]]);
   assert.deepEqual((await json("helping-hands-hub", "agent-manifest.json")).allowed_peers, [WALLET]);
@@ -134,11 +137,11 @@ test("every manifest, link list and CSP names the configured origins and no plac
   assert.ok(hocon.includes(`${SITES["riverbend-health"]}/riverbend_health`));
   const index = await text("hours-wallet", "app.html");
   const meta = /content="(default-src[^"]*)"/.exec(index)?.[1] ?? "";
-  assert.deepEqual(directives(meta)["connect-src"].sort(), ["'self'", WORKERS["wallet-proxy"], SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"], WALLET, ...MODEL_PROVIDERS].sort());
+  assert.deepEqual(directives(meta)["connect-src"].sort(), ["'self'", WORKERS["wallet-proxy"], SITES["juniper-coverage"], SITES["tri-river-food"], SITES["riverbend-health"], WORKERS["juniper-state"], WALLET, LINGO_BRIDGE, ...MODEL_PROVIDERS].sort());
 });
 
 test("each built _headers: HSTS everywhere, CORS only on public files, a strict CSP on every page", async () => {
-  const origins = new Set([...Object.values(SITES), ...Object.values(WORKERS), ...MODEL_PROVIDERS, "https://router.helping-hands-hub.example"]);
+  const origins = new Set([...Object.values(SITES), ...Object.values(WORKERS), ...MODEL_PROVIDERS, LINGO_BRIDGE, "https://router.helping-hands-hub.example"]);
   const publicPattern = /^\/(agent-manifest\.json|links\.json|agent-mcp\.json|[a-z_]+\.network\.json|[a-z_]+\.hocon|(\.well-known|rules|forms|trust|vouchers)\/\*)$/;
   for (const site of HOSTED_SITES) {
     const rules = parseHeaders(await text(site, "_headers"));

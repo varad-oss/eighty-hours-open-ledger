@@ -7,10 +7,11 @@
 // salt, the member secret, a code or a verifier's own text. Codes the member typed on the page
 // are in the vault, and request_attestation reads them there: the model cannot pass or see one.
 //
-// Effects: vault_read, parse_notice, verify_all, evaluate_rules and render_form change nothing outside the
+// Effects: vault_read, parse_notice, verify_all, evaluate_rules, render_form and get_hours_rule change nothing outside the
 // device (read). vault_write, fetch_state_records and request_attestation change the vault or contact
 // one named origin (write). submit_verification sends the state a receipt request and cannot be undone
 // (irreversible).
+import { HOURS_RULE_ACTION } from "./hours-rule.js";
 import { getSession, peekSession } from "./session.js";
 
 /** @returns {string} Where the member puts a notice: the box is in the wallet, and the home page only links to it. */
@@ -221,6 +222,8 @@ class SiteActions {
         inputSchema: empty,
         execute: SiteActions.submitVerification,
       },
+      // The one action other sites may call too (bridge/bridge-actions.js): public text, nothing about the member.
+      HOURS_RULE_ACTION,
     ];
   }
 

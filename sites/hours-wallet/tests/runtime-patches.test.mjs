@@ -986,10 +986,10 @@ async function differences(a, b) {
   return bad.sort();
 }
 
-test("the wallet's runtime equals the skill's runtime plus patches/wallet, in order, and the patches are the eight named ones", async () => {
+test("the wallet's runtime equals the skill's runtime plus patches/wallet, in order, and the patches are the nine named ones", async () => {
   const patchDir = path.join(REPO, "patches", "wallet");
   const names = (await readdir(patchDir)).filter((n) => n.endsWith(".patch")).sort();
-  assert.deepEqual(names, ["0001-write-confirmation.patch", "0002-fetch-timeout.patch", "0003-configurable-bounds.patch", "0004-keyless-default.patch", "0006-review-fixes.patch", "0008-partner-answers-only.patch", "0009-page-sly-data-and-daily-limit.patch", "0010-shared-daily-allowance.patch"]);
+  assert.deepEqual(names, ["0001-write-confirmation.patch", "0002-fetch-timeout.patch", "0003-configurable-bounds.patch", "0004-keyless-default.patch", "0006-review-fixes.patch", "0008-partner-answers-only.patch", "0009-page-sly-data-and-daily-limit.patch", "0010-shared-daily-allowance.patch", "0011-ask-the-only-partner.patch"]);
   const scratch = await mkdtemp(path.join(tmpdir(), "ohl-wallet-sync-"));
   try {
     await syncRuntime(scratch, { patchDir });

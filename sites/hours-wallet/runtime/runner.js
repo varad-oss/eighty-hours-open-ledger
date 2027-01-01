@@ -929,6 +929,12 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
     // network cannot raise it.
     const maxSteps = Math.min(spec.max_steps || network.config.max_steps || 12, ctx.maxSteps || Infinity);
 
+    // Open Ledger 0011: a helper of this page whose only tool is one partner network exists to ask it. It must ask on its
+    // first step, and without that call its words are never passed on as the partner's answer.
+    const partner = ctx.isTop && !isTopFrontMan && spec.tools?.length === 1
+      ? [...toolByName].find(([, entry]) => entry.kind === "remote")?.[0] : undefined;
+    const toolChoice = partner ? { type: "function", function: { name: partner } } : undefined;
+
     let finalText = "";
     let finished = false;
     for (let step = 0; step < maxSteps; step++) {
@@ -937,7 +943,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
       }
       const onContentDelta = isTopFrontMan ? (t) => ctx.onAnswerDelta?.(t) : undefined;
       const attempt = await runModelCallInTime(ctx.composition, isTopFrontMan ? ctx.turnControl : null, (signal) =>
-        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal }));
+        llm.chat({ model, messages, tools: toolSchemas, toolChoice: step === 0 ? toolChoice : undefined, origin, parentSpan: agentSpan, onContentDelta, signal }));
       if (attempt.interrupted) {
         step -= 1; // steering retries the same model step; it is not an agent step
         continue;
@@ -948,7 +954,7 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
         continue;
       }
       if (res.toolCalls.length === 0) {
-        finalText = res.content;
+        finalText = partner && step === 0 ? `Error from ${agentName}: ${partner} was not asked, so there is no answer from it. Nothing was sent.` : res.content;
         finished = true;
         break;
       }
